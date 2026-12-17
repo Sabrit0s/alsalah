@@ -30,6 +30,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  shared_preferences: any
+  adhan: any
+  geolocator: any
+  flutter_local_notifications: any
+  timezone: any
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
