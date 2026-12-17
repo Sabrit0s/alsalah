@@ -30,13 +30,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  shared_preferences: any
-  adhan: any
-  geolocator: any
-  flutter_local_notifications: any
-  timezone: any
+  shared_preferences: ^2.5.6
+  adhan: ^2.0.0+1
+  geolocator: ^14.2.0
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -59,6 +57,22 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  assets:
+    - content/dedication.json
+    - content/app_info.json
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

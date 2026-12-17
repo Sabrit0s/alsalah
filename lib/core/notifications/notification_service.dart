@@ -1,0 +1,219 @@
+import 'package:adhan/adhan.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../features/prayer_times/domain/prayer_times_service.dart';
+import '../content/content_repository.dart';
+import '../settings/settings_service.dart';
+import '../text/personalize.dart';
+
+/// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
+///
+/// بنجدول إشعارات [daysAhead] أيام قدام، وبنعيد الجدولة مع كل فتح للتطبيق
+/// ومع أي تغيير في الإعدادات. (iOS يسمح بحد أقصى 64 إشعار مجدول.)
+class NotificationService {
+  NotificationService._();
+  static final NotificationService instance = NotificationService._();
+
+  static const int daysAhead = 5;
+
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  bool _initialized = false;
+
+  static const _prayerChannel = AndroidNotificationDetails(
+    'prayer_times',
+    'مواقيت الصلاة',
+    channelDescription: 'تنبيه قبل الأذان وعند دخول وقت الصلاة',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  static const _reminderChannel = AndroidNotificationDetails(
+    'reminders',
+    'التذكيرات',
+    channelDescription: 'أذكار الصباح والمساء وتذكير الجمعة',
+    importance: Importance.defaultImportance,
+    priority: Priority.defaultPriority,
+  );
+
+  static const _prayerDetails = NotificationDetails(
+    android: _prayerChannel,
+    iOS: DarwinNotificationDetails(),
+  );
+
+  static const _reminderDetails = NotificationDetails(
+    android: _reminderChannel,
+    iOS: DarwinNotificationDetails(),
+  );
+
+  Future<void> init() async {
+    if (_initialized) return;
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+    );
+    _initialized = true;
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  IOSFlutterLocalNotificationsPlugin? get _ios =>
+      _plugin.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
+
+  /// يطلب إذن الإشعارات (وإذن المنبّهات الدقيقة على أندرويد).
+  Future<bool> requestPermissions() async {
+    await init();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final granted = await _android?.requestNotificationsPermission() ?? false;
+      if (granted && !(await _canScheduleExact())) {
+        await _android?.requestExactAlarmsPermission();
+      }
+      return granted;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return await _ios?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
+    }
+    return false;
+  }
+
+  Future<bool> _canScheduleExact() async =>
+      await _android?.canScheduleExactNotifications() ?? false;
+
+  /// يلغي كل الإشعارات المجدولة ويعيد جدولتها حسب الإعدادات الحالية.
+  Future<void> rescheduleAll() async {
+    await init();
+    await _plugin.cancelAll();
+
+    final s = SettingsService.instance;
+    if (!s.hasLocation) return;
+
+    final p = Personalize.fromSettings(s);
+    final service = PrayerTimesService(s.latitude!, s.longitude!);
+    final mode = await _canScheduleExact()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    for (var day = 0; day < daysAhead; day++) {
+      final date = today.add(Duration(days: day));
+      final times = service.timesFor(date);
+      final base = day * 100;
+
+      if (s.prayerAlerts) {
+        var i = 0;
+        for (final prayer in PrayerTimesService.obligatory) {
+          final t = times.timeForPrayer(prayer)!;
+          final name = prayerNameAr(prayer);
+          final mins = s.preAdhanMinutes;
+
+          if (mins > 0) {
+            await _schedule(
+              id: base + i * 2,
+              at: t.subtract(Duration(minutes: mins)),
+              title: 'اقترب أذان $name',
+              body: '${p.vocative}باقي $mins دقايق على أذان $name 🕌',
+              details: _prayerDetails,
+              mode: mode,
+            );
+          }
+          await _schedule(
+            id: base + i * 2 + 1,
+            at: t,
+            title: 'حان الآن موعد أذان $name',
+            body: '${p.vocative}حيّ على الصلاة 🕌',
+            details: _prayerDetails,
+            mode: mode,
+          );
+          i++;
+        }
+      }
+
+      if (s.adhkarReminders) {
+        await _schedule(
+          id: base + 20,
+          at: times.fajr.add(const Duration(minutes: 30)),
+          title: 'أذكار الصباح',
+          body: 'صباح الخير${p.trailingName}، '
+              '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
+          details: _reminderDetails,
+          mode: mode,
+        );
+        await _schedule(
+          id: base + 21,
+          at: times.asr.add(const Duration(minutes: 30)),
+          title: 'أذكار المساء',
+          body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
+          details: _reminderDetails,
+          mode: mode,
+        );
+      }
+
+      if (s.fridayReminder && date.weekday == DateTime.friday) {
+        final d = await ContentRepository.dedication();
+        await _schedule(
+          id: base + 30,
+          at: DateTime(date.year, date.month, date.day, 11),
+          title: 'دعوة في يوم الجمعة',
+          body: p.pick(male: d.fridayTextMale, female: d.fridayTextFemale),
+          details: _reminderDetails,
+          mode: mode,
+        );
+      }
+    }
+  }
+
+  Future<void> _schedule({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    required NotificationDetails details,
+    required AndroidScheduleMode mode,
+  }) async {
+    if (!at.isAfter(DateTime.now())) return;
+    // بنحوّل الوقت لـ UTC، فمش محتاجين نعرف المنطقة الزمنية للجهاز،
+    // والتوقيت الصيفي/الشتوي محسوب تلقائيًا.
+    final when = tz.TZDateTime.from(at.toUtc(), tz.UTC);
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        scheduledDate: when,
+        notificationDetails: details,
+        androidScheduleMode: mode,
+        title: title,
+        body: body,
+      );
+    } catch (e) {
+      debugPrint('Failed to schedule notification $id: $e');
+    }
+  }
+
+  /// للتجربة: إشعار فوري.
+  Future<void> showTest(String body) async {
+    await init();
+    await _plugin.show(
+      id: 999,
+      title: 'الصلاح',
+      body: body,
+      notificationDetails: _reminderDetails,
+    );
+  }
+}

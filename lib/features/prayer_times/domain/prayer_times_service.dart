@@ -1,0 +1,75 @@
+import 'package:adhan/adhan.dart';
+
+/// صلاة واحدة بوقتها.
+class PrayerSlot {
+  const PrayerSlot(this.prayer, this.time);
+  final Prayer prayer;
+  final DateTime time;
+
+  String get nameAr => prayerNameAr(prayer);
+  bool get isObligatory => prayer != Prayer.sunrise && prayer != Prayer.none;
+}
+
+String prayerNameAr(Prayer p) => switch (p) {
+      Prayer.fajr => 'الفجر',
+      Prayer.sunrise => 'الشروق',
+      Prayer.dhuhr => 'الظهر',
+      Prayer.asr => 'العصر',
+      Prayer.maghrib => 'المغرب',
+      Prayer.isha => 'العشاء',
+      Prayer.none => '',
+    };
+
+/// حساب مواقيت الصلاة على الجهاز (بدون إنترنت) بطريقة الهيئة المصرية العامة للمساحة.
+class PrayerTimesService {
+  PrayerTimesService(double latitude, double longitude)
+      : _coordinates = Coordinates(latitude, longitude),
+        _params = CalculationMethod.egyptian.getParameters()
+          ..madhab = Madhab.shafi;
+
+  final Coordinates _coordinates;
+  final CalculationParameters _params;
+
+  static const List<Prayer> displayOrder = [
+    Prayer.fajr,
+    Prayer.sunrise,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
+
+  static const List<Prayer> obligatory = [
+    Prayer.fajr,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
+
+  PrayerTimes timesFor(DateTime date) =>
+      PrayerTimes(_coordinates, DateComponents.from(date), _params);
+
+  /// مواقيت يوم معيّن بالترتيب (من الفجر للعشاء، مع الشروق).
+  List<PrayerSlot> slotsFor(DateTime date) {
+    final t = timesFor(date);
+    return [
+      for (final p in displayOrder) PrayerSlot(p, t.timeForPrayer(p)!),
+    ];
+  }
+
+  /// الصلاة القادمة (فرض فقط، بدون الشروق). لو العشاء عدّى بيرجع فجر بكرة.
+  PrayerSlot nextPrayer([DateTime? from]) {
+    final now = from ?? DateTime.now();
+    for (final day in [now, now.add(const Duration(days: 1))]) {
+      final t = timesFor(day);
+      for (final p in obligatory) {
+        final time = t.timeForPrayer(p)!;
+        if (time.isAfter(now)) return PrayerSlot(p, time);
+      }
+    }
+    // لا يحدث عمليًا.
+    final t = timesFor(now.add(const Duration(days: 1)));
+    return PrayerSlot(Prayer.fajr, t.fajr);
+  }
+}

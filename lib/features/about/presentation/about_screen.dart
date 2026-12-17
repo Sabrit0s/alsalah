@@ -1,0 +1,106 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/content/content_repository.dart';
+import '../../../core/theme/app_theme.dart';
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('عن الصلاح')),
+      body: FutureBuilder(
+        future: (ContentRepository.dedication(), ContentRepository.appInfo()).wait,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final (d, info) = snap.data!;
+          return ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                info.nameAr,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              Text(
+                info.slogan,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFamily: AppFonts.scripture,
+                  color: theme.colorScheme.secondary,
+                ),
+              ),
+              const SizedBox(height: 28),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Text(d.title, style: theme.textTheme.bodyLarge),
+                      const SizedBox(height: 4),
+                      Text(
+                        d.name,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      for (final dua in d.duas) ...[
+                        Text(
+                          dua.text,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.scripture,
+                            fontSize: 19,
+                            height: 1.9,
+                          ),
+                        ),
+                        if (dua.source != null)
+                          Text('(${dua.source})', style: theme.textTheme.bodySmall),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const ListTile(
+                leading: Icon(Icons.volunteer_activism_outlined),
+                title: Text('مجاني بالكامل'),
+                subtitle: Text('بدون إعلانات، بدون اشتراكات، بدون تتبع'),
+              ),
+              const ListTile(
+                leading: Icon(Icons.lock_outline),
+                title: Text('خصوصيتك محفوظة'),
+                subtitle: Text('بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان'),
+              ),
+              const ListTile(
+                leading: Icon(Icons.calculate_outlined),
+                title: Text('المواقيت'),
+                subtitle: Text('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة'),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                '${info.developerLabel}: ${info.developer}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+              Text(
+                'الإصدار ${info.version}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

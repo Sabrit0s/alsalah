@@ -1,0 +1,257 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/notifications/notification_service.dart';
+import '../../../core/settings/settings_service.dart';
+import '../../../core/text/personalize.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/time_format.dart';
+import '../../prayer_times/domain/prayer_times_service.dart';
+import '../../prayer_times/presentation/prayer_times_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  Timer? _ticker;
+  DateTime _now = DateTime.now();
+
+  SettingsService get _s => SettingsService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+    _s.addListener(_onSettings);
+    // نعيد جدولة الإشعارات مع كل فتح، عشان تفضل دايمًا متجددة.
+    NotificationService.instance.rescheduleAll();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _s.removeListener(_onSettings);
+    super.dispose();
+  }
+
+  void _onSettings() {
+    if (mounted) setState(() {});
+  }
+
+  String get _greeting {
+    final p = Personalize.fromSettings(_s);
+    final part = _now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
+    return '$part${p.trailingName}';
+  }
+
+  void _open(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  void _soon(String what) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$what جاي قريب إن شاء الله 🤍')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final service = _s.hasLocation
+        ? PrayerTimesService(_s.latitude!, _s.longitude!)
+        : null;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('الصلاح'),
+        actions: [
+          IconButton(
+            tooltip: 'الإعدادات',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => _open(const SettingsScreen()),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            _greeting,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'لا يزال لسانك رطبًا من ذكر الله',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontFamily: AppFonts.scripture,
+              color: theme.colorScheme.secondary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (service != null)
+            _NextPrayerCard(service: service, now: _now)
+          else
+            _NoLocationCard(onTap: () => _open(const SettingsScreen())),
+          const SizedBox(height: 20),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.35,
+            children: [
+              _Tile(
+                icon: Icons.menu_book_outlined,
+                label: 'المصحف',
+                onTap: () => _soon('المصحف'),
+              ),
+              _Tile(
+                icon: Icons.auto_awesome_outlined,
+                label: 'الأذكار',
+                onTap: () => _soon('الأذكار'),
+              ),
+              _Tile(
+                icon: Icons.access_time,
+                label: 'المواقيت',
+                onTap: () => _open(const PrayerTimesScreen()),
+              ),
+              _Tile(
+                icon: Icons.settings_outlined,
+                label: 'الإعدادات',
+                onTap: () => _open(const SettingsScreen()),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NextPrayerCard extends StatelessWidget {
+  const _NextPrayerCard({required this.service, required this.now});
+
+  final PrayerTimesService service;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = service.nextPrayer(now);
+    final remaining = next.time.difference(now);
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.green, AppColors.greenLight],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'الصلاة القادمة',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                next.nameAr,
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  formatTime(next.time),
+                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'باقي ${formatCountdown(remaining)}',
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoLocationCard extends StatelessWidget {
+  const _NoLocationCard({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.location_off_outlined),
+        title: const Text('حدد موقعك عشان نعرض مواقيت الصلاة'),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 34, color: theme.colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -45,14 +45,15 @@ jobs:
 
       - name: Get packages
         if: steps.check.outputs.ready == 'true'
-        run: |
-          flutter pub get
-          echo "=== RESOLVED VERSIONS ==="
-          grep -A2 -E '^  (shared_preferences|adhan|geolocator|flutter_local_notifications|timezone):' pubspec.lock
+        run: flutter pub get
 
       - name: Analyze
         if: steps.check.outputs.ready == 'true'
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        if: steps.check.outputs.ready == 'true'
+        run: flutter test
 
       - name: Build APK
         if: steps.check.outputs.ready == 'true'

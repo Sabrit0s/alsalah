@@ -1,0 +1,205 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/notifications/notification_service.dart';
+import '../../../core/settings/settings_service.dart';
+import '../../about/presentation/about_screen.dart';
+import '../../onboarding/presentation/location_picker.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  SettingsService get _s => SettingsService.instance;
+
+  /// أي تغيير في الإعدادات يعيد جدولة الإشعارات.
+  Future<void> _apply(Future<void> Function() change) async {
+    await change();
+    await NotificationService.instance.rescheduleAll();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _editName() async {
+    final ctrl = TextEditingController(text: _s.userName ?? '');
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('الاسم'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 30,
+          decoration: const InputDecoration(hintText: 'اكتب اسمك (اختياري)'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (result != null) await _apply(() => _s.setUserName(result));
+  }
+
+  Future<void> _editLocation() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.of(ctx).viewInsets.bottom,
+        ),
+        child: LocationPicker(onSaved: () => Navigator.pop(ctx)),
+      ),
+    );
+    await NotificationService.instance.rescheduleAll();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final genderLabel = switch (_s.gender) {
+      Gender.male => 'ذكر',
+      Gender.female => 'أنثى',
+      null => 'غير محدد',
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('الإعدادات')),
+      body: ListView(
+        children: [
+          const _Header('بياناتك'),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: const Text('الاسم'),
+            subtitle: Text(_s.userName ?? 'غير محدد'),
+            onTap: _editName,
+          ),
+          ListTile(
+            leading: const Icon(Icons.people_outline),
+            title: const Text('النوع'),
+            subtitle: Text(genderLabel),
+            trailing: Wrap(
+              spacing: 6,
+              children: [
+                ChoiceChip(
+                  label: const Text('ذكر'),
+                  selected: _s.gender == Gender.male,
+                  onSelected: (_) => _apply(() => _s.setGender(Gender.male)),
+                ),
+                ChoiceChip(
+                  label: const Text('أنثى'),
+                  selected: _s.gender == Gender.female,
+                  onSelected: (_) => _apply(() => _s.setGender(Gender.female)),
+                ),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.location_on_outlined),
+            title: const Text('الموقع'),
+            subtitle: Text(_s.cityName ?? 'غير محدد'),
+            onTap: _editLocation,
+          ),
+          const _Header('التنبيهات'),
+          SwitchListTile(
+            secondary: const Icon(Icons.mosque_outlined),
+            title: const Text('تنبيهات الأذان'),
+            subtitle: Text('قبل الأذان بـ ${_s.preAdhanMinutes} دقايق وعند دخول الوقت'),
+            value: _s.prayerAlerts,
+            onChanged: (v) => _apply(() => _s.setPrayerAlerts(v)),
+          ),
+          if (_s.prayerAlerts)
+            ListTile(
+              leading: const SizedBox(width: 24),
+              title: const Text('التنبيه قبل الأذان بـ'),
+              trailing: DropdownButton<int>(
+                value: _s.preAdhanMinutes,
+                items: const [
+                  DropdownMenuItem(value: 0, child: Text('بدون')),
+                  DropdownMenuItem(value: 5, child: Text('5 دقايق')),
+                  DropdownMenuItem(value: 10, child: Text('10 دقايق')),
+                  DropdownMenuItem(value: 15, child: Text('15 دقيقة')),
+                  DropdownMenuItem(value: 20, child: Text('20 دقيقة')),
+                ],
+                onChanged: (v) {
+                  if (v != null) _apply(() => _s.setPreAdhanMinutes(v));
+                },
+              ),
+            ),
+          SwitchListTile(
+            secondary: const Icon(Icons.wb_sunny_outlined),
+            title: const Text('أذكار الصباح والمساء'),
+            value: _s.adhkarReminders,
+            onChanged: (v) => _apply(() => _s.setAdhkarReminders(v)),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.volunteer_activism_outlined),
+            title: const Text('تذكير الجمعة بالدعاء'),
+            subtitle: const Text('للمهندس صلاح سالم منصور ولجميع موتى المسلمين'),
+            value: _s.fridayReminder,
+            onChanged: (v) => _apply(() => _s.setFridayReminder(v)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('السماح بالإشعارات'),
+            subtitle: const Text('لو الإشعارات مش بتوصل'),
+            onTap: () async {
+              await NotificationService.instance.requestPermissions();
+              await NotificationService.instance.rescheduleAll();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.science_outlined),
+            title: const Text('جرّب إشعار'),
+            onTap: () => NotificationService.instance.showTest(
+              'الإشعارات شغالة الحمد لله ✅',
+            ),
+          ),
+          const _Header('عن التطبيق'),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('عن الصلاح'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.secondary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
