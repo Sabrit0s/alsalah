@@ -1,0 +1,51 @@
+# ينشئ هيكل مشروع Flutter مرة واحدة (لو pubspec.yaml مش موجود) ويرفعه على الريبو.
+name: Scaffold Flutter project
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check if project already exists
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: subosito/flutter-action@v2
+        if: steps.check.outputs.exists == 'false'
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter create
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          # نحتفظ بنسخة من الملفات بتاعتنا عشان flutter create ميغيّرهاش
+          cp README.md /tmp/README.md
+          flutter create --org com.ahmedsabry --project-name alsalah \
+            --platforms android,ios \
+            --description "الصلاح - تطبيق إسلامي مجاني، صدقة جارية" .
+          cp /tmp/README.md README.md
+          flutter --version
+
+      - name: Commit generated project
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: scaffold Flutter project (flutter create)"
+          git push

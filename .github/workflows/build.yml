@@ -1,0 +1,63 @@
+# يبني ملف APK للتجربة مع كل تعديل على الكود، ويرفعه كـ Artifact.
+# التنزيل: تبويب Actions ← آخر تشغيل لـ "Build APK" ← Artifacts ← alsalah-apk
+name: Build APK
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Scaffold Flutter project"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Skip if project not created yet
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "pubspec.yaml not found yet — skipping build."
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.check.outputs.ready == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        if: steps.check.outputs.ready == 'true'
+        run: flutter pub get
+
+      - name: Analyze
+        if: steps.check.outputs.ready == 'true'
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build APK
+        if: steps.check.outputs.ready == 'true'
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: alsalah-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
