@@ -31,13 +31,22 @@ class QuranData {
 
   /// نص الآية للعرض: في أول آية من كل سورة (ما عدا الفاتحة والتوبة)
   /// Tanzil بيضيف البسملة في أولها، فبنعرضها كعنوان منفصل فوق السورة.
+  /// المقارنة بدون تشكيل، لأن البسملة مكتوبة بأكتر من شكل في الرسم العثماني
+  /// (مثلًا "بِّسْمِ" بالشدة في أول سورتي التين والقدر).
+  /// النص المخزّن نفسه لا يتغير أبدًا.
   String displayVerse(int sura, int aya) {
     final t = rawVerse(sura, aya);
-    if (aya == 1 && sura != 1 && sura != 9 && t.startsWith('$basmala ')) {
-      return t.substring(basmala.length + 1);
+    if (aya == 1 && showsBasmalaHeader(sura)) {
+      final words = t.split(' ');
+      if (words.length > 4 &&
+          normalizeArabic(words.take(4).join(' ')) == _basmalaNormalized) {
+        return words.skip(4).join(' ');
+      }
     }
     return t;
   }
+
+  late final String _basmalaNormalized = normalizeArabic(basmala);
 
   bool showsBasmalaHeader(int sura) => sura != 1 && sura != 9;
 

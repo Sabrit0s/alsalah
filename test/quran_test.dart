@@ -34,13 +34,19 @@ void main() {
     // الفاتحة: البسملة آية رقم 1 وتفضل زي ما هي.
     expect(data.displayVerse(1, 1), data.basmala);
     // باقي السور (ما عدا التوبة): البسملة تتشال من أول آية وتتعرض كعنوان.
+    final b = normalizeArabic(data.basmala);
     for (var s = 2; s <= 114; s++) {
       if (s == 9) continue;
-      expect(data.rawVerse(s, 1).startsWith('${data.basmala} '), isTrue,
+      expect(normalizeArabic(data.rawVerse(s, 1)).startsWith(b), isTrue,
           reason: 'سورة $s');
-      expect(data.displayVerse(s, 1).startsWith(data.basmala), isFalse,
+      expect(normalizeArabic(data.displayVerse(s, 1)).startsWith(b), isFalse,
+          reason: 'سورة $s');
+      // اللي اتشال هو البسملة بس (4 كلمات)، والباقي هو نص الآية حرفيًا.
+      expect(data.rawVerse(s, 1).endsWith(data.displayVerse(s, 1)), isTrue,
           reason: 'سورة $s');
     }
+    // التين والقدر: البسملة مكتوبة "بِّسْمِ" بالشدة في نص Tanzil.
+    expect(data.displayVerse(95, 1).startsWith('وَ'), isTrue);
     // التوبة: مفيش بسملة.
     expect(data.rawVerse(9, 1).startsWith(data.basmala), isFalse);
     // سورة النمل ٣٠: البسملة جزء من الآية ولازم تفضل.
