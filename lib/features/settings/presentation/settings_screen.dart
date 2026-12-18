@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../about/presentation/about_screen.dart';
+import '../../audio/presentation/downloads_screen.dart';
 import '../../onboarding/presentation/location_picker.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -113,6 +114,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('الموقع'),
             subtitle: Text(_s.cityName ?? 'غير محدد'),
             onTap: _editLocation,
+          ),
+          const _Header('التلاوة'),
+          ListTile(
+            leading: const Icon(Icons.headphones_outlined),
+            title: const Text('القارئ والتحميلات'),
+            subtitle: const Text('اختار القارئ وحمّل التلاوات للاستماع بدون إنترنت'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
+            ),
           ),
           const _Header('التنبيهات'),
           SwitchListTile(

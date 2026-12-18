@@ -1,5 +1,6 @@
 package com.ahmedsabry.alsalah
 
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 
-class MainActivity : FlutterActivity()
+// AudioServiceActivity بدل FlutterActivity عشان التلاوة تشتغل في الخلفية.
+class MainActivity : AudioServiceActivity()

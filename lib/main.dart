@@ -1,3 +1,4 @@
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -10,5 +11,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SettingsService.init();
   await NotificationService.instance.init();
+  // التلاوة في الخلفية + التحكم من شاشة القفل.
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.ahmedsabry.alsalah.audio',
+    androidNotificationChannelName: 'تلاوة القرآن',
+    androidNotificationOngoing: true,
+  );
   runApp(const AlSalahApp());
 }

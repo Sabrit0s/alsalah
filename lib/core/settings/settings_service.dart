@@ -29,6 +29,8 @@ class SettingsService extends ChangeNotifier {
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
   static const _kQuranFontSize = 'quran_font_size';
+  static const _kReciter = 'audio_reciter';
+  static const _kWifiOnly = 'audio_wifi_only';
   static const _kTasbihTotal = 'tasbih_total';
   static const _kTasbihPhrase = 'tasbih_phrase';
   static const _kTasbihTarget = 'tasbih_target';
@@ -135,6 +137,17 @@ class SettingsService extends ChangeNotifier {
 
   double get quranFontSize => _prefs.getDouble(_kQuranFontSize) ?? 26;
   Future<void> setQuranFontSize(double v) => _prefs.setDouble(_kQuranFontSize, v);
+
+  // ---------- التلاوة ----------
+  String get reciterId => _prefs.getString(_kReciter) ?? 'husary';
+  Future<void> setReciterId(String id) async {
+    await _prefs.setString(_kReciter, id);
+    notifyListeners();
+  }
+
+  /// التحميل على الواي فاي بس (مفعّل افتراضيًا عشان باقة المستخدم).
+  bool get wifiOnly => _prefs.getBool(_kWifiOnly) ?? true;
+  Future<void> setWifiOnly(bool v) => _setBool(_kWifiOnly, v);
 
   // ---------- السبحة ----------
   int get tasbihTotal => _prefs.getInt(_kTasbihTotal) ?? 0;

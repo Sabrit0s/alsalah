@@ -43,9 +43,7 @@ jobs:
 
       - name: Get packages
         if: steps.check.outputs.ready == 'true'
-        run: |
-          flutter pub get
-          grep -A6 -E '^  (just_audio|just_audio_background|dio|crypto|path_provider|connectivity_plus|audio_service):$' pubspec.lock | grep -E '^  [a-z_]+:$|version:' || true
+        run: flutter pub get
 
       - name: Analyze
         if: steps.check.outputs.ready == 'true'

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../audio/presentation/downloads_screen.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import 'quran_search_screen.dart';
@@ -23,6 +24,13 @@ class QuranIndexScreen extends StatelessWidget {
             appBar: AppBar(
               title: const Text('المصحف'),
               actions: [
+                IconButton(
+                  tooltip: 'التلاوات والتحميل',
+                  icon: const Icon(Icons.headphones_outlined),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
+                  ),
+                ),
                 if (data != null)
                   IconButton(
                     tooltip: 'بحث',

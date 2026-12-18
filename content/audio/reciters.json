@@ -1,0 +1,10 @@
+{
+  "source": "EveryAyah.com — ملف لكل آية",
+  "reciters": [
+    { "id": "husary", "name": "محمود خليل الحصري", "style": "مرتل", "kbps": 64 },
+    { "id": "minshawi", "name": "محمد صديق المنشاوي", "style": "مرتل", "kbps": 128 },
+    { "id": "abdulbasit", "name": "عبد الباسط عبد الصمد", "style": "مرتل", "kbps": 64 },
+    { "id": "alafasy", "name": "مشاري راشد العفاسي", "style": "مرتل", "kbps": 64 },
+    { "id": "sudais", "name": "عبد الرحمن السديس", "style": "مرتل", "kbps": 64 }
+  ]
+}

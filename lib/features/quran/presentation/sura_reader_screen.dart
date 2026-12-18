@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../audio/data/quran_player.dart';
+import '../../audio/presentation/listen_flow.dart';
+import '../../audio/presentation/player_bar.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 
@@ -33,17 +36,50 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
   final Map<int, GlobalKey> _keys = {};
   final _scroll = ScrollController();
 
+  final _player = QuranPlayer.instance;
+  int? _lastPlayedAya;
+
   @override
   void initState() {
     super.initState();
     _s.setQuranLastRead(_sura, widget.initialAya);
     _jumpTo(widget.initialAya);
+    _player.addListener(_onPlayer);
   }
 
   @override
   void dispose() {
+    _player.removeListener(_onPlayer);
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// الآية اللي بتتقري دلوقتي تتلوّن والشاشة تنزل معاها.
+  void _onPlayer() {
+    if (!mounted) return;
+    final aya = _player.sura == _sura ? _player.currentAya : null;
+    if (aya != null && aya != _lastPlayedAya) {
+      _lastPlayedAya = aya;
+      _s.setQuranLastRead(_sura, aya);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _keys[aya]?.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.3,
+            duration: const Duration(milliseconds: 400),
+          );
+        }
+      });
+    }
+    setState(() {});
+  }
+
+  int? get _playingAya =>
+      _player.sura == _sura ? _player.currentAya : null;
+
+  void _listen({int fromAya = 1}) {
+    listenToSura(context, sura: widget.data.sura(_sura), fromAya: fromAya);
   }
 
   void _jumpTo(int aya) {
@@ -94,6 +130,14 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               style: Theme.of(ctx).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.play_circle_outline),
+              title: const Text('استمع من هنا'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _listen(fromAya: aya);
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.bookmark_add_outlined),
               title: const Text('حفظ موضع القراءة هنا'),
@@ -147,6 +191,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
         title: Text('سورة ${sura.name}'),
         actions: [
           IconButton(
+            tooltip: 'استمع للسورة',
+            icon: const Icon(Icons.headphones_outlined),
+            onPressed: () => _listen(),
+          ),
+          IconButton(
             tooltip: 'تصغير الخط',
             icon: const Icon(Icons.text_decrease),
             onPressed: () => _setFont(-2),
@@ -158,6 +207,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: const PlayerBar(),
       body: SingleChildScrollView(
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -188,7 +238,9 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                 text: widget.data.displayVerse(_sura, aya),
                 number: aya,
                 fontSize: _fontSize,
-                highlighted: aya == _highlight && (_highlight > 1 || _userTapped),
+                highlighted: _playingAya != null
+                    ? aya == _playingAya
+                    : aya == _highlight && (_highlight > 1 || _userTapped),
                 bookmarked: _s.isBookmarked(_sura, aya),
                 onTap: () => _ayaActions(aya),
               ),

@@ -35,12 +35,12 @@ dependencies:
   geolocator: ^14.2.0
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
-  just_audio: any
-  just_audio_background: any
-  dio: any
-  crypto: any
-  path_provider: any
-  connectivity_plus: any
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
+  dio: ^5.11.1
+  crypto: ^3.0.8
+  path_provider: ^2.1.7
+  connectivity_plus: ^7.3.1
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -69,6 +69,7 @@ flutter:
     - content/adhkar/
     - content/quran/quran-uthmani.txt
     - content/quran/quran-data.xml
+    - content/audio/
   fonts:
     - family: Tajawal
       fonts:
