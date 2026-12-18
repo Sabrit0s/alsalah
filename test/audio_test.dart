@@ -9,7 +9,7 @@ void main() {
   final reciters = (jsonDecode(File('content/audio/reciters.json').readAsStringSync())
           as Map<String, dynamic>)['reciters'] as List;
 
-  test('5 قراء', () => expect(reciters.length, 5));
+  test('32 قارئ', () => expect(reciters.length, 32));
 
   for (final r in reciters) {
     final id = (r as Map<String, dynamic>)['id'] as String;
