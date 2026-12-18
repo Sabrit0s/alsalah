@@ -11,7 +11,7 @@ import '../domain/audio_models.dart';
 /// القراء، وبصمات ملفاتهم، ومكان تخزين التلاوات على الموبايل.
 ///
 /// هيكل التخزين:
-///   <app_support>/audio/<reciter>/<sura>/<aya>.mp3
+///   `app_support/audio/{reciter}/{sura}/{aya}.mp3`
 ///   مثال: audio/husary/002/255.mp3
 class AudioRepository {
   AudioRepository._();
