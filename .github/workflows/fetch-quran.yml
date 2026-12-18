@@ -22,6 +22,9 @@ jobs:
             "https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&rub=true&alif=true&quranType=uthmani&outType=txt-2&agree=true" \
             -o /tmp/quran.txt
           head -c 400 /tmp/quran.txt; echo
+          curl -fsSL --retry 3 -A "AlSalah-App (open source; contact via GitHub)" \
+            "https://tanzil.net/res/text/metadata/quran-data.xml" -o content/quran/quran-data.xml
+          grep -c "<sura " content/quran/quran-data.xml
 
       - name: Validate
         run: |
@@ -39,6 +42,9 @@ jobs:
           sha = hashlib.sha256(open('content/quran/quran-uthmani.txt', 'rb').read()).hexdigest()
           open('content/quran/quran-uthmani.txt.sha256', 'w').write(sha + '  quran-uthmani.txt\n')
           print('sha256:', sha)
+          meta = open('content/quran/quran-data.xml', encoding='utf-8').read()
+          assert meta.count('<sura ') == 114, 'metadata: expected 114 suras'
+          assert meta.count('<juz ') == 30, 'metadata: expected 30 juz'
           PY
 
       - name: Commit
