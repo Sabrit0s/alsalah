@@ -10,6 +10,8 @@ import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../quran/data/quran_repository.dart';
+import '../../quran/data/selected_ayat_repository.dart';
+import '../../quran/domain/ayah_selection.dart';
 import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
@@ -100,6 +102,8 @@ class _HomeScreenState extends State<HomeScreen> {
             _NextPrayerCard(service: service, now: _now)
           else
             _NoLocationCard(onTap: () => _open(const SettingsScreen())),
+          const SizedBox(height: 12),
+          _AyahOfTheDayCard(date: _now),
           if (_s.quranLastSura != null && _s.quranLastAya != null) ...[
             const SizedBox(height: 12),
             _ContinueReadingCard(
@@ -206,6 +210,86 @@ class _NextPrayerCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// آية اليوم: آية ثابتة لكل يوم من الآيات المختارة، والنص من Tanzil.
+class _AyahOfTheDayCard extends StatefulWidget {
+  const _AyahOfTheDayCard({required this.date});
+  final DateTime date;
+
+  @override
+  State<_AyahOfTheDayCard> createState() => _AyahOfTheDayCardState();
+}
+
+class _AyahOfTheDayCardState extends State<_AyahOfTheDayCard> {
+  late final Future<(QuranData, List<AyahRef>)> _future = () async {
+    final data = await QuranRepository.load();
+    final ayat = await SelectedAyatRepository.load();
+    return (data, ayat);
+  }();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<(QuranData, List<AyahRef>)>(
+      future: _future,
+      builder: (context, snap) {
+        final v = snap.data;
+        if (v == null) {
+          return const SizedBox(height: 0);
+        }
+        final (data, ayat) = v;
+        final ref = ayat[dailyIndex(widget.date, ayat.length)];
+        final label = ayahRefLabel(ref, data.sura(ref.sura).name);
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => openReader(context, data, ref.start),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.auto_stories_outlined,
+                          color: AppColors.gold, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'آية اليوم',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    passageText(data, ref),
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: AppFonts.quran,
+                      fontSize: 22,
+                      height: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

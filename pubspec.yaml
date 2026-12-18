@@ -69,6 +69,7 @@ flutter:
     - content/adhkar/
     - content/quran/quran-uthmani.txt
     - content/quran/quran-data.xml
+    - content/quran/selected_ayat.json
     - content/audio/
   fonts:
     - family: Tajawal

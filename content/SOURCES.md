@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | نص القرآن (الرسم العثماني، الإصدار 1.1) | Tanzil.net | Creative Commons Attribution 3.0 — نسخ حرفي، ممنوع التعديل (`content/quran/LICENSE-tanzil.txt`) | فريق Tanzil | ✅ مضاف — 6236 آية، SHA-256 مسجّلة |
 | بيانات السور والأجزاء | Tanzil.net (`quran-data.xml`) | Tanzil | — | ✅ مضاف |
+| الآيات المختارة (آية اليوم والتذكيرات) | مراجع فقط في `content/quran/selected_ayat.json` (61 مقطع)، والنص من Tanzil | — | — | ✅ مضاف (الاختيار يحتاج مراجعة شرعية) |
 | خط المصحف | Amiri Quran — Google Fonts | SIL Open Font License | — | ✅ مضاف |
 | التلاوات الصوتية (5 قراء، ملف لكل آية) | [EveryAyah.com](https://everyayah.com) — الحصري (Husary_64kbps)، المنشاوي (Minshawy_Murattal_128kbps)، عبد الباسط (Abdul_Basit_Murattal_64kbps)، العفاسي (Alafasy_64kbps)، السديس (Abdurrahmaan_As-Sudais_64kbps) | مستخدمة على نطاق واسع في التطبيقات المجانية؛ **يُستحسن تأكيد الإذن من EveryAyah قبل النشر** | — | ✅ مضاف |
 | بصمات ملفات التلاوة (SHA-256) | متولّدة بـ GitHub Action (`Build audio manifests`) من EveryAyah — 6236 ملف لكل قارئ، 0 ناقص | — | — | ✅ `content/audio/*.json` |
