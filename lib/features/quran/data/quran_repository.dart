@@ -41,6 +41,11 @@ class QuranData {
 
   bool showsBasmalaHeader(int sura) => sura != 1 && sura != 9;
 
+  /// البسملة كما هي في نص Tanzil (أول آية في الفاتحة).
+  /// بناخدها من النص نفسه بدل ما نكتبها بإيدينا، عشان ترتيب علامات التشكيل
+  /// في Unicode يبقى مطابق بالظبط.
+  String get basmala => rawVerse(1, 1);
+
   /// رقم الجزء لموضع معيّن.
   int juzOf(QuranPosition p) {
     var juz = 1;

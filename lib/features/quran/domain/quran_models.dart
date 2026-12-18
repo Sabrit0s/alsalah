@@ -42,8 +42,6 @@ class QuranSearchHit {
   final String text;
 }
 
-const String basmala = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
-
 /// الأرقام العربية: 12 ← ١٢
 String toArabicDigits(int n) {
   const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];

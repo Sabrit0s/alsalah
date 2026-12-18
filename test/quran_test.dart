@@ -29,11 +29,22 @@ void main() {
   });
 
   test('البسملة: عنوان منفصل، ما عدا الفاتحة والتوبة', () {
-    expect(data.displayVerse(1, 1), basmala);
     expect(data.showsBasmalaHeader(1), isFalse);
     expect(data.showsBasmalaHeader(9), isFalse);
-    expect(data.displayVerse(112, 1).startsWith('بِسْمِ'), isFalse);
-    expect(data.rawVerse(112, 1).startsWith(basmala), isTrue);
+    // الفاتحة: البسملة آية رقم 1 وتفضل زي ما هي.
+    expect(data.displayVerse(1, 1), data.basmala);
+    // باقي السور (ما عدا التوبة): البسملة تتشال من أول آية وتتعرض كعنوان.
+    for (var s = 2; s <= 114; s++) {
+      if (s == 9) continue;
+      expect(data.rawVerse(s, 1).startsWith('${data.basmala} '), isTrue,
+          reason: 'سورة $s');
+      expect(data.displayVerse(s, 1).startsWith(data.basmala), isFalse,
+          reason: 'سورة $s');
+    }
+    // التوبة: مفيش بسملة.
+    expect(data.rawVerse(9, 1).startsWith(data.basmala), isFalse);
+    // سورة النمل ٣٠: البسملة جزء من الآية ولازم تفضل.
+    expect(data.displayVerse(27, 30).contains(data.basmala), isTrue);
   });
 
   test('البحث بدون تشكيل', () {

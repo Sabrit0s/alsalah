@@ -173,7 +173,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  basmala,
+                  widget.data.basmala,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: AppFonts.quran,
