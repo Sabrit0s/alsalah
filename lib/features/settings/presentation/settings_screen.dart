@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../about/presentation/about_screen.dart';
 import '../../audio/presentation/downloads_screen.dart';
+import '../../hijri/domain/hijri_date.dart';
 import '../../onboarding/presentation/location_picker.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../reminders/domain/ayah_reminder_plan.dart';
@@ -135,6 +136,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (v) async {
                 if (v == null) return;
                 await _s.setThemeMode(v);
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+          const _Header('التقويم الهجري'),
+          ListTile(
+            leading: const Icon(Icons.calendar_month_outlined),
+            title: const Text('تظبيط التاريخ'),
+            subtitle: Text(
+              'النهارده: ${formatHijri(hijriFromGregorian(DateTime.now(), adjust: _s.hijriAdjust))}',
+            ),
+            trailing: DropdownButton<int>(
+              value: _s.hijriAdjust,
+              items: [
+                for (var d = -kHijriAdjustRange; d <= kHijriAdjustRange; d++)
+                  DropdownMenuItem(value: d, child: Text(hijriAdjustLabel(d))),
+              ],
+              onChanged: (v) async {
+                if (v == null) return;
+                await _s.setHijriAdjust(v);
                 if (mounted) setState(() {});
               },
             ),

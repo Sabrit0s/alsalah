@@ -103,6 +103,22 @@ class AboutScreen extends StatelessWidget {
                   title: Text('صوت الأذان: ${c.muezzin}'),
                   subtitle: Text([c.license, c.source, ?c.changes].join('\n')),
                 ),
+              const ListTile(
+                leading: Icon(Icons.calendar_month_outlined),
+                title: Text('التقويم الهجري'),
+                subtitle: Text(
+                    'محسوب على الجهاز بتقويم أم القرى (مكتبة hijri، رخصة BSD)'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: const Text('تراخيص المكتبات'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'الصلاح',
+                  applicationVersion: info.version,
+                ),
+              ),
               const SizedBox(height: 20),
               Text(
                 '${info.developerLabel}: ${info.developer}',

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/hijri/domain/hijri_date.dart' show clampHijriAdjust;
+
 enum Gender { male, female }
 
 /// كل إعدادات المستخدم. تُخزّن على الجهاز فقط ولا تُرسل لأي مكان.
@@ -28,6 +30,7 @@ class SettingsService extends ChangeNotifier {
   static const _kAyahEveryHours = 'notif_ayah_every_hours';
   static const _kAdhanSound = 'notif_adhan_sound';
   static const _kThemeMode = 'app_theme_mode';
+  static const _kHijriAdjust = 'hijri_adjust_days';
   static const _kQuranLastSura = 'quran_last_sura';
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
@@ -130,6 +133,13 @@ class SettingsService extends ChangeNotifier {
   Future<void> setThemeMode(String mode) async {
     await _prefs.setString(_kThemeMode, mode);
     themeModeListenable.value = mode;
+    notifyListeners();
+  }
+
+  /// تظبيط التاريخ الهجري بالأيام (من −2 لـ +2) عشان يطابق الرؤية المعلنة.
+  int get hijriAdjust => clampHijriAdjust(_prefs.getInt(_kHijriAdjust) ?? 0);
+  Future<void> setHijriAdjust(int days) async {
+    await _prefs.setInt(_kHijriAdjust, clampHijriAdjust(days));
     notifyListeners();
   }
 

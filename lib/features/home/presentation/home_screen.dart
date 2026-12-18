@@ -8,6 +8,8 @@ import '../../../core/text/personalize.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
+import '../../hijri/domain/hijri_date.dart';
+import '../../hijri/presentation/hijri_calendar_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../quran/data/quran_repository.dart';
 import '../../quran/data/selected_ayat_repository.dart';
@@ -102,7 +104,13 @@ class _HomeScreenState extends State<HomeScreen> {
               color: theme.colorScheme.secondary,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+          _DateCard(
+            now: _now,
+            adjust: _s.hijriAdjust,
+            onTap: () => _open(const HijriCalendarScreen()),
+          ),
+          const SizedBox(height: 12),
           if (service != null)
             _NextPrayerCard(service: service, now: _now)
           else
@@ -328,6 +336,39 @@ class _ContinueReadingCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// التاريخ الهجري والميلادي، وبيفتح التقويم.
+class _DateCard extends StatelessWidget {
+  const _DateCard({
+    required this.now,
+    required this.adjust,
+    required this.onTap,
+  });
+
+  final DateTime now;
+  final int adjust;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hijri = hijriFromGregorian(now, adjust: adjust);
+    final occasion = hijriOccasion(hijri);
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.calendar_month_outlined,
+            color: AppColors.gold),
+        title: Text('${weekdayName(now)} ${formatHijri(hijri)}'),
+        subtitle: Text(
+          occasion == null
+              ? formatGregorian(now)
+              : '${formatGregorian(now)} · $occasion',
+        ),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: onTap,
+      ),
     );
   }
 }
