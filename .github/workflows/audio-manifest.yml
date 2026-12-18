@@ -1,3 +1,4 @@
+# الدفعة التانية من القراء (الخمسة الأوائل ليهم ملفات بالفعل).
 # يحمّل كل آيات القارئ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل ملف.
 # التطبيق بيستخدم البصمات دي عشان يتأكد إن كل ملف اتحمّل على الموبايل سليم 100%.
 name: Build audio manifests
@@ -14,14 +15,38 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 10
       matrix:
         include:
-          - { id: husary,    folder: Husary_64kbps }
-          - { id: minshawi,  folder: Minshawy_Murattal_128kbps }
-          - { id: abdulbasit, folder: Abdul_Basit_Murattal_64kbps }
-          - { id: alafasy,   folder: Alafasy_64kbps }
-          - { id: sudais,    folder: Abdurrahmaan_As-Sudais_64kbps }
+          - { id: yasser, folder: Yasser_Ad-Dussary_128kbps }
+          - { id: muaiqly, folder: Maher_AlMuaiqly_64kbps }
+          - { id: qatami, folder: Nasser_Alqatami_128kbps }
+          - { id: fares, folder: Fares_Abbad_64kbps }
+          - { id: ghamdi, folder: Ghamadi_40kbps }
+          - { id: shuraim, folder: Saood_ash-Shuraym_64kbps }
+          - { id: ajamy, folder: ahmed_ibn_ali_al_ajamy_128kbps }
+          - { id: shatri, folder: Abu_Bakr_Ash-Shaatree_64kbps }
+          - { id: hudhaify, folder: Hudhaify_64kbps }
+          - { id: ayyoub, folder: Muhammad_Ayyoub_64kbps }
+          - { id: jibreel, folder: Muhammad_Jibreel_64kbps }
+          - { id: tablaway, folder: Mohammad_al_Tablaway_64kbps }
+          - { id: banna, folder: mahmoud_ali_al_banna_32kbps }
+          - { id: mustafa_ismail, folder: Mustafa_Ismail_48kbps }
+          - { id: husary_mujawwad, folder: Husary_Mujawwad_64kbps }
+          - { id: minshawi_mujawwad, folder: Minshawy_Mujawwad_64kbps }
+          - { id: abdulbasit_mujawwad, folder: Abdul_Basit_Mujawwad_128kbps }
+          - { id: husary_muallim, folder: Husary_Muallim_128kbps }
+          - { id: rifai, folder: Hani_Rifai_64kbps }
+          - { id: basfar, folder: Abdullah_Basfar_64kbps }
+          - { id: bukhatir, folder: Salaah_AbdulRahman_Bukhatir_128kbps }
+          - { id: budair, folder: Salah_Al_Budair_128kbps }
+          - { id: juhaynee, folder: Abdullaah_3awwaad_Al-Juhaynee_128kbps }
+          - { id: matroud, folder: Abdullah_Matroud_128kbps }
+          - { id: alijaber, folder: Ali_Jaber_64kbps }
+          - { id: akhdar, folder: Ibrahim_Akhdar_64kbps }
+          - { id: salamah, folder: Yaser_Salamah_128kbps }
+          - { id: alalaqimy, folder: Akram_AlAlaqimy_128kbps }
+          - { id: qahtani, folder: Khaalid_Abdullaah_al-Qahtaanee_192kbps }
     steps:
       - uses: actions/checkout@v4
       - name: List verses
@@ -107,6 +132,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/audio
           git diff --cached --quiet && exit 0
-          git commit -m "content: audio manifests (size + SHA-256 per verse) for 5 reciters"
+          git commit -m "content: audio manifests (size + SHA-256 per verse) for more reciters"
           git pull --rebase
           git push
