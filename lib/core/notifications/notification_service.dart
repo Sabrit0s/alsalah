@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/prayer_times/data/adhan_sounds.dart';
 import '../../features/prayer_times/domain/prayer_times_service.dart';
 import '../../features/quran/data/quran_repository.dart';
 import '../../features/quran/data/selected_ayat_repository.dart';
@@ -124,6 +125,8 @@ class NotificationService {
 
     if (s.hasLocation) {
       final service = PrayerTimesService(s.latitude!, s.longitude!);
+      final adhanDetails =
+          adhanNotificationDetails(await AdhanSoundsRepository.byId(s.adhanSound));
       for (var day = 0; day < daysAhead; day++) {
         final date = today.add(Duration(days: day));
         final times = service.timesFor(date);
@@ -150,7 +153,7 @@ class NotificationService {
               at: t,
               title: 'حان الآن موعد أذان $name',
               body: '${p.vocative}حيّ على الصلاة 🕌',
-              details: _prayerDetails,
+              details: adhanDetails,
             ));
             i++;
           }
@@ -281,6 +284,54 @@ class NotificationService {
     } catch (e) {
       debugPrint('Failed to schedule notification $id: $e');
     }
+  }
+
+  /// تفاصيل إشعار دخول الوقت حسب الصوت المختار.
+  ///
+  /// في أندرويد صوت القناة ما يتغيرش بعد ما تتعمل، فكل صوت ليه قناة لوحده.
+  static NotificationDetails adhanNotificationDetails(AdhanSound sound) {
+    switch (sound.kind) {
+      case AdhanSoundKind.system:
+        return _prayerDetails;
+      case AdhanSoundKind.silent:
+        return const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'prayer_adhan_silent',
+            'الأذان (اهتزاز بس)',
+            channelDescription: 'تنبيه دخول وقت الصلاة من غير صوت',
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: false,
+            enableVibration: true,
+          ),
+          iOS: DarwinNotificationDetails(presentSound: false),
+        );
+      case AdhanSoundKind.recording:
+        final file = sound.file!;
+        return NotificationDetails(
+          android: AndroidNotificationDetails(
+            'prayer_adhan_${sound.id}',
+            'الأذان: ${sound.name}',
+            channelDescription: 'تنبيه دخول وقت الصلاة بصوت الأذان',
+            importance: Importance.high,
+            priority: Priority.high,
+            sound: RawResourceAndroidNotificationSound(file),
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+          ),
+          iOS: DarwinNotificationDetails(sound: '$file.caf'),
+        );
+    }
+  }
+
+  /// يجرّب صوت الأذان المختار دلوقتي.
+  Future<void> showAdhanTest(AdhanSound sound) async {
+    await init();
+    await _plugin.show(
+      id: 998,
+      title: 'تجربة صوت الأذان',
+      body: sound.name,
+      notificationDetails: adhanNotificationDetails(sound),
+    );
   }
 
   /// للتجربة: إشعار فوري.

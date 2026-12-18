@@ -71,6 +71,7 @@ flutter:
     - content/quran/quran-data.xml
     - content/quran/selected_ayat.json
     - content/audio/
+    - content/adhan/
   fonts:
     - family: Tajawal
       fonts:

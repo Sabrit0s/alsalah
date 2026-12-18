@@ -26,6 +26,7 @@ class SettingsService extends ChangeNotifier {
   static const _kAdhkar = 'notif_adhkar';
   static const _kFriday = 'notif_friday';
   static const _kAyahEveryHours = 'notif_ayah_every_hours';
+  static const _kAdhanSound = 'notif_adhan_sound';
   static const _kQuranLastSura = 'quran_last_sura';
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
@@ -110,6 +111,13 @@ class SettingsService extends ChangeNotifier {
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);
+
+  /// صوت تنبيه دخول وقت الصلاة (id من content/adhan/sounds.json).
+  String get adhanSound => _prefs.getString(_kAdhanSound) ?? 'default';
+  Future<void> setAdhanSound(String id) async {
+    await _prefs.setString(_kAdhanSound, id);
+    notifyListeners();
+  }
 
   /// تذكير بآية كل كام ساعة (0 = مقفول).
   int get ayahReminderHours => _prefs.getInt(_kAyahEveryHours) ?? 0;

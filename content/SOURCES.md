@@ -12,6 +12,7 @@
 | بصمات ملفات التلاوة (SHA-256) | متولّدة بـ GitHub Action (`Build audio manifests`) من EveryAyah — 6236 ملف لكل قارئ، 0 ناقص | — | — | ✅ `content/audio/*.json` |
 | أذكار الصباح والمساء (48 ذكر) | حصن المسلم — عبر [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) @39d422f | MIT | — | ✅ مضاف (يحتاج مراجعة شرعية) |
 | أذكار النوم + بعد الصلاة (21 ذكر) | حصن المسلم — عبر [kosratdev/muslim-data-android](https://github.com/kosratdev/muslim-data-android) @f7968b8 | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |
+| أصوات الأذان | `content/adhan/sounds.json` — حاليًا صوت الإشعار العادي واهتزاز بس؛ أي تسجيل يتضاف هنا بمصدره (اسم المؤذن) وإذن الاستخدام | — | — | ⏳ في انتظار تسجيلات بإذن واضح |
 | خط Tajawal + خط Amiri | Google Fonts | SIL Open Font License (الملفات في `assets/fonts/`) | — | ✅ مضاف |
 | دعاء الإهداء | صحيح مسلم (دعاء الصلاة على الميت) | نص حديث | — | ✅ مضاف |
 

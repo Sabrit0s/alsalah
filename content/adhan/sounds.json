@@ -1,0 +1,15 @@
+{
+  "description": "أصوات تنبيه الأذان. أي تسجيل أذان لازم يتضاف هنا بمصدره وإذنه، وملفه في android/app/src/main/res/raw/<file>.mp3 (وعلى iOS نسخة .caf أقل من 30 ثانية). شوف content/SOURCES.md.",
+  "sounds": [
+    {
+      "id": "default",
+      "name": "صوت الإشعار العادي",
+      "kind": "system"
+    },
+    {
+      "id": "silent",
+      "name": "اهتزاز بس (من غير صوت)",
+      "kind": "silent"
+    }
+  ]
+}

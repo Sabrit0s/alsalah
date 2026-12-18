@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../about/presentation/about_screen.dart';
 import '../../audio/presentation/downloads_screen.dart';
 import '../../onboarding/presentation/location_picker.dart';
+import '../../prayer_times/data/adhan_sounds.dart';
 import '../../reminders/domain/ayah_reminder_plan.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -152,6 +153,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
             ),
+          if (_s.prayerAlerts) _AdhanSoundTile(onChanged: _apply),
           SwitchListTile(
             secondary: const Icon(Icons.wb_sunny_outlined),
             title: const Text('أذكار الصباح والمساء'),
@@ -237,6 +239,48 @@ class _Header extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+/// اختيار صوت تنبيه دخول وقت الصلاة + زرار تجربة.
+class _AdhanSoundTile extends StatelessWidget {
+  const _AdhanSoundTile({required this.onChanged});
+
+  final Future<void> Function(Future<void> Function() change) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsService.instance;
+    return FutureBuilder<List<AdhanSound>>(
+      future: AdhanSoundsRepository.load(),
+      builder: (context, snap) {
+        final sounds = snap.data ?? const [AdhanSound.fallback];
+        final current = sounds.firstWhere(
+          (x) => x.id == s.adhanSound,
+          orElse: () => sounds.first,
+        );
+        return ListTile(
+          leading: const SizedBox(width: 24),
+          title: const Text('صوت الأذان'),
+          subtitle: DropdownButton<String>(
+            isExpanded: true,
+            value: current.id,
+            items: [
+              for (final x in sounds)
+                DropdownMenuItem(value: x.id, child: Text(x.name)),
+            ],
+            onChanged: (v) {
+              if (v != null) onChanged(() => s.setAdhanSound(v));
+            },
+          ),
+          trailing: IconButton(
+            tooltip: 'جرّب الصوت',
+            icon: const Icon(Icons.play_circle_outline),
+            onPressed: () => NotificationService.instance.showAdhanTest(current),
+          ),
+        );
+      },
     );
   }
 }

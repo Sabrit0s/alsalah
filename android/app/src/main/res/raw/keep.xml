@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أصوات الأذان بتتطلب بالاسم من الإشعارات، فلازم ما تتشالش في نسخة الإصدار. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/adhan_*" />
