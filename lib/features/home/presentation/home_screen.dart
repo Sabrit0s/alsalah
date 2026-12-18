@@ -16,6 +16,7 @@ import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../../core/layout/responsive.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -81,7 +82,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: readableInsets(
+          context,
+          const EdgeInsets.all(20),
+          maxWidth: kHomeWidth,
+        ),
         children: [
           Text(
             _greeting,
@@ -112,8 +117,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          GridView.count(
-            crossAxisCount: 2,
+          LayoutBuilder(
+            builder: (context, box) => GridView.count(
+            crossAxisCount: gridColumnsFor(box.maxWidth),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
@@ -141,6 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => _open(const SettingsScreen()),
               ),
             ],
+            ),
           ),
         ],
       ),

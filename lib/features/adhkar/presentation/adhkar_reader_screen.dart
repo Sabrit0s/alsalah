@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../data/adhkar_repository.dart';
+import '../../../core/layout/responsive.dart';
 
 /// قراءة قسم من الأذكار: اضغط على الذكر عشان تعدّ، ولما يخلص بيتعلّم عليه.
 class AdhkarReaderScreen extends StatefulWidget {
@@ -92,7 +93,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               ),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding: readableInsets(
+                    context,
+                    const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  ),
                   itemCount: items.length,
                   itemBuilder: (context, i) => _DhikrCard(
                     dhikr: items[i],
@@ -130,7 +134,10 @@ class _DhikrCard extends StatelessWidget {
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: readableInsets(
+            context,
+            const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

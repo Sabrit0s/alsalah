@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../home/presentation/home_screen.dart';
 import 'location_picker.dart';
+import '../../../core/layout/responsive.dart';
 
 /// صفحة الترحيب: تظهر مرة واحدة في أول تشغيل.
 /// الاسم ← النوع ← الموقع ← الإشعارات.
@@ -208,7 +209,10 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      padding: readableInsets(
+        context,
+        const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

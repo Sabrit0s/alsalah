@@ -6,6 +6,7 @@ import '../../quran/data/quran_repository.dart';
 import '../data/audio_repository.dart';
 import '../data/download_manager.dart';
 import '../domain/audio_models.dart';
+import '../../../core/layout/responsive.dart';
 
 /// اختيار القارئ وإدارة التلاوات المتحمّلة.
 class DownloadsScreen extends StatefulWidget {
@@ -147,7 +148,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           }
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: readableInsets(context, const EdgeInsets.only(bottom: 24)),
             children: [
               SwitchListTile(
                 secondary: const Icon(Icons.wifi),

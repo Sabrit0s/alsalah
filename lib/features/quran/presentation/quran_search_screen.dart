@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import 'quran_index_screen.dart' show openReader;
+import '../../../core/layout/responsive.dart';
 
 /// البحث في القرآن (بدون تشكيل).
 class QuranSearchScreen extends StatefulWidget {
@@ -61,6 +62,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                     ),
                     Expanded(
                       child: ListView.separated(
+                        padding: readableInsets(context, EdgeInsets.zero),
                         itemCount: _hits.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, i) {

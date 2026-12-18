@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/layout/responsive.dart';
 
 /// السبحة الإلكترونية.
 class TasbihScreen extends StatefulWidget {
@@ -75,7 +76,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ],
       ),
       body: SafeArea(
-        child: Column(
+        child: ReadableWidth(
+          child: Column(
           children: [
             SizedBox(
               height: 52,
@@ -181,6 +183,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ),
             const SizedBox(height: 20),
           ],
+        ),
         ),
       ),
     );

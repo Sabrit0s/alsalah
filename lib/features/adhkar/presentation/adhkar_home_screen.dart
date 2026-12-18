@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../data/adhkar_repository.dart';
 import 'adhkar_reader_screen.dart';
 import 'tasbih_screen.dart';
+import '../../../core/layout/responsive.dart';
 
 class AdhkarHomeScreen extends StatelessWidget {
   const AdhkarHomeScreen({super.key});
@@ -24,7 +25,7 @@ class AdhkarHomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('الأذكار')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: readableInsets(context, const EdgeInsets.all(20)),
         children: [
           // اقتراح حسب الوقت
           InkWell(

@@ -7,6 +7,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import 'quran_search_screen.dart';
 import 'sura_reader_screen.dart';
+import '../../../core/layout/responsive.dart';
 
 /// فهرس المصحف: السور / الأجزاء / العلامات.
 class QuranIndexScreen extends StatelessWidget {
@@ -84,6 +85,7 @@ class _SurasTab extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ListView(
+      padding: readableInsets(context, EdgeInsets.zero),
       children: [
         if (lastSura != null && lastAya != null)
           Card(
@@ -128,6 +130,7 @@ class _JuzTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      padding: readableInsets(context, EdgeInsets.zero),
       itemCount: data.juzStarts.length,
       itemBuilder: (context, i) {
         final p = data.juzStarts[i];
@@ -171,6 +174,7 @@ class _BookmarksTabState extends State<_BookmarksTab> {
       );
     }
     return ListView(
+      padding: readableInsets(context, EdgeInsets.zero),
       children: [
         for (final p in marks)
           ListTile(

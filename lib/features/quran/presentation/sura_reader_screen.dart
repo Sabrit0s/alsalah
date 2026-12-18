@@ -8,6 +8,7 @@ import '../../audio/presentation/listen_flow.dart';
 import '../../audio/presentation/player_bar.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
+import '../../../core/layout/responsive.dart';
 
 /// قراءة سورة. كل آية بلوك منفصل عشان نقدر نروح لآية معيّنة ونعلّم عليها.
 class SuraReaderScreen extends StatefulWidget {
@@ -210,7 +211,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
       bottomNavigationBar: const PlayerBar(),
       body: SingleChildScrollView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readableInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          maxWidth: kQuranWidth,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../domain/prayer_times_service.dart';
+import '../../../core/layout/responsive.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
   const PrayerTimesScreen({super.key});
@@ -30,7 +31,7 @@ class PrayerTimesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('مواقيت الصلاة')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: readableInsets(context, const EdgeInsets.all(20)),
         children: [
           Row(
             children: [

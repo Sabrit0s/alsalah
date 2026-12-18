@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/content/content_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
+import '../../../core/layout/responsive.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -29,7 +30,7 @@ class AboutScreen extends StatelessWidget {
               x.source: x,
           }.values;
           return ListView(
-            padding: const EdgeInsets.all(24),
+            padding: readableInsets(context, const EdgeInsets.all(24)),
             children: [
               Text(
                 info.nameAr,

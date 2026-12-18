@@ -8,6 +8,7 @@ import '../../audio/presentation/downloads_screen.dart';
 import '../../onboarding/presentation/location_picker.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../reminders/domain/ayah_reminder_plan.dart';
+import '../../../core/layout/responsive.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -84,6 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
       body: ListView(
+        padding: readableInsets(context, EdgeInsets.zero),
         children: [
           const _Header('بياناتك'),
           ListTile(
