@@ -12,8 +12,16 @@ import 'listen_flow.dart';
 import 'player_bar.dart';
 
 /// الاستماع: تختار الشيخ، وبعدين السورة، وتسمعها أو تنزّلها لوحدها.
-class ListenScreen extends StatelessWidget {
+class ListenScreen extends StatefulWidget {
   const ListenScreen({super.key});
+
+  @override
+  State<ListenScreen> createState() => _ListenScreenState();
+}
+
+class _ListenScreenState extends State<ListenScreen> {
+  final _reciters = AudioRepository.reciters();
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +40,36 @@ class ListenScreen extends StatelessWidget {
       ),
       bottomNavigationBar: const PlayerBar(),
       body: FutureBuilder<List<Reciter>>(
-        future: AudioRepository.reciters(),
+        future: _reciters,
         builder: (context, snap) {
-          final reciters = snap.data;
-          if (reciters == null) {
+          final all = snap.data;
+          if (all == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          final q = normalizeArabic(_query.trim());
+          final reciters = q.isEmpty
+              ? all
+              : [
+                  for (final r in all)
+                    if (normalizeArabic('${r.name} ${r.style}').contains(q)) r,
+                ];
           return ListView(
             padding: readableInsets(context, const EdgeInsets.all(16)),
             children: [
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'دوّر على شيخ (${all.length} شيخ)',
+                  prefixIcon: const Icon(Icons.search),
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              const SizedBox(height: 12),
+              if (reciters.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text('مفيش شيخ بالاسم ده', textAlign: TextAlign.center),
+                ),
               for (final r in reciters)
                 Card(
                   child: ListTile(

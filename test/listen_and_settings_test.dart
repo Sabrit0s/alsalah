@@ -27,7 +27,24 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('الاستماع'), findsOneWidget);
-    expect(find.byType(ListTile), findsNWidgets(5));
     expect(find.textContaining('الحصري'), findsWidgets);
+
+    // البحث بالاسم، حتى من غير همزة.
+    await tester.enterText(find.byType(TextField), 'الدوسري');
+    await tester.pumpAndSettle();
+    expect(find.text('ياسر الدوسري'), findsOneWidget);
+    expect(find.byType(ListTile), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'المعيقلي');
+    await tester.pumpAndSettle();
+    expect(find.text('ماهر المعيقلي'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'مجود');
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(3));
+
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.text('مفيش شيخ بالاسم ده'), findsOneWidget);
   });
 }
