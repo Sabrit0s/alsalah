@@ -15,6 +15,14 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- الكاميرا: لعرض اتجاه القبلة عليها بس، والصورة ما بتتحفظش ولا بتطلع من الموبايل -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- مكتبة الكاميرا بتضيف تسجيل صوت وتخزين، واحنا مش محتاجينهم -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <!-- التطبيق يتثبّت حتى على موبايل من غير كاميرا أو بوصلة (القبلة بالدرجات بتفضل موجودة) -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <application
         android:label="الصلاح"
         android:name="${applicationName}"

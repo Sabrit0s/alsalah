@@ -207,14 +207,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.auto_stories_outlined),
             title: const Text('تذكير بآية'),
             subtitle: Text(
-              _s.ayahReminderHours == 0
+              _s.ayahReminderMinutes == 0
                   ? 'آية من القرآن كل فترة تختارها'
                   : 'من ${AyahReminderPlan.dayStartHour} الصبح لـ '
                       '${AyahReminderPlan.dayEndHour - 12} بالليل',
             ),
             trailing: DropdownButton<int>(
-              value: AyahReminderPlan.options.contains(_s.ayahReminderHours)
-                  ? _s.ayahReminderHours
+              value: AyahReminderPlan.options.contains(_s.ayahReminderMinutes)
+                  ? _s.ayahReminderMinutes
                   : 0,
               items: [
                 for (final h in AyahReminderPlan.options)
@@ -224,7 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
               ],
               onChanged: (v) {
-                if (v != null) _apply(() => _s.setAyahReminderHours(v));
+                if (v != null) _apply(() => _s.setAyahReminderMinutes(v));
               },
             ),
           ),

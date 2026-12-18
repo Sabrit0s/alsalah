@@ -78,6 +78,37 @@ class AudioRepository {
     return n;
   }
 
+  /// عدد الآيات الجاهزة في كل سورة، بقراءة فولدر القارئ مرة واحدة
+  /// (أسرع من [readyCount] لـ 114 سورة).
+  static Future<List<int>> readyCountsBySura(
+    ReciterManifest m,
+    int suraCount,
+  ) async {
+    final counts = List<int>.filled(suraCount, 0);
+    final r = await root();
+    final dir = Directory('${r.path}/${m.id}');
+    if (!await dir.exists()) return counts;
+    await for (final e in dir.list(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.mp3')) continue;
+      final parts = e.path.split('/');
+      final s = int.tryParse(parts[parts.length - 2]);
+      final a = int.tryParse(parts.last.replaceAll('.mp3', ''));
+      if (s == null || a == null || s < 1 || s > suraCount) continue;
+      final info = m.file(s, a);
+      if (info != null && await e.length() == info.size) counts[s - 1]++;
+    }
+    return counts;
+  }
+
+  /// حذف تلاوة سورة واحدة لقارئ.
+  static Future<void> deleteSura(String reciterId, int sura) async {
+    final r = await root();
+    final dir = Directory(
+      '${r.path}/$reciterId/${sura.toString().padLeft(3, '0')}',
+    );
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
   /// المساحة المستخدمة لقارئ.
   static Future<int> usedBytes(String reciterId) async {
     final r = await root();

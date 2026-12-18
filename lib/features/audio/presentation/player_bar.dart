@@ -37,7 +37,10 @@ class PlayerBar extends StatelessWidget {
                       ),
                       if (p.currentAya != null)
                         Text(
-                          'آية ${toArabicDigits(p.currentAya!)}',
+                          [
+                            if (p.suraName != null) 'سورة ${p.suraName}',
+                            'آية ${toArabicDigits(p.currentAya!)}',
+                          ].join(' — '),
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
                         ),
                     ],

@@ -33,6 +33,7 @@ class QuranPlayer extends ChangeNotifier {
   String? reciterId;
   String? reciterName;
   int? sura;
+  String? suraName;
   int? currentAya;
   bool isPlaying = false;
   bool repeatAya = false;
@@ -71,6 +72,7 @@ class QuranPlayer extends ChangeNotifier {
     reciterId = reciter.id;
     reciterName = reciter.name;
     this.sura = sura;
+    this.suraName = suraName;
     _ayas = ayas;
     currentAya = ayas.first;
     await _player.setAudioSources(sources, initialIndex: 0);
@@ -100,6 +102,7 @@ class QuranPlayer extends ChangeNotifier {
   Future<void> stop() async {
     await _player.stop();
     sura = null;
+    suraName = null;
     currentAya = null;
     isPlaying = false;
     notifyListeners();

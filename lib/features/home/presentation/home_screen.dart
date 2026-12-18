@@ -8,6 +8,8 @@ import '../../../core/text/personalize.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
+import '../../audio/presentation/listen_screen.dart';
+import '../../qibla/presentation/qibla_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../../hijri/presentation/hijri_calendar_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
@@ -140,6 +142,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => _open(const QuranIndexScreen()),
               ),
               _Tile(
+                icon: Icons.headphones_outlined,
+                label: 'الاستماع',
+                onTap: () => _open(const ListenScreen()),
+              ),
+              _Tile(
                 icon: Icons.auto_awesome_outlined,
                 label: 'الأذكار',
                 onTap: () => _open(const AdhkarHomeScreen()),
@@ -148,6 +155,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.access_time,
                 label: 'المواقيت',
                 onTap: () => _open(const PrayerTimesScreen()),
+              ),
+              _Tile(
+                icon: Icons.explore_outlined,
+                label: 'القبلة',
+                onTap: () => _open(const QiblaScreen()),
               ),
               _Tile(
                 icon: Icons.settings_outlined,

@@ -14,11 +14,11 @@ void main() {
     expect(sideGutter(1280, maxWidth: kQuranWidth), (1280 - kQuranWidth) / 2);
   });
 
-  test('مربعات الرئيسية: 2 على الموبايل و4 على الشاشات العريضة', () {
+  test('مربعات الرئيسية: 2 على الموبايل و3 على الشاشات العريضة', () {
     expect(gridColumnsFor(350), 2);
-    expect(gridColumnsFor(700), 2);
-    expect(gridColumnsFor(720), 4);
-    expect(gridColumnsFor(920), 4);
+    expect(gridColumnsFor(539), 2);
+    expect(gridColumnsFor(540), 3);
+    expect(gridColumnsFor(920), 3);
   });
 
   testWidgets('ReadableWidth ما يعديش العرض المحدد', (tester) async {

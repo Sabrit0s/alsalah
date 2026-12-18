@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>الكاميرا بتستخدم لعرض اتجاه القبلة عليها بس، والصورة ما بتتحفظش ولا بتطلع من الموبايل.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>الموقع بيستخدم لحساب مواقيت الصلاة واتجاه القبلة على الموبايل بس، وما بيتبعتش لأي مكان.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

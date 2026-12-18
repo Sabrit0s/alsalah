@@ -9,48 +9,59 @@ class AyahReminderPlan {
   static const int dayEndHour = 22;
   static const int dailyHour = 9;
 
-  /// الاختيارات المتاحة بالساعات (0 = مقفول).
-  static const List<int> options = [0, 1, 2, 3, 4, 6, 12, 24];
+  /// الاختيارات المتاحة بالدقايق (0 = مقفول). أقل فترة نص ساعة.
+  static const List<int> options = [0, 30, 60, 120, 180, 240, 360, 720, 1440];
 
-  static String label(int hours) => switch (hours) {
+  /// أقصى عدد تذكيرات في اليوم (كل نص ساعة من 8 لـ 10 = 29).
+  static const int maxPerDay = (dayEndHour - dayStartHour) * 2 + 1;
+
+  static String label(int minutes) => switch (minutes) {
         0 => 'مقفول',
-        1 => 'كل ساعة',
-        2 => 'كل ساعتين',
-        24 => 'مرة في اليوم',
-        _ when hours <= 10 => 'كل $hours ساعات',
-        _ => 'كل $hours ساعة',
+        30 => 'كل نص ساعة',
+        60 => 'كل ساعة',
+        120 => 'كل ساعتين',
+        1440 => 'مرة في اليوم',
+        _ when minutes ~/ 60 <= 10 => 'كل ${minutes ~/ 60} ساعات',
+        _ => 'كل ${minutes ~/ 60} ساعة',
       };
 
-  /// ساعات التذكير في اليوم الواحد.
-  static List<int> hoursOfDay(int everyHours) {
-    if (everyHours <= 0) return const [];
-    if (everyHours >= 24) return const [dailyHour];
+  /// مواعيد التذكير في اليوم الواحد، بالدقايق من نص الليل.
+  static List<int> minutesOfDay(int everyMinutes) {
+    if (everyMinutes <= 0) return const [];
+    if (everyMinutes >= 1440) return const [dailyHour * 60];
+    final step = everyMinutes < 30 ? 30 : everyMinutes;
     return [
-      for (var h = dayStartHour; h <= dayEndHour; h += everyHours) h,
+      for (var m = dayStartHour * 60; m <= dayEndHour * 60; m += step) m,
     ];
   }
 
   /// كل مواعيد التذكير في الأيام [days] الجاية (من أول يوم [from])،
   /// اللي لسه ما جاش وقتها.
-  static List<DateTime> times(DateTime from, int days, int everyHours) {
+  static List<DateTime> times(DateTime from, int days, int everyMinutes) {
     final today = DateTime(from.year, from.month, from.day);
-    final hours = hoursOfDay(everyHours);
+    final minutes = minutesOfDay(everyMinutes);
     return [
       for (var d = 0; d < days; d++)
-        for (final h in hours)
-          if (DateTime(today.year, today.month, today.day + d, h)
+        for (final m in minutes)
+          if (DateTime(today.year, today.month, today.day + d, 0, m)
               .isAfter(from))
-            DateTime(today.year, today.month, today.day + d, h),
+            DateTime(today.year, today.month, today.day + d, 0, m),
     ];
   }
 
-  /// رقم ثابت لكل موعد (عشان كل تذكير ياخد آية ثابتة حتى لو اتعادت الجدولة).
+  /// رقم ثابت لكل نص ساعة (عشان كل تذكير ياخد آية ثابتة حتى لو اتعادت الجدولة).
   static int slotOf(DateTime t) =>
       DateTime.utc(t.year, t.month, t.day)
               .difference(DateTime.utc(2026, 1, 1))
               .inDays *
-          24 +
-      t.hour;
+          48 +
+      t.hour * 2 +
+      (t.minute >= 30 ? 1 : 0);
+
+  /// ترتيب الموعد جوه يومه (0 لحد [maxPerDay] - 1)، للـ id بتاع الإشعار.
+  static int indexInDay(DateTime t) =>
+      ((t.hour * 60 + t.minute - dayStartHour * 60) ~/ 30)
+          .clamp(0, maxPerDay - 1);
 }
 
 /// يختار الإشعارات اللي هتتجدول في حدود [max]:

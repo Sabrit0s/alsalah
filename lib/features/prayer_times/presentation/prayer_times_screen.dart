@@ -1,6 +1,8 @@
 import 'package:adhan/adhan.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../qibla/presentation/qibla_screen.dart';
+
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
@@ -54,6 +56,10 @@ class PrayerTimesScreen extends StatelessWidget {
               title: const Text('اتجاه القبلة'),
               subtitle: Text(
                 '${qibla.toStringAsFixed(1)}° من الشمال باتجاه عقارب الساعة',
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const QiblaScreen()),
               ),
             ),
           ),

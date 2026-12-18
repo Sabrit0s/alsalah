@@ -28,10 +28,10 @@ EdgeInsets readableInsets(
   return base.copyWith(left: base.left + g, right: base.right + g);
 }
 
-/// عدد أعمدة مربعات الرئيسية حسب العرض المتاح: 2 على الموبايل، و4 لما
-/// تكفي (التابلت والوضع العرضي). مفيش 3 عشان المربعات الأربعة تفضل صفوف كاملة.
+/// عدد أعمدة مربعات الرئيسية حسب العرض المتاح: 2 على الموبايل، و3 لما
+/// تكفي (التابلت والوضع العرضي). المربعات 6 فالصفوف بتفضل كاملة في الحالتين.
 int gridColumnsFor(double width, {double minTileWidth = 180}) =>
-    width >= minTileWidth * 4 ? 4 : 2;
+    width >= minTileWidth * 3 ? 3 : 2;
 
 /// للشاشات اللي مش قايمة: المحتوى في النص بعرض [maxWidth] على الأكتر.
 class ReadableWidth extends StatelessWidget {

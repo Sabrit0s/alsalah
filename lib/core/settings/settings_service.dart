@@ -27,7 +27,8 @@ class SettingsService extends ChangeNotifier {
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
   static const _kAdhkar = 'notif_adhkar';
   static const _kFriday = 'notif_friday';
-  static const _kAyahEveryHours = 'notif_ayah_every_hours';
+  static const _kAyahEveryHours = 'notif_ayah_every_hours'; // قديم، بالساعات
+  static const _kAyahEveryMinutes = 'notif_ayah_every_minutes';
   static const _kAdhanSound = 'notif_adhan_sound';
   static const _kThemeMode = 'app_theme_mode';
   static const _kHijriAdjust = 'hijri_adjust_days';
@@ -143,10 +144,14 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// تذكير بآية كل كام ساعة (0 = مقفول).
-  int get ayahReminderHours => _prefs.getInt(_kAyahEveryHours) ?? 0;
-  Future<void> setAyahReminderHours(int v) async {
-    await _prefs.setInt(_kAyahEveryHours, v);
+  /// تذكير بآية كل كام دقيقة (0 = مقفول، وأقل حاجة 30).
+  /// النسخ القديمة كانت بتحفظ بالساعات، فبنحوّلها.
+  int get ayahReminderMinutes =>
+      _prefs.getInt(_kAyahEveryMinutes) ??
+      (_prefs.getInt(_kAyahEveryHours) ?? 0) * 60;
+  Future<void> setAyahReminderMinutes(int v) async {
+    await _prefs.setInt(_kAyahEveryMinutes, v);
+    await _prefs.remove(_kAyahEveryHours);
     notifyListeners();
   }
 

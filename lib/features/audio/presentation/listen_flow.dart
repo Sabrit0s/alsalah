@@ -12,12 +12,25 @@ import '../domain/audio_models.dart';
 import 'downloads_screen.dart';
 
 /// "استمع": لو السورة متحمّلة تشتغل على طول، ولو لأ نعرض التحميل.
+/// القارئ: [reciter] لو اتبعت، وإلا القارئ المختار في الإعدادات.
 Future<void> listenToSura(
   BuildContext context, {
   required Sura sura,
   int fromAya = 1,
+  Reciter? reciter,
 }) async {
-  final reciter = await AudioRepository.reciter(SettingsService.instance.reciterId);
+  final r = reciter ??
+      await AudioRepository.reciter(SettingsService.instance.reciterId);
+  if (!context.mounted) return;
+  await _listen(context, sura: sura, fromAya: fromAya, reciter: r);
+}
+
+Future<void> _listen(
+  BuildContext context, {
+  required Sura sura,
+  required int fromAya,
+  required Reciter reciter,
+}) async {
   final m = await AudioRepository.manifest(reciter.id);
   final ready = await AudioRepository.readyCount(m, sura.index, sura.ayaCount);
   if (!context.mounted) return;

@@ -193,8 +193,8 @@ class NotificationService {
     }
 
     // تذكير الآيات: مش محتاج موقع.
-    if (s.ayahReminderHours > 0) {
-      optional.addAll(await _ayahReminders(now, today, s.ayahReminderHours));
+    if (s.ayahReminderMinutes > 0) {
+      optional.addAll(await _ayahReminders(now, today, s.ayahReminderMinutes));
     }
 
     final chosen = fitBudget<_Planned>(
@@ -221,7 +221,7 @@ class NotificationService {
   Future<List<_Planned>> _ayahReminders(
     DateTime now,
     DateTime today,
-    int everyHours,
+    int everyMinutes,
   ) async {
     final QuranData data;
     final List<AyahRef> ayat;
@@ -235,14 +235,14 @@ class NotificationService {
     if (ayat.isEmpty) return const [];
 
     return [
-      for (final t in AyahReminderPlan.times(now, daysAhead, everyHours))
+      for (final t in AyahReminderPlan.times(now, daysAhead, everyMinutes))
         () {
           final ref = ayat[reminderIndex(AyahReminderPlan.slotOf(t), ayat.length)];
           final day = DateTime(t.year, t.month, t.day).difference(today).inDays;
           final text = passagePlainText(data, ref);
           return _Planned(
-            // 40..54 في كل يوم (أقصى حاجة 15 تذكير في اليوم).
-            id: day * 100 + 40 + (t.hour - AyahReminderPlan.dayStartHour).clamp(0, 14),
+            // 40..68 في كل يوم (أقصى حاجة 29 تذكير في اليوم، كل نص ساعة).
+            id: day * 100 + 40 + AyahReminderPlan.indexInDay(t),
             at: t,
             title: ayahRefLabel(ref, data.sura(ref.sura).name),
             body: text,

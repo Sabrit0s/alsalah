@@ -14,6 +14,7 @@
 | أذكار النوم + بعد الصلاة (21 ذكر) | حصن المسلم — عبر [kosratdev/muslim-data-android](https://github.com/kosratdev/muslim-data-android) @f7968b8 | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |
 | أصوات الأذان | `content/adhan/sounds.json` — صوت الإشعار العادي، اهتزاز بس، وأذان **أحمد خلف** (تسجيلين + نسخة للفجر) من [github.com/nandxorandor/Athan](https://github.com/nandxorandor/Athan) (التسجيلات بصوت صاحب المستودع، والـ README بيقول: "The three `Developer_Athan-*` recordings are mine, under CC BY 4.0"). التعديلات: ضبط مستوى الصوت (-16 LUFS)، MP3 أحادي 64kbps، ونسخة iOS أول 30 ثانية. اسمه والرخصة مكتوبين في شاشة "عن الصلاح" | CC BY 4.0 | ذكر الاسم + رابط الرخصة + ذكر التعديلات | ✅ |
 | التقويم الهجري (تقويم أم القرى) | مكتبة [hijri](https://pub.dev/packages/hijri) 3.0.1 (جداول أم القرى جوه المكتبة، محسوب على الجهاز) | BSD 2-Clause (نص الرخصة في شاشة "تراخيص المكتبات") | — | ✅ مضاف (المناسبات تحتاج مراجعة شرعية) |
+| الانحراف المغناطيسي (للقبلة) | نموذج WMM-2025 عبر مكتبة [geomag](https://pub.dev/packages/geomag) 0.3.0 | MIT (والنموذج نفسه من NOAA، ملك عام) | — | ✅ مضاف |
 | خط Tajawal + خط Amiri | Google Fonts | SIL Open Font License (الملفات في `assets/fonts/`) | — | ✅ مضاف |
 | دعاء الإهداء | صحيح مسلم (دعاء الصلاة على الميت) | نص حديث | — | ✅ مضاف |
 
