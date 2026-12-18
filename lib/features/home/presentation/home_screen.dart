@@ -9,6 +9,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
+import '../../quran/data/quran_repository.dart';
+import '../../quran/domain/quran_models.dart';
+import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 
@@ -57,12 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  void _soon(String what) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$what جاي قريب إن شاء الله 🤍')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -103,6 +100,13 @@ class _HomeScreenState extends State<HomeScreen> {
             _NextPrayerCard(service: service, now: _now)
           else
             _NoLocationCard(onTap: () => _open(const SettingsScreen())),
+          if (_s.quranLastSura != null && _s.quranLastAya != null) ...[
+            const SizedBox(height: 12),
+            _ContinueReadingCard(
+              sura: _s.quranLastSura!,
+              aya: _s.quranLastAya!,
+            ),
+          ],
           const SizedBox(height: 20),
           GridView.count(
             crossAxisCount: 2,
@@ -115,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _Tile(
                 icon: Icons.menu_book_outlined,
                 label: 'المصحف',
-                onTap: () => _soon('المصحف'),
+                onTap: () => _open(const QuranIndexScreen()),
               ),
               _Tile(
                 icon: Icons.auto_awesome_outlined,
@@ -202,6 +206,37 @@ class _NextPrayerCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ContinueReadingCard extends StatelessWidget {
+  const _ContinueReadingCard({required this.sura, required this.aya});
+  final int sura;
+  final int aya;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<QuranData>(
+      future: QuranRepository.load(),
+      builder: (context, snap) {
+        final data = snap.data;
+        return Card(
+          child: ListTile(
+            leading: const Icon(Icons.menu_book, color: AppColors.gold),
+            title: const Text('متابعة القراءة'),
+            subtitle: Text(
+              data == null
+                  ? '...'
+                  : 'سورة ${data.sura(sura).name} — آية ${toArabicDigits(aya)}',
+            ),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: data == null
+                ? null
+                : () => openReader(context, data, QuranPosition(sura, aya)),
+          ),
+        );
+      },
     );
   }
 }

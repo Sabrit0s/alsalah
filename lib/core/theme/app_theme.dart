@@ -22,6 +22,9 @@ class AppFonts {
 
   /// خط النصوص الشرعية (الآيات والأدعية).
   static const String scripture = 'Amiri';
+
+  /// خط المصحف (مصمم للرسم العثماني).
+  static const String quran = 'AmiriQuran';
 }
 
 class AppTheme {

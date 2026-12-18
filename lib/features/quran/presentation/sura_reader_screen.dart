@@ -1,0 +1,308 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/settings/settings_service.dart';
+import '../../../core/theme/app_theme.dart';
+import '../data/quran_repository.dart';
+import '../domain/quran_models.dart';
+
+/// قراءة سورة. كل آية بلوك منفصل عشان نقدر نروح لآية معيّنة ونعلّم عليها.
+class SuraReaderScreen extends StatefulWidget {
+  const SuraReaderScreen({
+    super.key,
+    required this.data,
+    required this.sura,
+    this.initialAya = 1,
+  });
+
+  final QuranData data;
+  final int sura;
+  final int initialAya;
+
+  @override
+  State<SuraReaderScreen> createState() => _SuraReaderScreenState();
+}
+
+class _SuraReaderScreenState extends State<SuraReaderScreen> {
+  SettingsService get _s => SettingsService.instance;
+
+  late int _sura = widget.sura;
+  late int _highlight = widget.initialAya;
+  bool _userTapped = false;
+  late double _fontSize = _s.quranFontSize;
+  final Map<int, GlobalKey> _keys = {};
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _s.setQuranLastRead(_sura, widget.initialAya);
+    _jumpTo(widget.initialAya);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _jumpTo(int aya) {
+    if (aya <= 1) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[aya]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: 0.1);
+      }
+    });
+  }
+
+  void _changeSura(int delta) {
+    final next = _sura + delta;
+    if (next < 1 || next > 114) return;
+    setState(() {
+      _sura = next;
+      _highlight = 1;
+      _keys.clear();
+    });
+    _s.setQuranLastRead(_sura, 1);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _setFont(double delta) {
+    setState(() => _fontSize = (_fontSize + delta).clamp(18, 44));
+    _s.setQuranFontSize(_fontSize);
+  }
+
+  Future<void> _ayaActions(int aya) async {
+    setState(() {
+      _highlight = aya;
+      _userTapped = true;
+    });
+    final suraName = widget.data.sura(_sura).name;
+    final marked = _s.isBookmarked(_sura, aya);
+    final text = widget.data.displayVerse(_sura, aya);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'سورة $suraName — آية ${toArabicDigits(aya)}',
+              style: Theme.of(ctx).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.bookmark_add_outlined),
+              title: const Text('حفظ موضع القراءة هنا'),
+              onTap: () {
+                _s.setQuranLastRead(_sura, aya);
+                Navigator.pop(ctx);
+                _toast('تم حفظ موضعك');
+              },
+            ),
+            ListTile(
+              leading: Icon(marked ? Icons.bookmark_remove : Icons.bookmark_border),
+              title: Text(marked ? 'إزالة العلامة' : 'إضافة علامة'),
+              onTap: () {
+                _s.toggleBookmark(_sura, aya);
+                Navigator.pop(ctx);
+                _toast(marked ? 'اتشالت العلامة' : 'اتضافت للعلامات');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy),
+              title: const Text('نسخ الآية'),
+              onTap: () {
+                Clipboard.setData(ClipboardData(
+                  text: '$text ﴿${toArabicDigits(aya)}﴾\n[سورة $suraName]',
+                ));
+                Navigator.pop(ctx);
+                _toast('اتنسخت الآية');
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _toast(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 1)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sura = widget.data.sura(_sura);
+    final juz = widget.data.juzOf(QuranPosition(_sura, 1));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('سورة ${sura.name}'),
+        actions: [
+          IconButton(
+            tooltip: 'تصغير الخط',
+            icon: const Icon(Icons.text_decrease),
+            onPressed: () => _setFont(-2),
+          ),
+          IconButton(
+            tooltip: 'تكبير الخط',
+            icon: const Icon(Icons.text_increase),
+            onPressed: () => _setFont(2),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SuraHeader(
+              name: sura.name,
+              info: '${sura.isMeccan ? 'مكية' : 'مدنية'} • '
+                  '${toArabicDigits(sura.ayaCount)} آية • الجزء ${toArabicDigits(juz)}',
+            ),
+            if (widget.data.showsBasmalaHeader(_sura))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  basmala,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: AppFonts.quran,
+                    fontSize: _fontSize,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            for (var aya = 1; aya <= sura.ayaCount; aya++)
+              _AyaBlock(
+                key: _keys.putIfAbsent(aya, GlobalKey.new),
+                text: widget.data.displayVerse(_sura, aya),
+                number: aya,
+                fontSize: _fontSize,
+                highlighted: aya == _highlight && (_highlight > 1 || _userTapped),
+                bookmarked: _s.isBookmarked(_sura, aya),
+                onTap: () => _ayaActions(aya),
+              ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                if (_sura > 1)
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _changeSura(-1),
+                      child: Text('السابقة: ${widget.data.sura(_sura - 1).name}'),
+                    ),
+                  ),
+                if (_sura > 1 && _sura < 114) const SizedBox(width: 12),
+                if (_sura < 114)
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => _changeSura(1),
+                      child: Text('التالية: ${widget.data.sura(_sura + 1).name}'),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuraHeader extends StatelessWidget {
+  const _SuraHeader({required this.name, required this.info});
+  final String name;
+  final String info;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.green,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.gold, width: 1.5),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'سورة $name',
+            style: const TextStyle(
+              fontFamily: AppFonts.scripture,
+              color: AppColors.gold,
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(info, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+        ],
+      ),
+    );
+  }
+}
+
+class _AyaBlock extends StatelessWidget {
+  const _AyaBlock({
+    super.key,
+    required this.text,
+    required this.number,
+    required this.fontSize,
+    required this.highlighted,
+    required this.bookmarked,
+    required this.onTap,
+  });
+
+  final String text;
+  final int number;
+  final double fontSize;
+  final bool highlighted;
+  final bool bookmarked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: highlighted ? AppColors.gold.withValues(alpha: 0.15) : null,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '$text '),
+              TextSpan(
+                text: '﴿${toArabicDigits(number)}﴾',
+                style: TextStyle(
+                  color: bookmarked ? AppColors.gold : theme.colorScheme.secondary,
+                  fontWeight: bookmarked ? FontWeight.w700 : null,
+                ),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.justify,
+          style: TextStyle(
+            fontFamily: AppFonts.quran,
+            fontSize: fontSize,
+            height: 2.0,
+          ),
+        ),
+      ),
+    );
+  }
+}

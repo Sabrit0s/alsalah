@@ -4,8 +4,9 @@
 
 | المحتوى | المصدر | الترخيص / الشروط | تمت المراجعة بواسطة | الحالة |
 |---|---|---|---|---|
-| نص القرآن (الرسم العثماني) | Tanzil.net | مجاني بشرط عدم تعديل النص وذكر المصدر | — | ⚪ لم يُضف بعد |
-| خطوط المصحف | مجمع الملك فهد (QPC) | يُراجع | — | ⚪ |
+| نص القرآن (الرسم العثماني، الإصدار 1.1) | Tanzil.net | Creative Commons Attribution 3.0 — نسخ حرفي، ممنوع التعديل (`content/quran/LICENSE-tanzil.txt`) | فريق Tanzil | ✅ مضاف — 6236 آية، SHA-256 مسجّلة |
+| بيانات السور والأجزاء | Tanzil.net (`quran-data.xml`) | Tanzil | — | ✅ مضاف |
+| خط المصحف | Amiri Quran — Google Fonts | SIL Open Font License | — | ✅ مضاف |
 | التلاوات الصوتية | EveryAyah / Quran.com | تُراجع شروط كل قارئ | — | ⚪ |
 | أذكار الصباح والمساء (48 ذكر) | حصن المسلم — عبر [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) @39d422f | MIT | — | ✅ مضاف (يحتاج مراجعة شرعية) |
 | أذكار النوم + بعد الصلاة (21 ذكر) | حصن المسلم — عبر [kosratdev/muslim-data-android](https://github.com/kosratdev/muslim-data-android) @f7968b8 | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |

@@ -61,6 +61,8 @@ flutter:
     - content/dedication.json
     - content/app_info.json
     - content/adhkar/
+    - content/quran/quran-uthmani.txt
+    - content/quran/quran-data.xml
   fonts:
     - family: Tajawal
       fonts:
@@ -69,6 +71,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
+    - family: AmiriQuran
+      fonts:
+        - asset: assets/fonts/AmiriQuran-Regular.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

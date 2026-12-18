@@ -25,6 +25,10 @@ class SettingsService extends ChangeNotifier {
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
   static const _kAdhkar = 'notif_adhkar';
   static const _kFriday = 'notif_friday';
+  static const _kQuranLastSura = 'quran_last_sura';
+  static const _kQuranLastAya = 'quran_last_aya';
+  static const _kQuranBookmarks = 'quran_bookmarks';
+  static const _kQuranFontSize = 'quran_font_size';
   static const _kTasbihTotal = 'tasbih_total';
   static const _kTasbihPhrase = 'tasbih_phrase';
   static const _kTasbihTarget = 'tasbih_target';
@@ -103,6 +107,34 @@ class SettingsService extends ChangeNotifier {
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);
+
+  // ---------- المصحف ----------
+  int? get quranLastSura => _prefs.getInt(_kQuranLastSura);
+  int? get quranLastAya => _prefs.getInt(_kQuranLastAya);
+
+  Future<void> setQuranLastRead(int sura, int aya) async {
+    await _prefs.setInt(_kQuranLastSura, sura);
+    await _prefs.setInt(_kQuranLastAya, aya);
+    notifyListeners();
+  }
+
+  /// العلامات المرجعية بصيغة "سورة:آية".
+  List<String> get quranBookmarks =>
+      _prefs.getStringList(_kQuranBookmarks) ?? const [];
+
+  bool isBookmarked(int sura, int aya) =>
+      quranBookmarks.contains('$sura:$aya');
+
+  Future<void> toggleBookmark(int sura, int aya) async {
+    final key = '$sura:$aya';
+    final list = [...quranBookmarks];
+    list.contains(key) ? list.remove(key) : list.insert(0, key);
+    await _prefs.setStringList(_kQuranBookmarks, list);
+    notifyListeners();
+  }
+
+  double get quranFontSize => _prefs.getDouble(_kQuranFontSize) ?? 26;
+  Future<void> setQuranFontSize(double v) => _prefs.setDouble(_kQuranFontSize, v);
 
   // ---------- السبحة ----------
   int get tasbihTotal => _prefs.getInt(_kTasbihTotal) ?? 0;
