@@ -1,0 +1,51 @@
+# يحمّل نص القرآن الكريم (الرسم العثماني) من Tanzil.net، المصدر الرسمي،
+# ويتأكد إنه كامل (114 سورة، 6236 آية) قبل ما يحفظه في content/quran/.
+# النص يُحفظ حرفيًا كما هو، بدون أي تعديل (شرط ترخيص Tanzil).
+name: Fetch Quran text (Tanzil)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download from Tanzil
+        run: |
+          mkdir -p content/quran
+          curl -fsSL --retry 3 -A "AlSalah-App (open source; contact via GitHub)" \
+            "https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&rub=true&alif=true&quranType=uthmani&outType=txt-2&agree=true" \
+            -o /tmp/quran.txt
+          head -c 400 /tmp/quran.txt; echo
+
+      - name: Validate
+        run: |
+          python3 - <<'PY'
+          import re, hashlib, json
+          raw = open('/tmp/quran.txt', encoding='utf-8').read().splitlines()
+          verses = [l for l in raw if re.match(r'^\d+\|\d+\|', l)]
+          license_lines = [l for l in raw if l.startswith('#')]
+          suras = {int(v.split('|')[0]) for v in verses}
+          print('verses:', len(verses), 'suras:', len(suras))
+          assert len(verses) == 6236, f'expected 6236 verses, got {len(verses)}'
+          assert suras == set(range(1, 115)), 'missing suras'
+          open('content/quran/quran-uthmani.txt', 'w', encoding='utf-8').write('\n'.join(raw) + '\n')
+          open('content/quran/LICENSE-tanzil.txt', 'w', encoding='utf-8').write('\n'.join(license_lines) + '\n')
+          sha = hashlib.sha256(open('content/quran/quran-uthmani.txt', 'rb').read()).hexdigest()
+          open('content/quran/quran-uthmani.txt.sha256', 'w').write(sha + '  quran-uthmani.txt\n')
+          print('sha256:', sha)
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/quran
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "content: Quran text (Uthmani) from Tanzil.net"
+          git push

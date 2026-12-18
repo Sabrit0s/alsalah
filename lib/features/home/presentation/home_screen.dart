@@ -7,6 +7,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/text/personalize.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
+import '../../adhkar/presentation/adhkar_home_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -119,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _Tile(
                 icon: Icons.auto_awesome_outlined,
                 label: 'الأذكار',
-                onTap: () => _soon('الأذكار'),
+                onTap: () => _open(const AdhkarHomeScreen()),
               ),
               _Tile(
                 icon: Icons.access_time,

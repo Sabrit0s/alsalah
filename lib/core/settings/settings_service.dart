@@ -25,6 +25,9 @@ class SettingsService extends ChangeNotifier {
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
   static const _kAdhkar = 'notif_adhkar';
   static const _kFriday = 'notif_friday';
+  static const _kTasbihTotal = 'tasbih_total';
+  static const _kTasbihPhrase = 'tasbih_phrase';
+  static const _kTasbihTarget = 'tasbih_target';
 
   // ---------- الترحيب ----------
   bool get onboarded => _prefs.getBool(_kOnboarded) ?? false;
@@ -100,6 +103,17 @@ class SettingsService extends ChangeNotifier {
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);
+
+  // ---------- السبحة ----------
+  int get tasbihTotal => _prefs.getInt(_kTasbihTotal) ?? 0;
+  Future<void> setTasbihTotal(int v) => _prefs.setInt(_kTasbihTotal, v);
+
+  int get tasbihPhrase => _prefs.getInt(_kTasbihPhrase) ?? 0;
+  Future<void> setTasbihPhrase(int v) => _prefs.setInt(_kTasbihPhrase, v);
+
+  /// 0 = بدون هدف.
+  int get tasbihTarget => _prefs.getInt(_kTasbihTarget) ?? 33;
+  Future<void> setTasbihTarget(int v) => _prefs.setInt(_kTasbihTarget, v);
 
   Future<void> _setBool(String key, bool v) async {
     await _prefs.setBool(key, v);

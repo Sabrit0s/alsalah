@@ -60,6 +60,7 @@ flutter:
   assets:
     - content/dedication.json
     - content/app_info.json
+    - content/adhkar/
   fonts:
     - family: Tajawal
       fonts:
