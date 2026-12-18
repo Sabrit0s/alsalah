@@ -1,0 +1,24 @@
+# يتأكد من وجود فولدرات القراء على EveryAyah ويعرض حجم الملفات لكل جودة.
+name: Probe reciters (EveryAyah)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          for f in \
+            Husary_64kbps Husary_128kbps \
+            Minshawy_Murattal_128kbps Minshawy_Murattal_64kbps Minshawy_Mujawwad_64kbps \
+            Abdul_Basit_Murattal_64kbps Abdul_Basit_Murattal_192kbps \
+            Alafasy_64kbps Alafasy_128kbps \
+            Abdurrahmaan_As-Sudais_64kbps Abdurrahmaan_As-Sudais_192kbps ; do
+            a=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/001001.mp3")
+            b=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/002255.mp3")
+            c=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/114006.mp3")
+            echo "PROBE $f 1:1=$a 2:255=$b 114:6=$c"
+          done
+          curl -s "https://everyayah.com/data/recitations.js" | head -c 3000 || true

@@ -35,6 +35,12 @@ dependencies:
   geolocator: ^14.2.0
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
+  just_audio: any
+  just_audio_background: any
+  dio: any
+  crypto: any
+  path_provider: any
+  connectivity_plus: any
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
