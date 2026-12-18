@@ -22,11 +22,21 @@ void main() {
       expect(s.source?.trim(), isNotEmpty, reason: 'مفيش مصدر');
       expect(s.license?.trim(), isNotEmpty, reason: 'مفيش إذن/ترخيص');
       expect(s.muezzin?.trim(), isNotEmpty, reason: 'اسم المؤذن');
-      expect(
-        File('android/app/src/main/res/raw/${s.file}.mp3').existsSync(),
-        isTrue,
-        reason: 'ملف الصوت مش موجود في res/raw',
-      );
+      final pbxproj =
+          File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+      for (final f in [s.file!, ?s.fajrFile]) {
+        expect(RegExp(r'^adhan_[a-z0-9_]+$').hasMatch(f), isTrue,
+            reason: 'لازم يبدأ بـ adhan_ عشان keep.xml');
+        expect(
+          File('android/app/src/main/res/raw/$f.mp3').existsSync(),
+          isTrue,
+          reason: 'ملف الصوت مش موجود في res/raw',
+        );
+        expect(File('ios/Runner/Sounds/$f.caf').existsSync(), isTrue,
+            reason: 'نسخة iOS مش موجودة');
+        expect(pbxproj.contains('path = Sounds/$f.caf;'), isTrue,
+            reason: 'نسخة iOS مش مضافة لـ Runner في Xcode');
+      }
     });
   }
 }

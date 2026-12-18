@@ -1,5 +1,5 @@
 {
-  "description": "أصوات تنبيه الأذان. أي تسجيل أذان لازم يتضاف هنا بمصدره وإذنه، وملفه في android/app/src/main/res/raw/<file>.mp3 (وعلى iOS نسخة .caf أقل من 30 ثانية). شوف content/SOURCES.md.",
+  "description": "أصوات تنبيه الأذان. أي تسجيل أذان لازم يتضاف هنا بمصدره وإذنه، وملفه في android/app/src/main/res/raw/<file>.mp3 وعلى iOS في ios/Runner/Sounds/<file>.caf (أقل من 30 ثانية ومضاف لـ Runner في Xcode). fajr_file: نسخة أذان الفجر لو موجودة. شوف content/SOURCES.md.",
   "sounds": [
     {
       "id": "default",
@@ -10,6 +10,28 @@
       "id": "silent",
       "name": "اهتزاز بس (من غير صوت)",
       "kind": "silent"
+    },
+    {
+      "id": "khalaf_1",
+      "name": "أذان أحمد خلف (1)",
+      "kind": "recording",
+      "file": "adhan_khalaf_1",
+      "fajr_file": "adhan_khalaf_fajr",
+      "muezzin": "أحمد خلف",
+      "source": "https://github.com/nandxorandor/Athan",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+      "changes": "اتظبط مستوى الصوت، واتحوّل لـ MP3 أحادي، ونسخة iOS أول 30 ثانية بس"
+    },
+    {
+      "id": "khalaf_2",
+      "name": "أذان أحمد خلف (2)",
+      "kind": "recording",
+      "file": "adhan_khalaf_2",
+      "fajr_file": "adhan_khalaf_fajr",
+      "muezzin": "أحمد خلف",
+      "source": "https://github.com/nandxorandor/Athan",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+      "changes": "اتظبط مستوى الصوت، واتحوّل لـ MP3 أحادي، ونسخة iOS أول 30 ثانية بس"
     }
   ]
 }

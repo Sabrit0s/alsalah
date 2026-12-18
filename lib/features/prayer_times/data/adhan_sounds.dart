@@ -12,9 +12,11 @@ class AdhanSound {
     required this.name,
     required this.kind,
     this.file,
+    this.fajrFile,
     this.muezzin,
     this.source,
     this.license,
+    this.changes,
   });
 
   final String id;
@@ -23,18 +25,26 @@ class AdhanSound {
 
   /// اسم الملف من غير امتداد (للتسجيلات بس): `res/raw/FILE.mp3` و `FILE.caf`.
   final String? file;
+
+  /// نسخة أذان الفجر (فيها "الصلاة خير من النوم")، لو موجودة.
+  final String? fajrFile;
   final String? muezzin;
   final String? source;
   final String? license;
+
+  /// التعديلات اللي اتعملت على التسجيل الأصلي (بتطلبها رخص CC BY).
+  final String? changes;
 
   factory AdhanSound.fromJson(Map<String, dynamic> j) => AdhanSound(
         id: j['id'] as String,
         name: j['name'] as String,
         kind: AdhanSoundKind.values.byName(j['kind'] as String),
         file: j['file'] as String?,
+        fajrFile: j['fajr_file'] as String?,
         muezzin: j['muezzin'] as String?,
         source: j['source'] as String?,
         license: j['license'] as String?,
+        changes: j['changes'] as String?,
       );
 
   static const fallback = AdhanSound(

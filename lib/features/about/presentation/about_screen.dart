@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/content/content_repository.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../prayer_times/data/adhan_sounds.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -12,12 +13,21 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('عن الصلاح')),
       body: FutureBuilder(
-        future: (ContentRepository.dedication(), ContentRepository.appInfo()).wait,
+        future: (
+          ContentRepository.dedication(),
+          ContentRepository.appInfo(),
+          AdhanSoundsRepository.load(),
+        ).wait,
         builder: (context, snap) {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final (d, info) = snap.data!;
+          final (d, info, sounds) = snap.data!;
+          // تسجيلات الأذان بأسماء أصحابها ورخصها (رخص CC BY بتطلب ده).
+          final credits = {
+            for (final x in sounds.where((x) => x.kind == AdhanSoundKind.recording))
+              x.source: x,
+          }.values;
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
@@ -86,6 +96,12 @@ class AboutScreen extends StatelessWidget {
                 title: Text('المواقيت'),
                 subtitle: Text('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة'),
               ),
+              for (final c in credits)
+                ListTile(
+                  leading: const Icon(Icons.record_voice_over_outlined),
+                  title: Text('صوت الأذان: ${c.muezzin}'),
+                  subtitle: Text([c.license, c.source, ?c.changes].join('\n')),
+                ),
               const SizedBox(height: 20),
               Text(
                 '${info.developerLabel}: ${info.developer}',

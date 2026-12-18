@@ -1,3 +1,4 @@
+import 'package:adhan/adhan.dart' show Prayer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -125,8 +126,9 @@ class NotificationService {
 
     if (s.hasLocation) {
       final service = PrayerTimesService(s.latitude!, s.longitude!);
-      final adhanDetails =
-          adhanNotificationDetails(await AdhanSoundsRepository.byId(s.adhanSound));
+      final adhanSound = await AdhanSoundsRepository.byId(s.adhanSound);
+      final adhanDetails = adhanNotificationDetails(adhanSound);
+      final fajrDetails = adhanNotificationDetails(adhanSound, fajr: true);
       for (var day = 0; day < daysAhead; day++) {
         final date = today.add(Duration(days: day));
         final times = service.timesFor(date);
@@ -153,7 +155,7 @@ class NotificationService {
               at: t,
               title: 'حان الآن موعد أذان $name',
               body: '${p.vocative}حيّ على الصلاة 🕌',
-              details: adhanDetails,
+              details: prayer == Prayer.fajr ? fajrDetails : adhanDetails,
             ));
             i++;
           }
@@ -289,7 +291,11 @@ class NotificationService {
   /// تفاصيل إشعار دخول الوقت حسب الصوت المختار.
   ///
   /// في أندرويد صوت القناة ما يتغيرش بعد ما تتعمل، فكل صوت ليه قناة لوحده.
-  static NotificationDetails adhanNotificationDetails(AdhanSound sound) {
+  /// [fajr]: لو التسجيل ليه نسخة فجر، بنستخدمها في أذان الفجر (وليها قناة لوحدها).
+  static NotificationDetails adhanNotificationDetails(
+    AdhanSound sound, {
+    bool fajr = false,
+  }) {
     switch (sound.kind) {
       case AdhanSoundKind.system:
         return _prayerDetails;
@@ -307,11 +313,12 @@ class NotificationService {
           iOS: DarwinNotificationDetails(presentSound: false),
         );
       case AdhanSoundKind.recording:
-        final file = sound.file!;
+        final useFajr = fajr && sound.fajrFile != null;
+        final file = useFajr ? sound.fajrFile! : sound.file!;
         return NotificationDetails(
           android: AndroidNotificationDetails(
-            'prayer_adhan_${sound.id}',
-            'الأذان: ${sound.name}',
+            useFajr ? 'prayer_adhan_${sound.id}_fajr' : 'prayer_adhan_${sound.id}',
+            useFajr ? 'أذان الفجر: ${sound.name}' : 'الأذان: ${sound.name}',
             channelDescription: 'تنبيه دخول وقت الصلاة بصوت الأذان',
             importance: Importance.high,
             priority: Priority.high,
