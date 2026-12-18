@@ -3,6 +3,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/prayer_times/domain/prayer_times_service.dart';
+import '../../features/quran/data/quran_repository.dart';
+import '../../features/quran/data/selected_ayat_repository.dart';
+import '../../features/quran/domain/ayah_selection.dart';
+import '../../features/reminders/domain/ayah_reminder_plan.dart';
 import '../content/content_repository.dart';
 import '../settings/settings_service.dart';
 import '../text/personalize.dart';
@@ -95,88 +99,162 @@ class NotificationService {
   Future<bool> _canScheduleExact() async =>
       await _android?.canScheduleExactNotifications() ?? false;
 
+  /// iOS بيسمح بـ 64 إشعار مجدول بس؛ أندرويد مفيهوش حد صغير بس بنحط حد معقول.
+  static int get _maxPending =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 64 : 200;
+
   /// يلغي كل الإشعارات المجدولة ويعيد جدولتها حسب الإعدادات الحالية.
+  ///
+  /// الإشعارات الأساسية (الأذان والأذكار والجمعة) ليها الأولوية،
+  /// وتذكير الآيات بياخد المكان اللي فاضل (مهم في iOS بسبب حد الـ 64).
   Future<void> rescheduleAll() async {
     await init();
     await _plugin.cancelAll();
 
     final s = SettingsService.instance;
-    if (!s.hasLocation) return;
-
     final p = Personalize.fromSettings(s);
-    final service = PrayerTimesService(s.latitude!, s.longitude!);
     final mode = await _canScheduleExact()
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    for (var day = 0; day < daysAhead; day++) {
-      final date = today.add(Duration(days: day));
-      final times = service.timesFor(date);
-      final base = day * 100;
+    final essential = <_Planned>[];
+    final optional = <_Planned>[];
 
-      if (s.prayerAlerts) {
-        var i = 0;
-        for (final prayer in PrayerTimesService.obligatory) {
-          final t = times.timeForPrayer(prayer)!;
-          final name = prayerNameAr(prayer);
-          final mins = s.preAdhanMinutes;
+    if (s.hasLocation) {
+      final service = PrayerTimesService(s.latitude!, s.longitude!);
+      for (var day = 0; day < daysAhead; day++) {
+        final date = today.add(Duration(days: day));
+        final times = service.timesFor(date);
+        final base = day * 100;
 
-          if (mins > 0) {
-            await _schedule(
-              id: base + i * 2,
-              at: t.subtract(Duration(minutes: mins)),
-              title: 'اقترب أذان $name',
-              body: '${p.vocative}باقي $mins دقايق على أذان $name 🕌',
+        if (s.prayerAlerts) {
+          var i = 0;
+          for (final prayer in PrayerTimesService.obligatory) {
+            final t = times.timeForPrayer(prayer)!;
+            final name = prayerNameAr(prayer);
+            final mins = s.preAdhanMinutes;
+
+            if (mins > 0) {
+              essential.add(_Planned(
+                id: base + i * 2,
+                at: t.subtract(Duration(minutes: mins)),
+                title: 'اقترب أذان $name',
+                body: '${p.vocative}باقي $mins دقايق على أذان $name 🕌',
+                details: _prayerDetails,
+              ));
+            }
+            essential.add(_Planned(
+              id: base + i * 2 + 1,
+              at: t,
+              title: 'حان الآن موعد أذان $name',
+              body: '${p.vocative}حيّ على الصلاة 🕌',
               details: _prayerDetails,
-              mode: mode,
-            );
+            ));
+            i++;
           }
-          await _schedule(
-            id: base + i * 2 + 1,
-            at: t,
-            title: 'حان الآن موعد أذان $name',
-            body: '${p.vocative}حيّ على الصلاة 🕌',
-            details: _prayerDetails,
-            mode: mode,
-          );
-          i++;
+        }
+
+        if (s.adhkarReminders) {
+          essential.add(_Planned(
+            id: base + 20,
+            at: times.fajr.add(const Duration(minutes: 30)),
+            title: 'أذكار الصباح',
+            body: 'صباح الخير${p.trailingName}، '
+                '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
+            details: _reminderDetails,
+          ));
+          essential.add(_Planned(
+            id: base + 21,
+            at: times.asr.add(const Duration(minutes: 30)),
+            title: 'أذكار المساء',
+            body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
+            details: _reminderDetails,
+          ));
+        }
+
+        if (s.fridayReminder && date.weekday == DateTime.friday) {
+          final d = await ContentRepository.dedication();
+          essential.add(_Planned(
+            id: base + 30,
+            at: DateTime(date.year, date.month, date.day, 11),
+            title: 'دعوة في يوم الجمعة',
+            body: p.pick(male: d.fridayTextMale, female: d.fridayTextFemale),
+            details: _reminderDetails,
+          ));
         }
       }
-
-      if (s.adhkarReminders) {
-        await _schedule(
-          id: base + 20,
-          at: times.fajr.add(const Duration(minutes: 30)),
-          title: 'أذكار الصباح',
-          body: 'صباح الخير${p.trailingName}، '
-              '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
-          details: _reminderDetails,
-          mode: mode,
-        );
-        await _schedule(
-          id: base + 21,
-          at: times.asr.add(const Duration(minutes: 30)),
-          title: 'أذكار المساء',
-          body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
-          details: _reminderDetails,
-          mode: mode,
-        );
-      }
-
-      if (s.fridayReminder && date.weekday == DateTime.friday) {
-        final d = await ContentRepository.dedication();
-        await _schedule(
-          id: base + 30,
-          at: DateTime(date.year, date.month, date.day, 11),
-          title: 'دعوة في يوم الجمعة',
-          body: p.pick(male: d.fridayTextMale, female: d.fridayTextFemale),
-          details: _reminderDetails,
-          mode: mode,
-        );
-      }
     }
+
+    // تذكير الآيات: مش محتاج موقع.
+    if (s.ayahReminderHours > 0) {
+      optional.addAll(await _ayahReminders(now, today, s.ayahReminderHours));
+    }
+
+    final chosen = fitBudget<_Planned>(
+      essential: [
+        for (final e in essential)
+          if (e.at.isAfter(now)) e,
+      ],
+      optional: optional,
+      timeOf: (e) => e.at,
+      max: _maxPending,
+    );
+    for (final e in chosen) {
+      await _schedule(
+        id: e.id,
+        at: e.at,
+        title: e.title,
+        body: e.body,
+        details: e.details,
+        mode: mode,
+      );
+    }
+  }
+
+  Future<List<_Planned>> _ayahReminders(
+    DateTime now,
+    DateTime today,
+    int everyHours,
+  ) async {
+    final QuranData data;
+    final List<AyahRef> ayat;
+    try {
+      data = await QuranRepository.load();
+      ayat = await SelectedAyatRepository.load();
+    } catch (e) {
+      debugPrint('Failed to load ayat for reminders: $e');
+      return const [];
+    }
+    if (ayat.isEmpty) return const [];
+
+    return [
+      for (final t in AyahReminderPlan.times(now, daysAhead, everyHours))
+        () {
+          final ref = ayat[reminderIndex(AyahReminderPlan.slotOf(t), ayat.length)];
+          final day = DateTime(t.year, t.month, t.day).difference(today).inDays;
+          final text = passagePlainText(data, ref);
+          return _Planned(
+            // 40..54 في كل يوم (أقصى حاجة 15 تذكير في اليوم).
+            id: day * 100 + 40 + (t.hour - AyahReminderPlan.dayStartHour).clamp(0, 14),
+            at: t,
+            title: ayahRefLabel(ref, data.sura(ref.sura).name),
+            body: text,
+            details: NotificationDetails(
+              android: AndroidNotificationDetails(
+                'ayah_reminders',
+                'تذكير بآية',
+                channelDescription: 'آية من القرآن كل فترة تختارها',
+                importance: Importance.defaultImportance,
+                priority: Priority.defaultPriority,
+                styleInformation: BigTextStyleInformation(text),
+              ),
+              iOS: const DarwinNotificationDetails(),
+            ),
+          );
+        }(),
+    ];
   }
 
   Future<void> _schedule({
@@ -215,4 +293,20 @@ class NotificationService {
       notificationDetails: _reminderDetails,
     );
   }
+}
+
+class _Planned {
+  const _Planned({
+    required this.id,
+    required this.at,
+    required this.title,
+    required this.body,
+    required this.details,
+  });
+
+  final int id;
+  final DateTime at;
+  final String title;
+  final String body;
+  final NotificationDetails details;
 }

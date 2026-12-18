@@ -25,6 +25,7 @@ class SettingsService extends ChangeNotifier {
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
   static const _kAdhkar = 'notif_adhkar';
   static const _kFriday = 'notif_friday';
+  static const _kAyahEveryHours = 'notif_ayah_every_hours';
   static const _kQuranLastSura = 'quran_last_sura';
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
@@ -109,6 +110,13 @@ class SettingsService extends ChangeNotifier {
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);
+
+  /// تذكير بآية كل كام ساعة (0 = مقفول).
+  int get ayahReminderHours => _prefs.getInt(_kAyahEveryHours) ?? 0;
+  Future<void> setAyahReminderHours(int v) async {
+    await _prefs.setInt(_kAyahEveryHours, v);
+    notifyListeners();
+  }
 
   // ---------- المصحف ----------
   int? get quranLastSura => _prefs.getInt(_kQuranLastSura);

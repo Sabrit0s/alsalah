@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../about/presentation/about_screen.dart';
 import '../../audio/presentation/downloads_screen.dart';
 import '../../onboarding/presentation/location_picker.dart';
+import '../../reminders/domain/ayah_reminder_plan.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -156,6 +157,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('أذكار الصباح والمساء'),
             value: _s.adhkarReminders,
             onChanged: (v) => _apply(() => _s.setAdhkarReminders(v)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_stories_outlined),
+            title: const Text('تذكير بآية'),
+            subtitle: Text(
+              _s.ayahReminderHours == 0
+                  ? 'آية من القرآن كل فترة تختارها'
+                  : 'من ${AyahReminderPlan.dayStartHour} الصبح لـ '
+                      '${AyahReminderPlan.dayEndHour - 12} بالليل',
+            ),
+            trailing: DropdownButton<int>(
+              value: AyahReminderPlan.options.contains(_s.ayahReminderHours)
+                  ? _s.ayahReminderHours
+                  : 0,
+              items: [
+                for (final h in AyahReminderPlan.options)
+                  DropdownMenuItem(
+                    value: h,
+                    child: Text(AyahReminderPlan.label(h)),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) _apply(() => _s.setAyahReminderHours(v));
+              },
+            ),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.volunteer_activism_outlined),
