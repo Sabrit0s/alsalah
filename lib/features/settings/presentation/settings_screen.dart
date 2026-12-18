@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/settings/settings_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../about/presentation/about_screen.dart';
 import '../../audio/presentation/downloads_screen.dart';
 import '../../onboarding/presentation/location_picker.dart';
@@ -116,6 +117,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('الموقع'),
             subtitle: Text(_s.cityName ?? 'غير محدد'),
             onTap: _editLocation,
+          ),
+          const _Header('الشكل'),
+          ListTile(
+            leading: const Icon(Icons.dark_mode_outlined),
+            title: const Text('الوضع'),
+            trailing: DropdownButton<String>(
+              value: themeModeOptions.any((o) => o.$1 == _s.themeMode)
+                  ? _s.themeMode
+                  : 'system',
+              items: [
+                for (final (value, label) in themeModeOptions)
+                  DropdownMenuItem(value: value, child: Text(label)),
+              ],
+              onChanged: (v) async {
+                if (v == null) return;
+                await _s.setThemeMode(v);
+                if (mounted) setState(() {});
+              },
+            ),
           ),
           const _Header('التلاوة'),
           ListTile(

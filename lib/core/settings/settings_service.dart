@@ -27,6 +27,7 @@ class SettingsService extends ChangeNotifier {
   static const _kFriday = 'notif_friday';
   static const _kAyahEveryHours = 'notif_ayah_every_hours';
   static const _kAdhanSound = 'notif_adhan_sound';
+  static const _kThemeMode = 'app_theme_mode';
   static const _kQuranLastSura = 'quran_last_sura';
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
@@ -116,6 +117,19 @@ class SettingsService extends ChangeNotifier {
   String get adhanSound => _prefs.getString(_kAdhanSound) ?? 'default';
   Future<void> setAdhanSound(String id) async {
     await _prefs.setString(_kAdhanSound, id);
+    notifyListeners();
+  }
+
+  /// شكل التطبيق: 'system' (حسب الموبايل) أو 'light' أو 'dark'.
+  String get themeMode => themeModeListenable.value;
+
+  /// منفصل عن باقي الإعدادات عشان التطبيق كله يتبني تاني لما الوضع يتغير بس.
+  late final ValueNotifier<String> themeModeListenable =
+      ValueNotifier(_prefs.getString(_kThemeMode) ?? 'system');
+
+  Future<void> setThemeMode(String mode) async {
+    await _prefs.setString(_kThemeMode, mode);
+    themeModeListenable.value = mode;
     notifyListeners();
   }
 

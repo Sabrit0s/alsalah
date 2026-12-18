@@ -27,6 +27,20 @@ class AppFonts {
   static const String quran = 'AmiriQuran';
 }
 
+/// اختيارات شكل التطبيق في الإعدادات، بالترتيب.
+const themeModeOptions = <(String, String)>[
+  ('system', 'تلقائي (حسب الموبايل)'),
+  ('light', 'نهاري'),
+  ('dark', 'ليلي'),
+];
+
+/// يحوّل الإعداد المحفوظ لـ [ThemeMode]؛ أي قيمة مش معروفة = حسب الموبايل.
+ThemeMode themeModeFromSetting(String value) => switch (value) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+
 class AppTheme {
   AppTheme._();
 
