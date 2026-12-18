@@ -1,0 +1,112 @@
+# يحمّل كل آيات القارئ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل ملف.
+# التطبيق بيستخدم البصمات دي عشان يتأكد إن كل ملف اتحمّل على الموبايل سليم 100%.
+name: Build audio manifests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - { id: husary,    folder: Husary_64kbps }
+          - { id: minshawi,  folder: Minshawy_Murattal_128kbps }
+          - { id: abdulbasit, folder: Abdul_Basit_Murattal_64kbps }
+          - { id: alafasy,   folder: Alafasy_64kbps }
+          - { id: sudais,    folder: Abdurrahmaan_As-Sudais_64kbps }
+    steps:
+      - uses: actions/checkout@v4
+      - name: List verses
+        run: |
+          python3 - <<'PY'
+          import re
+          counts = [int(m) for m in re.findall(r'<sura [^>]*ayas="(\d+)"', open('content/quran/quran-data.xml', encoding='utf-8').read())]
+          assert len(counts) == 114 and sum(counts) == 6236
+          with open('/tmp/list.txt', 'w') as f:
+              for s, n in enumerate(counts, 1):
+                  for a in range(1, n + 1):
+                      f.write(f"{s:03d}{a:03d}\n")
+          PY
+          wc -l /tmp/list.txt
+      - name: Download and hash
+        env:
+          FOLDER: ${{ matrix.folder }}
+        run: |
+          mkdir -p /tmp/a
+          fetch() {
+            for try in 1 2 3 4 5; do
+              if curl -fsS --max-time 120 -A "AlSalah-App (open source)" -o "/tmp/a/$1.mp3" "https://everyayah.com/data/$FOLDER/$1.mp3"; then
+                return 0
+              fi
+              sleep $((try * 3))
+            done
+            echo "MISSING $1"
+          }
+          export -f fetch
+          xargs -P 4 -I{} bash -c 'fetch {}' < /tmp/list.txt | tee /tmp/missing.txt
+          echo "downloaded: $(ls /tmp/a | wc -l)"
+          du -sh /tmp/a
+      - name: Write manifest
+        env:
+          ID: ${{ matrix.id }}
+          FOLDER: ${{ matrix.folder }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import hashlib, json, os
+          ident, folder = os.environ['ID'], os.environ['FOLDER']
+          keys = [l.strip() for l in open('/tmp/list.txt')]
+          files, missing, total = {}, [], 0
+          for k in keys:
+              p = f'/tmp/a/{k}.mp3'
+              if not os.path.exists(p) or os.path.getsize(p) < 1000:
+                  missing.append(k); continue
+              data = open(p, 'rb').read()
+              total += len(data)
+              files[k] = [len(data), hashlib.sha256(data).hexdigest()]
+          out = {
+              "id": ident,
+              "folder": folder,
+              "base_url": f"https://everyayah.com/data/{folder}/",
+              "total_bytes": total,
+              "missing": missing,
+              "files": files,
+          }
+          json.dump(out, open(f'out/{ident}.json', 'w'), separators=(',', ':'))
+          print(ident, 'files:', len(files), 'missing:', len(missing), 'MB:', total // 1048576)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest-${{ matrix.id }}
+          path: out/${{ matrix.id }}.json
+
+  commit:
+    needs: manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/m
+          pattern: manifest-*
+          merge-multiple: true
+      - name: Commit manifests
+        run: |
+          mkdir -p content/audio
+          cp /tmp/m/*.json content/audio/
+          ls -la content/audio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "content: audio manifests (size + SHA-256 per verse) for 5 reciters"
+          git pull --rebase
+          git push
