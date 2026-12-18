@@ -1,13 +1,20 @@
-# الدفعة التانية من القراء (الخمسة الأوائل ليهم ملفات بالفعل).
+# الدفعة التالتة: الشريم وأيوب بجودة 128 (نسخة الـ 64 ناقصها آية في المصدر)،
+# والباقيين بياخدهم من التشغيلة اللي قبلها (reuse_run).
 # يحمّل كل آيات القارئ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل ملف.
 # التطبيق بيستخدم البصمات دي عشان يتأكد إن كل ملف اتحمّل على الموبايل سليم 100%.
 name: Build audio manifests
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_run:
+        description: "رقم تشغيلة سابقة ناخد منها البصمات اللي خلصت (اختياري)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   manifest:
@@ -18,35 +25,8 @@ jobs:
       max-parallel: 10
       matrix:
         include:
-          - { id: yasser, folder: Yasser_Ad-Dussary_128kbps }
-          - { id: muaiqly, folder: Maher_AlMuaiqly_64kbps }
-          - { id: qatami, folder: Nasser_Alqatami_128kbps }
-          - { id: fares, folder: Fares_Abbad_64kbps }
-          - { id: ghamdi, folder: Ghamadi_40kbps }
-          - { id: shuraim, folder: Saood_ash-Shuraym_64kbps }
-          - { id: ajamy, folder: ahmed_ibn_ali_al_ajamy_128kbps }
-          - { id: shatri, folder: Abu_Bakr_Ash-Shaatree_64kbps }
-          - { id: hudhaify, folder: Hudhaify_64kbps }
-          - { id: ayyoub, folder: Muhammad_Ayyoub_64kbps }
-          - { id: jibreel, folder: Muhammad_Jibreel_64kbps }
-          - { id: tablaway, folder: Mohammad_al_Tablaway_64kbps }
-          - { id: banna, folder: mahmoud_ali_al_banna_32kbps }
-          - { id: mustafa_ismail, folder: Mustafa_Ismail_48kbps }
-          - { id: husary_mujawwad, folder: Husary_Mujawwad_64kbps }
-          - { id: minshawi_mujawwad, folder: Minshawy_Mujawwad_64kbps }
-          - { id: abdulbasit_mujawwad, folder: Abdul_Basit_Mujawwad_128kbps }
-          - { id: husary_muallim, folder: Husary_Muallim_128kbps }
-          - { id: rifai, folder: Hani_Rifai_64kbps }
-          - { id: basfar, folder: Abdullah_Basfar_64kbps }
-          - { id: bukhatir, folder: Salaah_AbdulRahman_Bukhatir_128kbps }
-          - { id: budair, folder: Salah_Al_Budair_128kbps }
-          - { id: juhaynee, folder: Abdullaah_3awwaad_Al-Juhaynee_128kbps }
-          - { id: matroud, folder: Abdullah_Matroud_128kbps }
-          - { id: alijaber, folder: Ali_Jaber_64kbps }
-          - { id: akhdar, folder: Ibrahim_Akhdar_64kbps }
-          - { id: salamah, folder: Yaser_Salamah_128kbps }
-          - { id: alalaqimy, folder: Akram_AlAlaqimy_128kbps }
-          - { id: qahtani, folder: Khaalid_Abdullaah_al-Qahtaanee_192kbps }
+          - { id: shuraim, folder: Saood_ash-Shuraym_128kbps }
+          - { id: ayyoub, folder: Muhammad_Ayyoub_128kbps }
     steps:
       - uses: actions/checkout@v4
       - name: List verses
@@ -118,6 +98,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Old manifests
+        if: inputs.reuse_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/old
+          pattern: manifest-*
+          merge-multiple: true
+          run-id: ${{ inputs.reuse_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
           path: /tmp/m
@@ -125,9 +114,19 @@ jobs:
           merge-multiple: true
       - name: Commit manifests
         run: |
-          mkdir -p content/audio
-          cp /tmp/m/*.json content/audio/
-          ls -la content/audio
+          mkdir -p content/audio /tmp/all
+          cp /tmp/old/*.json /tmp/all/ 2>/dev/null || true
+          cp /tmp/m/*.json /tmp/all/
+          # بندخّل بس الشيوخ اللي الـ 6236 آية بتوعهم كاملين.
+          python3 - <<'PY'
+          import json, glob, shutil, os
+          for f in sorted(glob.glob('/tmp/all/*.json')):
+              m = json.load(open(f))
+              ok = len(m['files']) == 6236 and not m['missing']
+              print(('OK   ' if ok else 'SKIP ') + m['id'], m['folder'], len(m['files']), m['missing'])
+              if ok:
+                  shutil.copy(f, 'content/audio/' + os.path.basename(f))
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/audio
