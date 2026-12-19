@@ -1,0 +1,69 @@
+# يحمّل الأربعين النووية والأربعين القدسية (عربي) مع الدرجات لو موجودة،
+# من مشروع fawazahmed0/hadith-api (رخصة Unlicense)، ويحفظهم حرفيًا في content/hadith/.
+# بيشتغل يدوي، أو لوحده لما الملف ده يتعدّل على فرع feature/hadith.
+name: Fetch hadith (Nawawi 40, Qudsi 40)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/hadith]
+    paths: [.github/workflows/fetch-hadith.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download
+        run: |
+          set -e
+          base="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1"
+          curl -fsSL --retry 3 "$base/editions.json" -o /tmp/editions.json
+          python3 - <<'PY'
+          import json
+          j = json.load(open('/tmp/editions.json'))
+          for book, v in j.items():
+              for e in v['collection']:
+                  print('EDITION', book, e['name'], e['language'], e.get('has_sections'))
+          PY
+          mkdir -p content/hadith
+          for ed in ara-nawawi ara-qudsi eng-nawawi eng-qudsi; do
+            curl -fsSL --retry 3 "$base/editions/$ed.json" -o "/tmp/$ed.json" || echo "MISSING $ed"
+          done
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/LICENSE" -o content/hadith/LICENSE-hadith-api.txt || true
+
+      - name: Validate and save
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, os
+          for ed in ['ara-nawawi', 'ara-qudsi']:
+              p = f'/tmp/{ed}.json'
+              if not os.path.exists(p):
+                  print('SKIP', ed); continue
+              j = json.load(open(p, encoding='utf-8'))
+              hs = j['hadiths']
+              graded = sum(1 for h in hs if h.get('grades'))
+              print(ed, 'hadiths:', len(hs), 'with grades:', graded, 'meta:', json.dumps(j.get('metadata', {}), ensure_ascii=False)[:400])
+              for h in hs[:2]:
+                  print(json.dumps(h, ensure_ascii=False)[:600])
+              assert len(hs) >= 40, ed
+              out = f'content/hadith/{ed}.json'
+              json.dump(j, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+              sha = hashlib.sha256(open(out, 'rb').read()).hexdigest()
+              open(out + '.sha256', 'w').write(f'{sha}  {ed}.json\n')
+          PY
+          ls -la content/hadith
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/hadith
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "content: Nawawi 40 and Qudsi 40 (Arabic) from fawazahmed0/hadith-api"
+          git pull --rebase
+          git push
