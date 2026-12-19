@@ -1,0 +1,99 @@
+# يحمّل تقسيم سطور مصحف المدينة (طبعة 1441، 15 سطر، 604 صفحة) من مشروع
+# MohamadHajjRabee/quran-qcf4 (ملفات JSON برخصة MIT؛ الخطوط مش بنستخدمها)،
+# ويحوّله لملف واحد صغير: كل سطر فيه أرقام الكلمات (سورة:آية:رقم الكلمة).
+# نص الكلمات نفسه بيتاخد من نص Tanzil اللي في التطبيق، فبنتأكد هنا إن عدد كلمات
+# كل آية مطابق لعددها في Tanzil.
+# بيشتغل يدوي، أو لوحده لما الملف ده يتعدّل على فرع feature/mushaf-lines.
+name: Fetch mushaf line layout
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mushaf-lines]
+    paths: [.github/workflows/fetch-mushaf-layout.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download layout (JSON only)
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/MohamadHajjRabee/quran-qcf4 /tmp/qcf4
+          cd /tmp/qcf4
+          git sparse-checkout set --no-cone /pages/ /LICENSE.md /README.md
+          echo "commit: $(git rev-parse HEAD)"
+          git rev-parse HEAD > /tmp/qcf4.commit
+          ls pages | wc -l
+
+      - name: Build layout and compare with Tanzil
+        run: |
+          python3 - <<'PY'
+          import json, glob, os, re, collections
+          commit = open('/tmp/qcf4.commit').read().strip()
+          # كلمات كل آية في Tanzil (علامات الوقف المنفصلة مش كلمات).
+          marks = re.compile('^[\u0600-\u061F\u06D4-\u06ED\u08D3-\u08FF]+$')
+          tanzil = {}
+          for line in open('content/quran/quran-uthmani.txt', encoding='utf-8'):
+              if not re.match(r'^\d+\|\d+\|', line): continue
+              s, a, t = line.rstrip('\n').split('|', 2)
+              tanzil[f'{s}:{a}'] = [w for w in t.split(' ') if w and not marks.match(w)]
+          pages, counts = [], collections.Counter()
+          types = collections.Counter()
+          for p in range(1, 605):
+              f = f'/tmp/qcf4/pages/{p:03d}.json'
+              if not os.path.exists(f):
+                  f = f'/tmp/qcf4/pages/{p}.json'
+              j = json.load(open(f, encoding='utf-8'))
+              lines = []
+              for ln in j['lines']:
+                  toks = []
+                  for w in ln['words']:
+                      t = w.get('type')
+                      types[t] += 1
+                      if t == 'word':
+                          toks.append(f"{w['verse_key']}:{w['position']}")
+                          counts[w['verse_key']] += 1
+                      elif t == 'end':
+                          toks.append(f"e{w['verse_key']}")
+                      elif t == 'surah_header':
+                          toks.append(f"h{w['sura']}")
+                      elif t == 'bismillah':
+                          toks.append('b')
+                      else:
+                          toks.append(f'?{t}')
+                  lines.append(toks)
+              pages.append(lines)
+          print('types:', dict(types))
+          print('lines per page:', collections.Counter(len(p) for p in pages))
+          bad = [(k, counts.get(k, 0), len(v)) for k, v in tanzil.items() if counts.get(k, 0) != len(v)]
+          print('verses:', len(tanzil), 'word-count mismatches:', len(bad))
+          for b in bad[:40]:
+              print('MISMATCH', b, ' '.join(tanzil[b[0]]))
+          os.makedirs('content/quran', exist_ok=True)
+          out = {
+              'source': f'MohamadHajjRabee/quran-qcf4@{commit} (pages/*.json, MIT)',
+              'print': 'مصحف المدينة النبوية، مجمع الملك فهد، طبعة 1441',
+              'mismatches': [b[0] for b in bad],
+              'pages': pages,
+          }
+          json.dump(out, open('content/quran/mushaf_layout.json', 'w', encoding='utf-8'),
+                    ensure_ascii=False, separators=(',', ':'))
+          print('size KB:', os.path.getsize('content/quran/mushaf_layout.json') // 1024)
+          PY
+          cp /tmp/qcf4/LICENSE.md content/quran/LICENSE-quran-qcf4.md
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/quran/mushaf_layout.json content/quran/LICENSE-quran-qcf4.md
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "content: Madinah mushaf line layout (1441 print) from quran-qcf4"
+          git pull --rebase
+          git push
