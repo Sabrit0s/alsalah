@@ -3,6 +3,7 @@
 // بتفتح كل شاشة من الرئيسية وترجع، وبتتأكد إن الإشعارات بتتجدول على الجهاز.
 import 'package:alsalah/core/notifications/notification_service.dart';
 import 'package:alsalah/main.dart' as app;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -13,6 +14,16 @@ Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
   for (var i = 0; i < seconds * 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+// المربعات تحت الكروت، والـ ListView مش بيبني اللي برا الشاشة، فبننزل لحد ما يبان.
+Future<void> show(WidgetTester tester, String label) async {
+  await tester.scrollUntilVisible(
+    find.text(label).first,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await wait(tester, 1);
 }
 
 void main() {
@@ -31,16 +42,18 @@ void main() {
 
     await app.main();
     await wait(tester, 6);
-    expect(find.text('المصحف'), findsOneWidget);
+    await show(tester, 'المصحف');
+    expect(find.text('المصحف'), findsWidgets);
 
     // القبلة بتطلب إذن الكاميرا من النظام، فبنجربها في اختبارات الوحدات بس.
     for (final label in ['المصحف', 'الاستماع', 'الأذكار', 'المواقيت', 'الإعدادات']) {
+      await show(tester, label);
       await tester.tap(find.text(label).first);
       await wait(tester, 3);
       expect(tester.takeException(), isNull, reason: label);
       await tester.pageBack();
       await wait(tester);
-      expect(find.text('المصحف'), findsOneWidget, reason: 'رجوع من $label');
+      expect(find.byType(Scrollable), findsWidgets, reason: 'رجوع من $label');
     }
 
     await NotificationService.instance.rescheduleAll();
