@@ -18,6 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # بناء الـ APK وملف Google Play ورا بعض بياخدوا مساحة وذاكرة كتير، والسيرفر
+      # وقف مرة في النص (19 ديسمبر)، فبنفضّي حاجات مش محتاجينها.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
       - name: Skip if project not created yet
         id: check
         run: |
@@ -88,13 +95,30 @@ jobs:
           path: build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14
 
-      # ملف Google Play: على main بس، ولما المفتاح يكون موجود (من غيره ملوش لازمة).
+      # بيتأكد إن الـ APK متوقّع بمفتاح التطبيق مش بالمفتاح التجريبي، وبيطبع بصمته
+      # عشان تتقارن ببصمة fingerprint.txt اللي مع المفتاح.
+      - name: Check APK signature
+        if: steps.check.outputs.ready == 'true' && steps.signing.outputs.signed == 'true'
+        run: |
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          OUT=$("$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk)
+          echo "$OUT" | grep -E "certificate DN|SHA-256"
+          if echo "$OUT" | grep -q "Android Debug"; then
+            echo "::error::الـ APK متوقّع بالمفتاح التجريبي، مش بمفتاح التطبيق."
+            exit 1
+          fi
+
+      # ملف Google Play: على main (أو تشغيل يدوي)، ولما المفتاح يكون موجود.
+      # بنقفل Gradle الأول عشان الذاكرة تفضى بعد بناء الـ APK.
       - name: Build App Bundle (Google Play)
-        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main' && steps.signing.outputs.signed == 'true'
-        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+        if: steps.check.outputs.ready == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.signed == 'true'
+        run: |
+          (cd android && ./gradlew --stop) || true
+          df -h /
+          flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main' && steps.signing.outputs.signed == 'true'
+        if: steps.check.outputs.ready == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.signed == 'true'
         with:
           name: alsalah-play-bundle
           path: build/app/outputs/bundle/release/app-release.aab
