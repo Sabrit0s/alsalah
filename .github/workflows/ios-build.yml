@@ -23,3 +23,8 @@ jobs:
 
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign
+
+      - name: Check the widget is inside the app
+        run: |
+          test -d build/ios/iphoneos/Runner.app/PlugIns/PrayerWidget.appex
+          echo "PrayerWidget.appex OK"
