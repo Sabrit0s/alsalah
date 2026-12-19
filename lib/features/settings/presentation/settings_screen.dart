@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/time_format.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -87,6 +88,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (picked != null && picked.isNotEmpty) {
       await _apply(() => _s.setDhikrPhrases(picked));
     }
+  }
+
+  String _clock(int minutes) =>
+      formatTime(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+
+  /// بيغيّر معاد حديث موجود ([old]) أو بيضيف معاد جديد (null).
+  Future<void> _editHadithTime(int? old) async {
+    final start = old ?? 20 * 60;
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60),
+    );
+    if (t == null) return;
+    final m = t.hour * 60 + t.minute;
+    final next = [
+      for (final x in _s.hadithTimes)
+        if (x != old) x,
+      m,
+    ];
+    await _apply(() => _s.setHadithTimes(next));
   }
 
   @override
@@ -290,6 +311,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.format_quote_outlined),
+            title: const Text('حديث وشرحه'),
+            subtitle: Text(
+              _s.hadithReminder
+                  ? 'كل يوم: ${_s.hadithTimes.map(_clock).join('، ')}'
+                  : 'حديث في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح',
+            ),
+            value: _s.hadithReminder,
+            onChanged: (v) => _apply(() => _s.setHadithReminder(v)),
+          ),
+          if (_s.hadithReminder)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 16, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final m in _s.hadithTimes)
+                    InputChip(
+                      label: Text(_clock(m)),
+                      onPressed: () => _editHadithTime(m),
+                      onDeleted: _s.hadithTimes.length > 1
+                          ? () => _apply(() => _s.setHadithTimes(
+                              [for (final x in _s.hadithTimes) if (x != m) x]))
+                          : null,
+                    ),
+                  if (_s.hadithTimes.length < kMaxHadithTimes)
+                    ActionChip(
+                      avatar: const Icon(Icons.add, size: 18),
+                      label: const Text('معاد تاني'),
+                      onPressed: () => _editHadithTime(null),
+                    ),
+                ],
+              ),
+            ),
           SwitchListTile(
             secondary: const Icon(Icons.nightlight_outlined),
             title: const Text('تذكير السحور والفطار'),

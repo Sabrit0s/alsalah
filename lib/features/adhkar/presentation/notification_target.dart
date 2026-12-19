@@ -1,3 +1,5 @@
+import '../../hadith/presentation/explained_hadith_screen.dart';
+import '../../hadith/presentation/hadith_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/notifications/notification_service.dart';
@@ -19,6 +21,11 @@ Widget? pageForNotification(String? payload) {
   }
   if (payload == kPayloadKhatma) return const KhatmaScreen();
   if (payload == kPayloadImsakiya) return const ImsakiyaScreen();
+  if (payload.startsWith(kPayloadHadithPrefix)) {
+    final id = int.tryParse(payload.substring(kPayloadHadithPrefix.length));
+    if (id != null) return ExplainedHadithById(id: id);
+    return const HadithScreen();
+  }
   if (payload.startsWith(kPayloadTasbihPrefix)) {
     final i = int.tryParse(payload.substring(kPayloadTasbihPrefix.length));
     if (i == null || i < 0 || i >= kShortDhikr.length) {

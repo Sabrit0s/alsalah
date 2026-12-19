@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/adhkar/domain/short_dhikr.dart';
+import '../../features/hadith/data/explained_hadith_repository.dart';
 import '../../features/hijri/domain/hijri_date.dart';
 import '../../features/prayer_times/data/adhan_sounds.dart';
 import '../../features/ramadan/domain/ramadan_plan.dart';
@@ -27,6 +28,10 @@ const String kPayloadEvening = 'adhkar:evening';
 const String kPayloadTasbihPrefix = 'tasbih:';
 const String kPayloadKhatma = 'khatma';
 const String kPayloadImsakiya = 'imsakiya';
+const String kPayloadHadithPrefix = 'hadith:';
+
+/// أقصى عدد لتذكير الحديث في اليوم (الـ ids من 94 لـ 97).
+const int kMaxHadithTimes = 4;
 
 /// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
 ///
@@ -277,6 +282,11 @@ class NotificationService {
       }
     }
 
+    // حديث وشرحه في المواعيد اللي المستخدم اختارها.
+    if (s.hadithReminder) {
+      essential.addAll(await _hadithReminders(today, s.hadithTimes));
+    }
+
     // تذكير بذكر في نص اليوم: مش محتاج موقع.
     if (s.dhikrReminderMinutes > 0) {
       optional.addAll(_dhikrReminders(now, today, s.dhikrReminderMinutes, s.dhikrPhrases));
@@ -371,6 +381,47 @@ class NotificationService {
             );
           }(),
       ];
+
+  Future<List<_Planned>> _hadithReminders(DateTime today, List<int> times) async {
+    final ExplainedHadithBook book;
+    try {
+      book = await ExplainedHadithRepository.load();
+    } catch (e) {
+      debugPrint('Failed to load hadith for reminders: $e');
+      return const [];
+    }
+    if (book.hadiths.isEmpty || times.isEmpty) return const [];
+    final slots = times.take(kMaxHadithTimes).toList();
+    final epochDay = DateTime.utc(today.year, today.month, today.day)
+        .difference(DateTime.utc(1970))
+        .inDays;
+    return [
+      for (var day = 0; day < daysAhead; day++)
+        for (var k = 0; k < slots.length; k++)
+          () {
+            final date = today.add(Duration(days: day));
+            final h = book.hadiths[hadithIndexFor(epochDay + day, k, slots.length, book.hadiths.length)];
+            return _Planned(
+              id: day * 100 + 94 + k,
+              at: DateTime(date.year, date.month, date.day, slots[k] ~/ 60, slots[k] % 60),
+              title: h.grade.isEmpty ? 'حديث وشرحه' : 'حديث وشرحه (${h.grade})',
+              body: h.text,
+              payload: '$kPayloadHadithPrefix${h.id}',
+              details: NotificationDetails(
+                android: AndroidNotificationDetails(
+                  'hadith_reminders',
+                  'حديث وشرحه',
+                  channelDescription: 'حديث شريف في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح',
+                  importance: Importance.defaultImportance,
+                  priority: Priority.defaultPriority,
+                  styleInformation: BigTextStyleInformation(h.text),
+                ),
+                iOS: const DarwinNotificationDetails(),
+              ),
+            );
+          }(),
+    ];
+  }
 
   Future<List<_Planned>> _ayahReminders(
     DateTime now,

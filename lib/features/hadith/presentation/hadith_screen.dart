@@ -5,24 +5,31 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/hadith_repository.dart';
+import 'explained_hadith_screen.dart';
 
-/// الأحاديث: الأربعين النووية والأربعين القدسية.
+/// الأحاديث: الأربعين النووية والأربعين القدسية، وأحاديث بشرحها.
 class HadithScreen extends StatelessWidget {
   const HadithScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: HadithBook.values.length,
+      length: HadithBook.values.length + 1,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('الأحاديث'),
           bottom: TabBar(
-            tabs: [for (final b in HadithBook.values) Tab(text: b.title)],
+            tabs: [
+              for (final b in HadithBook.values) Tab(text: b.title),
+              const Tab(text: 'بشرحها'),
+            ],
           ),
         ),
         body: TabBarView(
-          children: [for (final b in HadithBook.values) _BookTab(book: b)],
+          children: [
+            for (final b in HadithBook.values) _BookTab(book: b),
+            const ExplainedHadithTab(),
+          ],
         ),
       ),
     );
