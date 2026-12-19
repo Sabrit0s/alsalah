@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../audio/data/quran_player.dart';
 import '../../audio/presentation/listen_flow.dart';
 import '../../audio/presentation/player_bar.dart';
+import '../../hifz/presentation/hifz_screen.dart';
 import '../../tafsir/data/tafsir_repository.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/quran_repository.dart';
@@ -167,6 +168,16 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                   aya: aya,
                   ayaText: text,
                 );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.record_voice_over_outlined),
+              title: const Text('احفظ من هنا'),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => HifzScreen(sura: _sura, fromAya: aya),
+                ));
               },
             ),
             ListTile(

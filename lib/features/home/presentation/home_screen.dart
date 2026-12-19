@@ -14,6 +14,8 @@ import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../data/home_widget_service.dart';
 import '../../hijri/domain/hijri_date.dart';
+import '../../hadith/presentation/hadith_screen.dart';
+import '../../hifz/presentation/hifz_screen.dart';
 import '../../khatma/presentation/khatma_screen.dart';
 import '../../hijri/presentation/hijri_calendar_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
@@ -200,6 +202,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.flag_outlined,
                 label: 'الختمة',
                 onTap: () => _open(const KhatmaScreen()),
+              ),
+              _Tile(
+                icon: Icons.record_voice_over_outlined,
+                label: 'الحفظ',
+                onTap: () => _open(const HifzScreen()),
+              ),
+              _Tile(
+                icon: Icons.format_quote_outlined,
+                label: 'الأحاديث',
+                onTap: () => _open(const HadithScreen()),
               ),
               _Tile(
                 icon: Icons.settings_outlined,

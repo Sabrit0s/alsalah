@@ -70,6 +70,17 @@ def main():
                  "<p class=src>النص من مصحف Tanzil (الرسم العثماني)، والمطلوب مراجعة الاختيار نفسه.</p>")
     parts.append(table(["المرجع", "السورة", "النص"], rows))
 
+    # 3.5) الأحاديث
+    for f, title in [("ara-nawawi", "الأربعون النووية"), ("ara-qudsi", "الأربعون القدسية")]:
+        d = json.loads((ROOT / f"content/hadith/{f}.json").read_text(encoding="utf-8"))
+        rows = [[esc(h["hadithnumber"]),
+                 "<span class=ar>" + esc(h["text"]).replace("&lt;br&gt;", "<br>") + "</span>"]
+                for h in d["hadiths"] if h.get("text", "").strip()]
+        parts.append(f"<h2>{title} ({len(rows)})</h2>"
+                     "<p class=src>المصدر: مشروع fawazahmed0/hadith-api (Unlicense). "
+                     "المطلوب: صحة النص، والتأكد من الدرجة والتخريج المكتوبين في آخر كل حديث.</p>")
+        parts.append(table(["#", "الحديث"], rows))
+
     # 4) الإهداء والأذان
     ded = json.loads((ROOT / "content/dedication.json").read_text(encoding="utf-8"))
     rows = [[f"<span class=ar>{esc(d['text'])}</span>", esc(d.get("source") or "بدون مصدر")] for d in ded["duas"]]
