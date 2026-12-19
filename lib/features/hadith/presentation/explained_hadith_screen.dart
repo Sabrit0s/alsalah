@@ -202,6 +202,10 @@ class ExplainedHadithScreen extends StatelessWidget {
                   ),
                 ),
             ],
+            if (h.reference.isNotEmpty) ...[
+              heading('المراجع'),
+              Text(h.reference, style: theme.textTheme.bodySmall?.copyWith(height: 1.7)),
+            ],
             const SizedBox(height: 24),
             Text(kHadeethEncCredit, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
           ],

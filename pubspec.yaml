@@ -100,6 +100,7 @@ flutter:
     - content/tafsir/en.sahih.txt
     - content/hadith/ara-nawawi.json
     - content/hadith/ara-qudsi.json
+    - content/hadith/hadeethenc-ar.json
     - content/adhan/
   fonts:
     - family: Tajawal

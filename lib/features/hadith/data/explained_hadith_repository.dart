@@ -14,6 +14,7 @@ class ExplainedHadith {
     required this.grade,
     required this.explanation,
     required this.hints,
+    required this.reference,
     required this.categories,
   });
 
@@ -30,6 +31,9 @@ class ExplainedHadith {
 
   /// من فوائد الحديث.
   final List<String> hints;
+
+  /// المراجع (كتب الحديث والشروح).
+  final String reference;
   final List<int> categories;
 
   static ExplainedHadith? fromJson(Object? j) {
@@ -50,6 +54,7 @@ class ExplainedHadith {
           for (final h in j['hints'] as List)
             if (h is String && h.trim().isNotEmpty) h.trim(),
       ],
+      reference: str('reference'),
       categories: [
         if (j['categories'] is List)
           for (final c in j['categories'] as List) ?int.tryParse('$c'),
@@ -67,9 +72,32 @@ class HadithCategory {
 }
 
 class ExplainedHadithBook {
-  const ExplainedHadithBook(this.hadiths, this.categories);
+  ExplainedHadithBook(this.hadiths, this.categories) {
+    // التذكير من قسم "الفضائل والآداب" (كل فروعه)، ولو مش موجود من كل الأحاديث.
+    final roots = [
+      for (final c in categories)
+        if (c.parentId == null && c.title.trim() == kReminderRootCategory) c.id,
+    ];
+    final ids = <int>{...roots};
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final c in categories) {
+        if (c.parentId != null && ids.contains(c.parentId) && ids.add(c.id)) grew = true;
+      }
+    }
+    final pool = [
+      for (final h in hadiths)
+        if (h.categories.any(ids.contains)) h,
+    ];
+    reminderPool = pool.isEmpty ? hadiths : pool;
+  }
+
   final List<ExplainedHadith> hadiths;
   final List<HadithCategory> categories;
+
+  /// الأحاديث اللي بتتبعت في الإشعار.
+  late final List<ExplainedHadith> reminderPool;
 
   ExplainedHadith? byId(int id) {
     for (final h in hadiths) {
@@ -97,6 +125,9 @@ ExplainedHadithBook parseExplainedHadiths(String raw) {
   ];
   return ExplainedHadithBook(hadiths, cats);
 }
+
+/// القسم اللي أحاديث التذكير بتيجي منه.
+const String kReminderRootCategory = 'الفضائل والآداب';
 
 class ExplainedHadithRepository {
   static const asset = 'content/hadith/hadeethenc-ar.json';

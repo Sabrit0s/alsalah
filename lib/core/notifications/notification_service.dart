@@ -390,7 +390,8 @@ class NotificationService {
       debugPrint('Failed to load hadith for reminders: $e');
       return const [];
     }
-    if (book.hadiths.isEmpty || times.isEmpty) return const [];
+    final pool = book.reminderPool;
+    if (pool.isEmpty || times.isEmpty) return const [];
     final slots = times.take(kMaxHadithTimes).toList();
     final epochDay = DateTime.utc(today.year, today.month, today.day)
         .difference(DateTime.utc(1970))
@@ -400,7 +401,7 @@ class NotificationService {
         for (var k = 0; k < slots.length; k++)
           () {
             final date = today.add(Duration(days: day));
-            final h = book.hadiths[hadithIndexFor(epochDay + day, k, slots.length, book.hadiths.length)];
+            final h = pool[hadithIndexFor(epochDay + day, k, slots.length, pool.length)];
             return _Planned(
               id: day * 100 + 94 + k,
               at: DateTime(date.year, date.month, date.day, slots[k] ~/ 60, slots[k] % 60),
