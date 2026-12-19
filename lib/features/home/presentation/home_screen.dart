@@ -13,6 +13,7 @@ import '../../audio/data/download_manager.dart';
 import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
+import '../../khatma/presentation/khatma_screen.dart';
 import '../../hijri/presentation/hijri_calendar_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../quran/data/quran_repository.dart';
@@ -133,6 +134,21 @@ class _HomeScreenState extends State<HomeScreen> {
             _NoLocationCard(onTap: () => _open(const SettingsScreen())),
           const SizedBox(height: 12),
           _AyahOfTheDayCard(date: _now),
+          if (_s.khatma case final plan? when !plan.finished) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.flag_outlined, color: AppColors.gold),
+                title: const Text('ورد الختمة'),
+                subtitle: Text(switch (plan.todayWird(_now)) {
+                  null => 'خلصت ورد النهارده ✅',
+                  final w => 'النهارده من صفحة ${toArabicDigits(w.$1)} لـ ${toArabicDigits(w.$2)}',
+                }),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => _open(const KhatmaScreen()),
+              ),
+            ),
+          ],
           if (_s.quranLastSura != null && _s.quranLastAya != null) ...[
             const SizedBox(height: 12),
             _ContinueReadingCard(
@@ -174,6 +190,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.explore_outlined,
                 label: 'القبلة',
                 onTap: () => _open(const QiblaScreen()),
+              ),
+              _Tile(
+                icon: Icons.flag_outlined,
+                label: 'الختمة',
+                onTap: () => _open(const KhatmaScreen()),
               ),
               _Tile(
                 icon: Icons.settings_outlined,

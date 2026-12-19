@@ -23,6 +23,7 @@ const int kEveningAdhkarHour = 17;
 const String kPayloadMorning = 'adhkar:morning';
 const String kPayloadEvening = 'adhkar:evening';
 const String kPayloadTasbihPrefix = 'tasbih:';
+const String kPayloadKhatma = 'khatma';
 
 /// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
 ///
@@ -228,6 +229,27 @@ class NotificationService {
           base: day * 100,
           morning: DateTime(date.year, date.month, date.day, kMorningAdhkarHour),
           evening: DateTime(date.year, date.month, date.day, kEveningAdhkarHour),
+        ));
+      }
+    }
+
+    // ورد الختمة: مرة في اليوم في الساعة اللي اختارها.
+    final plan = s.khatma;
+    if (plan != null && !plan.finished && s.khatmaReminderHour >= 0) {
+      for (var day = 0; day < daysAhead; day++) {
+        final date = today.add(Duration(days: day));
+        final at = DateTime(date.year, date.month, date.day, s.khatmaReminderHour);
+        final wird = day == 0
+            ? plan.todayWird(now)
+            : plan.plannedFor(plan.dayIndex(date));
+        if (wird == null || date.isAfter(plan.endDate)) continue;
+        essential.add(_Planned(
+          id: day * 100 + 25,
+          at: at,
+          title: 'ورد الختمة',
+          body: '${p.vocative}وردك النهارده من صفحة ${wird.$1} لـ ${wird.$2} 📖',
+          details: _reminderDetails,
+          payload: kPayloadKhatma,
         ));
       }
     }

@@ -5,6 +5,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../audio/presentation/downloads_screen.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
+import '../../khatma/presentation/khatma_screen.dart';
+import 'page_reader_screen.dart';
 import 'quran_search_screen.dart';
 import 'sura_reader_screen.dart';
 import '../../../core/layout/responsive.dart';
@@ -25,6 +27,23 @@ class QuranIndexScreen extends StatelessWidget {
             appBar: AppBar(
               title: const Text('المصحف'),
               actions: [
+                IconButton(
+                  tooltip: 'الختمة',
+                  icon: const Icon(Icons.flag_outlined),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const KhatmaScreen()),
+                  ),
+                ),
+                if (data != null)
+                  IconButton(
+                    tooltip: 'المصحف بالصفحات',
+                    icon: const Icon(Icons.auto_stories_outlined),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PageReaderScreen(data: data),
+                      ),
+                    ),
+                  ),
                 IconButton(
                   tooltip: 'التلاوات والتحميل',
                   icon: const Icon(Icons.headphones_outlined),

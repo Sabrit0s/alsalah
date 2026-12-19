@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/hijri/domain/hijri_date.dart' show clampHijriAdjust;
 import '../../features/adhkar/domain/short_dhikr.dart';
+import '../../features/khatma/domain/khatma_plan.dart';
 
 enum Gender { male, female }
 
@@ -42,6 +43,12 @@ class SettingsService extends ChangeNotifier {
   static const _kQuranBookmarks = 'quran_bookmarks';
   static const _kQuranFontSize = 'quran_font_size';
   static const _kQuranShowTafsir = 'quran_show_tafsir';
+  static const _kQuranLastPage = 'quran_last_page';
+  static const _kKhatmaStart = 'khatma_start';
+  static const _kKhatmaDays = 'khatma_days';
+  static const _kKhatmaLastPage = 'khatma_last_page';
+  static const _kKhatmaCompleted = 'khatma_completed';
+  static const _kKhatmaReminderHour = 'khatma_reminder_hour';
   static const _kQuranShowTranslation = 'quran_show_translation';
   static const _kReciter = 'audio_reciter';
   static const _kWifiOnly = 'audio_wifi_only';
@@ -228,6 +235,64 @@ class SettingsService extends ChangeNotifier {
 
   double get quranFontSize => _prefs.getDouble(_kQuranFontSize) ?? 26;
   Future<void> setQuranFontSize(double v) => _prefs.setDouble(_kQuranFontSize, v);
+
+  /// آخر صفحة اتفتحت في عرض المصحف بالصفحات.
+  int get quranLastPage => _prefs.getInt(_kQuranLastPage) ?? 1;
+  Future<void> setQuranLastPage(int v) => _prefs.setInt(_kQuranLastPage, v);
+
+  // ---------- الختمة ----------
+  /// خطة الختمة الحالية (null = مفيش).
+  KhatmaPlan? get khatma {
+    final start = DateTime.tryParse(_prefs.getString(_kKhatmaStart) ?? '');
+    final days = _prefs.getInt(_kKhatmaDays);
+    if (start == null || days == null || days <= 0) return null;
+    return KhatmaPlan(
+      start: start,
+      days: days,
+      lastPage: _prefs.getInt(_kKhatmaLastPage) ?? 0,
+    );
+  }
+
+  Future<void> startKhatma(int days, {DateTime? today}) async {
+    final t = today ?? DateTime.now();
+    await _prefs.setString(
+      _kKhatmaStart,
+      DateTime(t.year, t.month, t.day).toIso8601String(),
+    );
+    await _prefs.setInt(_kKhatmaDays, days);
+    await _prefs.setInt(_kKhatmaLastPage, 0);
+    notifyListeners();
+  }
+
+  /// يسجّل إنه قرا لحد صفحة [page]. لو خلص المصحف بيزوّد عدد الختمات.
+  Future<void> setKhatmaProgress(int page) async {
+    final plan = khatma;
+    if (plan == null) return;
+    final before = plan.finished;
+    final p = page.clamp(0, KhatmaPlan.totalPages);
+    await _prefs.setInt(_kKhatmaLastPage, p);
+    if (!before && p >= KhatmaPlan.totalPages) {
+      await _prefs.setInt(_kKhatmaCompleted, khatmaCompleted + 1);
+    }
+    notifyListeners();
+  }
+
+  Future<void> stopKhatma() async {
+    await _prefs.remove(_kKhatmaStart);
+    await _prefs.remove(_kKhatmaDays);
+    await _prefs.remove(_kKhatmaLastPage);
+    notifyListeners();
+  }
+
+  /// عدد الختمات اللي خلصت.
+  int get khatmaCompleted => _prefs.getInt(_kKhatmaCompleted) ?? 0;
+
+  /// ساعة تذكير الورد (-1 = مقفول).
+  int get khatmaReminderHour => _prefs.getInt(_kKhatmaReminderHour) ?? 21;
+  Future<void> setKhatmaReminderHour(int v) async {
+    await _prefs.setInt(_kKhatmaReminderHour, v);
+    notifyListeners();
+  }
 
   /// عرض التفسير الميسر / الترجمة الإنجليزية تحت كل آية في القراءة.
   bool get quranShowTafsir => _prefs.getBool(_kQuranShowTafsir) ?? false;

@@ -5,12 +5,12 @@ import '../domain/quran_models.dart';
 
 /// بيانات المصحف كاملة (محمّلة في الذاكرة).
 class QuranData {
-  QuranData._(this.suras, this._verses, this.juzStarts);
+  QuranData._(this.suras, this._verses, this.juzStarts, this.pageStarts);
 
   /// للاختبارات: بناء البيانات من النص مباشرة.
   factory QuranData.fromSources(String text, String meta) {
     final p = parseQuranData((text, meta));
-    return QuranData._(p.$1, p.$2, p.$3);
+    return QuranData._(p.$1, p.$2, p.$3, p.$4);
   }
 
   /// 114 سورة.
@@ -21,6 +21,48 @@ class QuranData {
 
   /// بداية كل جزء (30).
   final List<QuranPosition> juzStarts;
+
+  /// بداية كل صفحة في مصحف المدينة (604 صفحة)، من بيانات Tanzil.
+  final List<QuranPosition> pageStarts;
+
+  int get pageCount => pageStarts.length;
+
+  static int _cmp(QuranPosition a, QuranPosition b) =>
+      a.sura != b.sura ? a.sura - b.sura : a.aya - b.aya;
+
+  /// رقم الصفحة (من 1) لموضع معيّن.
+  int pageOf(QuranPosition p) {
+    var lo = 0, hi = pageStarts.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) >> 1;
+      if (_cmp(pageStarts[mid], p) <= 0) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return lo + 1;
+  }
+
+  /// الآيات اللي في صفحة [page] بالترتيب.
+  List<QuranPosition> versesOfPage(int page) {
+    final start = pageStarts[page - 1];
+    final end = page < pageCount ? pageStarts[page] : null;
+    final out = <QuranPosition>[];
+    var s = start.sura, a = start.aya;
+    while (s <= 114) {
+      final p = QuranPosition(s, a);
+      if (end != null && _cmp(p, end) >= 0) break;
+      out.add(p);
+      if (a < sura(s).ayaCount) {
+        a++;
+      } else {
+        s++;
+        a = 1;
+      }
+    }
+    return out;
+  }
 
   List<String>? _normalized;
 
@@ -105,7 +147,7 @@ class QuranRepository {
     final text = await rootBundle.loadString('content/quran/quran-uthmani.txt');
     final meta = await rootBundle.loadString('content/quran/quran-data.xml');
     final parsed = await compute(parseQuranData, (text, meta));
-    return QuranData._(parsed.$1, parsed.$2, parsed.$3);
+    return QuranData._(parsed.$1, parsed.$2, parsed.$3, parsed.$4);
   }
 }
 
@@ -113,7 +155,8 @@ String _attr(String tag, String name) =>
     RegExp('$name="([^"]*)"').firstMatch(tag)?.group(1) ?? '';
 
 /// يحلل ملف النص وملف البيانات (عام عشان الاختبارات).
-(List<Sura>, List<List<String>>, List<QuranPosition>) parseQuranData(
+(List<Sura>, List<List<String>>, List<QuranPosition>, List<QuranPosition>)
+    parseQuranData(
   (String, String) input,
 ) {
   final (text, meta) = input;
@@ -136,6 +179,14 @@ String _attr(String tag, String name) =>
       ),
   ];
 
+  final pages = <QuranPosition>[
+    for (final m in RegExp(r'<page [^>]*>').allMatches(meta))
+      QuranPosition(
+        int.parse(_attr(m.group(0)!, 'sura')),
+        int.parse(_attr(m.group(0)!, 'aya')),
+      ),
+  ];
+
   final verses = List.generate(114, (_) => <String>[]);
   for (final line in text.split('\n')) {
     if (line.isEmpty || line.startsWith('#')) continue;
@@ -146,5 +197,5 @@ String _attr(String tag, String name) =>
     verses[s - 1].add(line.substring(second + 1));
   }
 
-  return (suras, verses, juz);
+  return (suras, verses, juz, pages);
 }
