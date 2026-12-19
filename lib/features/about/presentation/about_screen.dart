@@ -90,7 +90,11 @@ class AboutScreen extends StatelessWidget {
               const ListTile(
                 leading: Icon(Icons.lock_outline),
                 title: Text('خصوصيتك محفوظة'),
-                subtitle: Text('بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان'),
+                subtitle: Text(
+                  'بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان. '
+                  'الاستثناء الوحيد شاشة "أقرب مسجد" لو وافقت: موقعك بيتبعت '
+                  'مقرّب لحوالي 100 متر لـ OpenStreetMap عشان تجيب المساجد.',
+                ),
               ),
               const ListTile(
                 leading: Icon(Icons.menu_book_outlined),
@@ -104,6 +108,19 @@ class AboutScreen extends StatelessWidget {
                   'التفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف، '
                   'والترجمة الإنجليزية Saheeh International، الاتنين عن tanzil.net',
                 ),
+              ),
+              const ListTile(
+                leading: Icon(Icons.format_quote_outlined),
+                title: Text('الأحاديث وشرحها'),
+                subtitle: Text(
+                  'الأحاديث المشروحة من موسوعة الأحاديث النبوية المترجمة (HadeethEnc.com)، '
+                  'والأربعين النووية والقدسية عن مشروع hadith-api، كلها منقولة كما هي',
+                ),
+              ),
+              const ListTile(
+                leading: Icon(Icons.map_outlined),
+                title: Text('خريطة المساجد'),
+                subtitle: Text('© OpenStreetMap contributors (بيانات ODbL)'),
               ),
               const ListTile(
                 leading: Icon(Icons.calculate_outlined),
