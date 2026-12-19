@@ -16,6 +16,20 @@ Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
   }
 }
 
+/// اللي على الشاشة، عشان لو التجربة وقعت نعرف كانت فين.
+String onScreen(WidgetTester tester) {
+  final screens = tester.allWidgets
+      .map((w) => w.runtimeType.toString())
+      .where((n) => n.endsWith('Screen'))
+      .toSet();
+  final texts = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .take(20)
+      .join(' | ');
+  return 'الشاشات: $screens. النصوص: $texts';
+}
+
 // المربعات تحت الكروت، والـ ListView مش بيبني اللي برا الشاشة، فبننزل لحد ما يبان.
 Future<void> show(WidgetTester tester, String label) async {
   // بنستنى الرئيسية تظهر (لحد 20 ثانية)، ولو ما ظهرتش بنكتب اللي على الشاشة.
@@ -23,22 +37,19 @@ Future<void> show(WidgetTester tester, String label) async {
     await wait(tester, 1);
   }
   if (find.byType(Scrollable).evaluate().isEmpty) {
-    final screens = tester.allWidgets
-        .map((w) => w.runtimeType.toString())
-        .where((n) => n.endsWith('Screen'))
-        .toSet();
-    final texts = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
-        .take(15)
-        .join(' | ');
-    fail('الرئيسية ما ظهرتش. الشاشات: $screens. النصوص: $texts');
+    fail('الرئيسية ما ظهرتش. ${onScreen(tester)}');
   }
-  await tester.scrollUntilVisible(
-    find.text(label).first,
-    200,
-    scrollable: find.byType(Scrollable).first,
-  );
+  // بننزل لحد ما النص يتبني (find.text(...).first بيوقع لو مفيش نتايج،
+  // فمش بنستخدم scrollUntilVisible).
+  final list = find.byType(Scrollable).first;
+  for (var i = 0; i < 30 && find.text(label).evaluate().isEmpty; i++) {
+    await tester.drag(list, const Offset(0, -200));
+    await wait(tester, 1);
+  }
+  if (find.text(label).evaluate().isEmpty) {
+    fail('"$label" مش على الرئيسية. ${onScreen(tester)}');
+  }
+  await tester.ensureVisible(find.text(label).first);
   await wait(tester, 1);
 }
 
