@@ -31,6 +31,7 @@ import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../fasting/presentation/fasting_screen.dart';
 import '../../mosques/presentation/mosques_screen.dart';
 import '../../tracker/presentation/prayer_tracker_screen.dart';
+import '../../zakat/presentation/zakat_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
 
@@ -261,6 +262,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.nights_stay_outlined,
                 label: 'صيام التطوع',
                 onTap: () => _open(const FastingScreen()),
+              ),
+              _Tile(
+                icon: Icons.calculate_outlined,
+                label: 'الزكاة',
+                onTap: () => _open(const ZakatScreen()),
               ),
               _Tile(
                 icon: Icons.mosque_outlined,
