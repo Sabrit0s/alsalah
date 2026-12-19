@@ -33,7 +33,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'الدوسري');
     await tester.pumpAndSettle();
     expect(find.text('ياسر الدوسري'), findsOneWidget);
-    expect(find.byType(ListTile), findsOneWidget);
+    // كارت قوايم التشغيل فوق، والباقي شيوخ (أيقونة المايك).
+    expect(find.byIcon(Icons.mic_none), findsOneWidget);
+    expect(find.text('قوايم التشغيل'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'المعيقلي');
     await tester.pumpAndSettle();
@@ -41,7 +43,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'مجود');
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(3));
+    expect(find.byIcon(Icons.mic_none), findsNWidgets(3));
 
     await tester.enterText(find.byType(TextField), 'xyz');
     await tester.pumpAndSettle();
