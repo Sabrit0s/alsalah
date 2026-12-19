@@ -12,6 +12,7 @@ import '../../adhkar/presentation/notification_target.dart';
 import '../../audio/data/download_manager.dart';
 import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
+import '../data/home_widget_service.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../../khatma/presentation/khatma_screen.dart';
 import '../../hijri/presentation/hijri_calendar_screen.dart';
@@ -47,6 +48,8 @@ class _HomeScreenState extends State<HomeScreen> {
     _s.addListener(_onSettings);
     // نعيد جدولة الإشعارات مع كل فتح، عشان تفضل دايمًا متجددة.
     NotificationService.instance.rescheduleAll();
+    // ويدجت الشاشة الرئيسية بياخد مواعيد الصلاة من هنا.
+    HomeWidgetService.update();
     // تحميلات التلاوة اللي اتقطعت لما التطبيق اتقفل بتكمّل لوحدها.
     DownloadManager.instance.resumePending();
     // لو اتفتحنا من إشعار أذكار أو ذكر، نفتح الشاشة بتاعته.
@@ -70,6 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSettings() {
     if (mounted) setState(() {});
+    // الموقع أو تظبيط الهجري ممكن يكونوا اتغيروا.
+    HomeWidgetService.update();
   }
 
   String get _greeting {
