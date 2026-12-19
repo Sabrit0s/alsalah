@@ -18,6 +18,22 @@ Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
 
 // المربعات تحت الكروت، والـ ListView مش بيبني اللي برا الشاشة، فبننزل لحد ما يبان.
 Future<void> show(WidgetTester tester, String label) async {
+  // بنستنى الرئيسية تظهر (لحد 20 ثانية)، ولو ما ظهرتش بنكتب اللي على الشاشة.
+  for (var i = 0; i < 20 && find.byType(Scrollable).evaluate().isEmpty; i++) {
+    await wait(tester, 1);
+  }
+  if (find.byType(Scrollable).evaluate().isEmpty) {
+    final screens = tester.allWidgets
+        .map((w) => w.runtimeType.toString())
+        .where((n) => n.endsWith('Screen'))
+        .toSet();
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+        .take(15)
+        .join(' | ');
+    fail('الرئيسية ما ظهرتش. الشاشات: $screens. النصوص: $texts');
+  }
   await tester.scrollUntilVisible(
     find.text(label).first,
     200,
