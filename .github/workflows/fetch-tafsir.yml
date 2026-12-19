@@ -1,0 +1,57 @@
+# يحمّل التفسير الميسر (مجمع الملك فهد) والترجمة الإنجليزية (Saheeh International)
+# من Tanzil.net، ويتأكد إنهم كاملين (6236 آية) قبل ما يتحفظوا حرفيًا في content/tafsir/.
+# شروط Tanzil: للاستخدام غير التجاري، مع ذكر المصدر والمترجم (التطبيق مجاني بالكامل).
+# بيشتغل يدوي، أو لوحده لما الملف ده نفسه يتعدّل على فرع feature/tafsir.
+name: Fetch tafsir and translation (Tanzil)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/tafsir]
+    paths: [.github/workflows/fetch-tafsir.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download
+        run: |
+          mkdir -p content/tafsir
+          for id in ar.muyassar en.sahih; do
+            curl -fsSL --retry 3 -A "AlSalah-App (free, non-commercial)" \
+              "https://tanzil.net/trans/?transID=$id&type=txt-2" -o "/tmp/$id.txt"
+            echo "$id: $(wc -l < /tmp/$id.txt) lines"; head -c 300 "/tmp/$id.txt"; echo
+          done
+
+      - name: Validate and save
+        run: |
+          python3 - <<'PY'
+          import re, hashlib
+          for ident in ['ar.muyassar', 'en.sahih']:
+              raw = open(f'/tmp/{ident}.txt', encoding='utf-8').read().splitlines()
+              verses = [l for l in raw if re.match(r'^\d+\|\d+\|', l)]
+              keys = {tuple(map(int, l.split('|')[:2])) for l in verses}
+              print(ident, 'verses:', len(verses), 'unique:', len(keys))
+              assert len(verses) == 6236 and len(keys) == 6236, ident
+              assert {s for s, _ in keys} == set(range(1, 115)), ident
+              path = f'content/tafsir/{ident}.txt'
+              open(path, 'w', encoding='utf-8').write('\n'.join(raw) + '\n')
+              sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+              open(path + '.sha256', 'w').write(f'{sha}  {ident}.txt\n')
+              print(ident, 'sha256:', sha)
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/tafsir
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "content: Tafsir al-Muyassar and Saheeh International from Tanzil.net"
+          git pull --rebase
+          git push
