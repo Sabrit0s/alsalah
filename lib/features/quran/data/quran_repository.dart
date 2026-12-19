@@ -123,10 +123,12 @@ class QuranData {
     for (var s = 0; s < _verses.length; s++) {
       for (var a = 0; a < _verses[s].length; a++, i++) {
         if (_normalized![i].contains(q)) {
-          hits.add(QuranSearchHit(
-            QuranPosition(s + 1, a + 1),
-            displayVerse(s + 1, a + 1),
-          ));
+          hits.add(
+            QuranSearchHit(
+              QuranPosition(s + 1, a + 1),
+              displayVerse(s + 1, a + 1),
+            ),
+          );
           if (hits.length >= limit) return hits;
         }
       }
@@ -156,9 +158,7 @@ String _attr(String tag, String name) =>
 
 /// يحلل ملف النص وملف البيانات (عام عشان الاختبارات).
 (List<Sura>, List<List<String>>, List<QuranPosition>, List<QuranPosition>)
-    parseQuranData(
-  (String, String) input,
-) {
+parseQuranData((String, String) input) {
   final (text, meta) = input;
 
   final suras = <Sura>[

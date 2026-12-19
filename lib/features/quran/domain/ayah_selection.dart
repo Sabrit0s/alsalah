@@ -42,9 +42,11 @@ class AyahRef {
 /// والأيام المتتالية بتنقل بخطوة ثابتة عشان الآيات ما تبقاش بترتيب المصحف.
 int dailyIndex(DateTime date, int count) {
   if (count <= 0) throw ArgumentError.value(count, 'count');
-  final day = DateTime.utc(date.year, date.month, date.day)
-      .difference(DateTime.utc(2026, 1, 1))
-      .inDays;
+  final day = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).difference(DateTime.utc(2026, 1, 1)).inDays;
   return _step(day, count);
 }
 

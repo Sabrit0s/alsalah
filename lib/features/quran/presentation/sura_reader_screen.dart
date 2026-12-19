@@ -102,8 +102,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
     setState(() {});
   }
 
-  int? get _playingAya =>
-      _player.sura == _sura ? _player.currentAya : null;
+  int? get _playingAya => _player.sura == _sura ? _player.currentAya : null;
 
   void _listen({int fromAya = 1}) {
     listenToSura(context, sura: widget.data.sura(_sura), fromAya: fromAya);
@@ -176,9 +175,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               title: const Text('احفظ من هنا'),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => HifzScreen(sura: _sura, fromAya: aya),
-                ));
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => HifzScreen(sura: _sura, fromAya: aya),
+                  ),
+                );
               },
             ),
             ListTile(
@@ -199,7 +200,9 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               },
             ),
             ListTile(
-              leading: Icon(marked ? Icons.bookmark_remove : Icons.bookmark_border),
+              leading: Icon(
+                marked ? Icons.bookmark_remove : Icons.bookmark_border,
+              ),
               title: Text(marked ? 'إزالة العلامة' : 'إضافة علامة'),
               onTap: () {
                 _s.toggleBookmark(_sura, aya);
@@ -228,9 +231,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               leading: const Icon(Icons.copy),
               title: const Text('نسخ الآية'),
               onTap: () {
-                Clipboard.setData(ClipboardData(
-                  text: '$text ﴿${toArabicDigits(aya)}﴾\n[سورة $suraName]',
-                ));
+                Clipboard.setData(
+                  ClipboardData(
+                    text: '$text ﴿${toArabicDigits(aya)}﴾\n[سورة $suraName]',
+                  ),
+                );
                 Navigator.pop(ctx);
                 _toast('اتنسخت الآية');
               },
@@ -245,7 +250,9 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 1)));
+      ..showSnackBar(
+        SnackBar(content: Text(msg), duration: const Duration(seconds: 1)),
+      );
   }
 
   @override
@@ -307,7 +314,8 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
           children: [
             _SuraHeader(
               name: sura.name,
-              info: '${sura.isMeccan ? 'مكية' : 'مدنية'} • '
+              info:
+                  '${sura.isMeccan ? 'مكية' : 'مدنية'} • '
                   '${toArabicDigits(sura.ayaCount)} آية • الجزء ${toArabicDigits(juz)}',
             ),
             if (widget.data.showsBasmalaHeader(_sura))
@@ -348,7 +356,9 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => _changeSura(-1),
-                      child: Text('السابقة: ${widget.data.sura(_sura - 1).name}'),
+                      child: Text(
+                        'السابقة: ${widget.data.sura(_sura - 1).name}',
+                      ),
                     ),
                   ),
                 if (_sura > 1 && _sura < 114) const SizedBox(width: 12),
@@ -356,7 +366,9 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                   Expanded(
                     child: FilledButton(
                       onPressed: () => _changeSura(1),
-                      child: Text('التالية: ${widget.data.sura(_sura + 1).name}'),
+                      child: Text(
+                        'التالية: ${widget.data.sura(_sura + 1).name}',
+                      ),
                     ),
                   ),
               ],
@@ -394,7 +406,10 @@ class _SuraHeader extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          Text(info, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+          Text(
+            info,
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+          ),
         ],
       ),
     );
@@ -445,7 +460,9 @@ class _AyaBlock extends StatelessWidget {
                   TextSpan(
                     text: '﴿${toArabicDigits(number)}﴾',
                     style: TextStyle(
-                      color: bookmarked ? AppColors.gold : theme.colorScheme.secondary,
+                      color: bookmarked
+                          ? AppColors.gold
+                          : theme.colorScheme.secondary,
                       fontWeight: bookmarked ? FontWeight.w700 : null,
                     ),
                   ),
@@ -532,12 +549,19 @@ class AyahShareCard extends StatelessWidget {
           Text(
             reference,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(color: AppColors.gold, fontSize: 15, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              color: AppColors.gold,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 10),
           Text(
             'تطبيق الصلاح',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.6),
+              fontSize: 11,
+            ),
           ),
         ],
       ),

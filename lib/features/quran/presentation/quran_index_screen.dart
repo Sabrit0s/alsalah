@@ -31,7 +31,9 @@ class QuranIndexScreen extends StatelessWidget {
                   tooltip: 'الختمة',
                   icon: const Icon(Icons.flag_outlined),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const KhatmaScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const KhatmaScreen(),
+                    ),
                   ),
                 ),
                 if (data != null)
@@ -48,7 +50,9 @@ class QuranIndexScreen extends StatelessWidget {
                   tooltip: 'التلاوات والتحميل',
                   icon: const Icon(Icons.headphones_outlined),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DownloadsScreen(),
+                    ),
                   ),
                 ),
                 if (data != null)
@@ -63,20 +67,24 @@ class QuranIndexScreen extends StatelessWidget {
                   ),
               ],
               bottom: const TabBar(
-                tabs: [Tab(text: 'السور'), Tab(text: 'الأجزاء'), Tab(text: 'العلامات')],
+                tabs: [
+                  Tab(text: 'السور'),
+                  Tab(text: 'الأجزاء'),
+                  Tab(text: 'العلامات'),
+                ],
               ),
             ),
             body: snap.hasError
                 ? const Center(child: Text('حصل خطأ في تحميل المصحف'))
                 : data == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : TabBarView(
-                        children: [
-                          _SurasTab(data: data),
-                          _JuzTab(data: data),
-                          _BookmarksTab(data: data),
-                        ],
-                      ),
+                ? const Center(child: CircularProgressIndicator())
+                : TabBarView(
+                    children: [
+                      _SurasTab(data: data),
+                      _JuzTab(data: data),
+                      _BookmarksTab(data: data),
+                    ],
+                  ),
           ),
         );
       },
@@ -87,7 +95,8 @@ class QuranIndexScreen extends StatelessWidget {
 void openReader(BuildContext context, QuranData data, QuranPosition p) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => SuraReaderScreen(data: data, sura: p.sura, initialAya: p.aya),
+      builder: (_) =>
+          SuraReaderScreen(data: data, sura: p.sura, initialAya: p.aya),
     ),
   );
 }
@@ -114,7 +123,10 @@ class _SurasTab extends StatelessWidget {
               leading: const Icon(Icons.bookmark, color: AppColors.gold),
               title: const Text(
                 'متابعة القراءة',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               subtitle: Text(
                 'سورة ${data.sura(lastSura).name} — آية ${toArabicDigits(lastAya)}',
@@ -130,12 +142,15 @@ class _SurasTab extends StatelessWidget {
             leading: _NumberBadge(sura.index),
             title: Text(
               'سورة ${sura.name}',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             subtitle: Text(
               '${sura.isMeccan ? 'مكية' : 'مدنية'} • ${toArabicDigits(sura.ayaCount)} آية',
             ),
-            onTap: () => openReader(context, data, QuranPosition(sura.index, 1)),
+            onTap: () =>
+                openReader(context, data, QuranPosition(sura.index, 1)),
           ),
       ],
     );

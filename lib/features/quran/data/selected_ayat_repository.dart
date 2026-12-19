@@ -28,11 +28,11 @@ List<AyahRef> parseSelectedAyat(String raw) {
 
 /// نص المقطع للعرض، من نص Tanzil كما هو، وبعد كل آية رقمها.
 String passageText(QuranData data, AyahRef r) => [
-      for (var a = r.from; a <= r.to; a++)
-        '${data.displayVerse(r.sura, a)} ﴿${toArabicDigits(a)}﴾',
-    ].join(' ');
+  for (var a = r.from; a <= r.to; a++)
+    '${data.displayVerse(r.sura, a)} ﴿${toArabicDigits(a)}﴾',
+].join(' ');
 
 /// نص المقطع للإشعار: الآيات من غير أرقام (الإشعار فيه المرجع في العنوان).
-String passagePlainText(QuranData data, AyahRef r) => [
-      for (var a = r.from; a <= r.to; a++) data.displayVerse(r.sura, a),
-    ].join(' ');
+String passagePlainText(QuranData data, AyahRef r) =>
+    [for (var a = r.from; a <= r.to; a++) data.displayVerse(r.sura, a)]
+        .join(' ');

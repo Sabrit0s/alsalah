@@ -48,45 +48,46 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
       body: _query.trim().length < 2
           ? const Center(child: Text('اكتب كلمتين على الأقل من الآية'))
           : _hits.isEmpty
-              ? const Center(child: Text('مفيش نتايج'))
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Text(
-                        _hits.length >= 200
-                            ? 'أكتر من ٢٠٠ نتيجة — حدد البحث أكتر'
-                            : '${toArabicDigits(_hits.length)} نتيجة',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: readableInsets(context, EdgeInsets.zero),
-                        itemCount: _hits.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, i) {
-                          final h = _hits[i];
-                          return ListTile(
-                            title: Text(
-                              h.text,
-                              style: const TextStyle(
-                                fontFamily: AppFonts.quran,
-                                fontSize: 19,
-                                height: 1.8,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'سورة ${widget.data.sura(h.position.sura).name} — '
-                              'آية ${toArabicDigits(h.position.aya)}',
-                            ),
-                            onTap: () => openReader(context, widget.data, h.position),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+          ? const Center(child: Text('مفيش نتايج'))
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    _hits.length >= 200
+                        ? 'أكتر من ٢٠٠ نتيجة — حدد البحث أكتر'
+                        : '${toArabicDigits(_hits.length)} نتيجة',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: readableInsets(context, EdgeInsets.zero),
+                    itemCount: _hits.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) {
+                      final h = _hits[i];
+                      return ListTile(
+                        title: Text(
+                          h.text,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.quran,
+                            fontSize: 19,
+                            height: 1.8,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'سورة ${widget.data.sura(h.position.sura).name} — '
+                          'آية ${toArabicDigits(h.position.aya)}',
+                        ),
+                        onTap: () =>
+                            openReader(context, widget.data, h.position),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
