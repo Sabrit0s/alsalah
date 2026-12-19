@@ -55,6 +55,7 @@ jobs:
       # التوقيع: لو أسرار المفتاح موجودة في GitHub، كل بناء بيتوقّع بنفس المفتاح
       # فالتحديث بينزل فوق النسخة القديمة. لو مش موجودة بنوقّع بمفتاح مؤقت.
       - name: Signing key
+        id: signing
         if: steps.check.outputs.ready == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -72,6 +73,7 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEYSTORE_PASSWORD"
           } > android/key.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
           echo "Release signing key is set."
 
       # رقم البناء بيزيد مع كل تشغيلة، عشان كل نسخة تنزل فوق اللي قبلها.
@@ -79,12 +81,20 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
 
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: alsalah-apk
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 14
+
+      # ملف Google Play: على main بس، ولما المفتاح يكون موجود (من غيره ملوش لازمة).
       - name: Build App Bundle (Google Play)
-        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main' && steps.signing.outputs.signed == 'true'
         run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main' && steps.signing.outputs.signed == 'true'
         with:
           name: alsalah-play-bundle
           path: build/app/outputs/bundle/release/app-release.aab
@@ -93,10 +103,3 @@ jobs:
       - name: Remove signing files
         if: always()
         run: rm -f android/app/upload-keystore.jks android/key.properties
-
-      - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.ready == 'true'
-        with:
-          name: alsalah-apk
-          path: build/app/outputs/flutter-apk/app-*-release.apk
-          retention-days: 14
