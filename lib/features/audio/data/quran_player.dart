@@ -4,14 +4,56 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import '../../../core/settings/settings_service.dart';
+import '../../quran/data/quran_repository.dart';
 import '../domain/audio_models.dart';
+import '../domain/playlist.dart';
 import 'audio_repository.dart';
+
+/// ملف آية واحدة جوه قايمة التشغيل.
+class _Track {
+  const _Track(
+    this.item,
+    this.itemIndex,
+    this.aya,
+    this.suraName,
+    this.reciterName,
+  );
+  final PlaylistItem item;
+  final int itemIndex;
+  final int aya;
+  final String suraName;
+  final String reciterName;
+}
+
+/// مؤقّت النوم: بعد كام دقيقة، أو آخر السورة.
+enum SleepMode { off, minutes, suraEnd }
 
 /// مشغّل التلاوة: بيشغّل ملفات الآيات من الموبايل (بدون إنترنت).
 class QuranPlayer extends ChangeNotifier {
   QuranPlayer._() {
     _player.currentIndexStream.listen((i) {
-      if (i != null && i < _ayas.length) {
+      if (i == null) return;
+      final tracks = _tracks;
+      if (tracks != null) {
+        if (i >= tracks.length) return;
+        final t = tracks[i];
+        final suraChanged =
+            _lastTrack != null && _lastTrack!.itemIndex != t.itemIndex;
+        if (suraChanged && sleepMode == SleepMode.suraEnd) {
+          // السورة اللي قبلها خلصت: نقف على أول السورة الجاية.
+          unawaited(_player.pause());
+          _clearSleep();
+        }
+        _lastTrack = t;
+        reciterId = t.item.reciterId;
+        reciterName = t.reciterName;
+        sura = t.item.sura;
+        suraName = t.suraName;
+        currentAya = t.aya;
+        _saveResume();
+        notifyListeners();
+      } else if (i < _ayas.length) {
         currentAya = _ayas[i];
         notifyListeners();
       }
@@ -19,6 +61,11 @@ class QuranPlayer extends ChangeNotifier {
     _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         isPlaying = false;
+        if (sleepMode == SleepMode.suraEnd) _clearSleep();
+        // القايمة خلصت: المرة الجاية "كمّل" يبدأ من الأول.
+        if (_tracks != null) {
+          unawaited(SettingsService.instance.setListenResumeJson(null));
+        }
       } else {
         isPlaying = state.playing;
       }
@@ -37,7 +84,20 @@ class QuranPlayer extends ChangeNotifier {
   int? currentAya;
   bool isPlaying = false;
   bool repeatAya = false;
+
+  /// تكرار السورة أو القايمة كلها.
+  bool repeatAll = false;
   List<int> _ayas = const [];
+
+  /// اسم قايمة التشغيل الشغالة (null لو سورة لوحدها أو حفظ).
+  String? queueTitle;
+  List<_Track>? _tracks;
+  List<PlaylistItem>? _queueItems;
+  _Track? _lastTrack;
+
+  SleepMode sleepMode = SleepMode.off;
+  DateTime? sleepAt;
+  Timer? _sleepTimer;
 
   bool get hasSession => sura != null;
 
@@ -56,19 +116,22 @@ class QuranPlayer extends ChangeNotifier {
     for (var a = fromAya; a <= ayaCount; a++) {
       if (!await AudioRepository.isReady(m, sura, a)) continue;
       final f = await AudioRepository.fileFor(reciter.id, sura, a);
-      sources.add(AudioSource.file(
-        f.path,
-        tag: MediaItem(
-          id: '${reciter.id}:$sura:$a',
-          title: 'سورة $suraName — آية $a',
-          album: 'الصلاح',
-          artist: reciter.name,
+      sources.add(
+        AudioSource.file(
+          f.path,
+          tag: MediaItem(
+            id: '${reciter.id}:$sura:$a',
+            title: 'سورة $suraName — آية $a',
+            album: 'الصلاح',
+            artist: reciter.name,
+          ),
         ),
-      ));
+      );
       ayas.add(a);
     }
     if (sources.isEmpty) return 0;
 
+    _resetQueue();
     reciterId = reciter.id;
     reciterName = reciter.name;
     this.sura = sura;
@@ -76,7 +139,7 @@ class QuranPlayer extends ChangeNotifier {
     _ayas = ayas;
     currentAya = ayas.first;
     await _player.setAudioSources(sources, initialIndex: 0);
-    await _player.setLoopMode(repeatAya ? LoopMode.one : LoopMode.off);
+    await _applyLoop();
     notifyListeners();
     unawaited(_player.play());
     return sources.length;
@@ -108,16 +171,19 @@ class QuranPlayer extends ChangeNotifier {
     for (var i = 0; i < order.length; i++) {
       final a = order[i];
       final f = await AudioRepository.fileFor(reciter.id, sura, a);
-      sources.add(AudioSource.file(
-        f.path,
-        tag: MediaItem(
-          id: '${reciter.id}:$sura:$a:$i',
-          title: 'حفظ: سورة $suraName — آية $a',
-          album: 'الصلاح',
-          artist: reciter.name,
+      sources.add(
+        AudioSource.file(
+          f.path,
+          tag: MediaItem(
+            id: '${reciter.id}:$sura:$a:$i',
+            title: 'حفظ: سورة $suraName — آية $a',
+            album: 'الصلاح',
+            artist: reciter.name,
+          ),
         ),
-      ));
+      );
     }
+    _resetQueue();
     reciterId = reciter.id;
     reciterName = reciter.name;
     this.sura = sura;
@@ -132,6 +198,148 @@ class QuranPlayer extends ChangeNotifier {
     return sources.length;
   }
 
+  /// يشغّل قايمة سور (ممكن بأكتر من شيخ) ورا بعض، من السورة رقم [startIndex]
+  /// والآية [startAya]. السور اللي مش متحمّلة بتتخطّى. بيرجع عدد الآيات.
+  Future<int> playQueue({
+    required String title,
+    required List<PlaylistItem> items,
+    int startIndex = 0,
+    int startAya = 1,
+  }) async {
+    final data = await QuranRepository.load();
+    final reciters = {
+      for (final r in await AudioRepository.reciters()) r.id: r,
+    };
+    final tracks = <_Track>[];
+    final sources = <AudioSource>[];
+    var initial = 0;
+    for (var n = 0; n < items.length; n++) {
+      final item = items[n];
+      final reciter = reciters[item.reciterId];
+      if (reciter == null) continue; // شيخ اتشال من التطبيق
+      final m = await AudioRepository.manifest(reciter.id);
+      final s = data.sura(item.sura);
+      for (var a = 1; a <= s.ayaCount; a++) {
+        if (!await AudioRepository.isReady(m, item.sura, a)) continue;
+        if (n == startIndex && a == startAya) initial = tracks.length;
+        final f = await AudioRepository.fileFor(reciter.id, item.sura, a);
+        sources.add(
+          AudioSource.file(
+            f.path,
+            tag: MediaItem(
+              id: '${reciter.id}:${item.sura}:$a:$n',
+              title: 'سورة ${s.name} — آية $a',
+              album: title,
+              artist: reciter.name,
+            ),
+          ),
+        );
+        tracks.add(_Track(item, n, a, s.name, reciter.name));
+      }
+    }
+    if (sources.isEmpty) return 0;
+
+    queueTitle = title;
+    _queueItems = List.unmodifiable(items);
+    _tracks = tracks;
+    _lastTrack = null;
+    _ayas = const [];
+    final t = tracks[initial];
+    reciterId = t.item.reciterId;
+    reciterName = t.reciterName;
+    sura = t.item.sura;
+    suraName = t.suraName;
+    currentAya = t.aya;
+    await _player.setAudioSources(sources, initialIndex: initial);
+    await _applyLoop();
+    notifyListeners();
+    unawaited(_player.play());
+    return sources.length;
+  }
+
+  /// آخر مكان وقف فيه المستخدم في قايمة تشغيل (أو null).
+  ListenResume? get resume =>
+      ListenResume.decode(SettingsService.instance.listenResumeJson);
+
+  Future<int> resumeLast() async {
+    final r = resume;
+    if (r == null) return 0;
+    return playQueue(
+      title: r.title,
+      items: r.items,
+      startIndex: r.index,
+      startAya: r.aya,
+    );
+  }
+
+  void _saveResume() {
+    final t = _lastTrack;
+    final items = _queueItems;
+    final title = queueTitle;
+    if (t == null || items == null || title == null) return;
+    unawaited(
+      SettingsService.instance.setListenResumeJson(
+        ListenResume(
+          title: title,
+          items: items,
+          index: t.itemIndex,
+          aya: t.aya,
+        ).encode(),
+      ),
+    );
+  }
+
+  void _resetQueue() {
+    queueTitle = null;
+    _tracks = null;
+    _queueItems = null;
+    _lastTrack = null;
+  }
+
+  Future<void> _applyLoop() => _player.setLoopMode(
+    repeatAya
+        ? LoopMode.one
+        : repeatAll
+        ? LoopMode.all
+        : LoopMode.off,
+  );
+
+  Future<void> setRepeatAll(bool v) async {
+    repeatAll = v;
+    if (v) repeatAya = false;
+    await _applyLoop();
+    notifyListeners();
+  }
+
+  /// مؤقّت النوم: [minutes] > 0 يوقف بعد المدة دي، و0 يوقف آخر السورة،
+  /// وnull يلغيه.
+  void setSleep(int? minutes) {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    if (minutes == null) {
+      _clearSleep();
+    } else if (minutes == 0) {
+      sleepMode = SleepMode.suraEnd;
+      sleepAt = null;
+    } else {
+      sleepMode = SleepMode.minutes;
+      sleepAt = DateTime.now().add(Duration(minutes: minutes));
+      _sleepTimer = Timer(Duration(minutes: minutes), () {
+        unawaited(_player.pause());
+        _clearSleep();
+      });
+    }
+    notifyListeners();
+  }
+
+  void _clearSleep() {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    sleepMode = SleepMode.off;
+    sleepAt = null;
+    notifyListeners();
+  }
+
   Future<void> toggle() async {
     if (_player.playing) {
       await _player.pause();
@@ -142,7 +350,8 @@ class QuranPlayer extends ChangeNotifier {
 
   Future<void> toggleRepeat() async {
     repeatAya = !repeatAya;
-    await _player.setLoopMode(repeatAya ? LoopMode.one : LoopMode.off);
+    if (repeatAya) repeatAll = false;
+    await _applyLoop();
     notifyListeners();
   }
 
@@ -151,6 +360,8 @@ class QuranPlayer extends ChangeNotifier {
 
   Future<void> stop() async {
     await _player.stop();
+    _resetQueue();
+    _clearSleep();
     sura = null;
     suraName = null;
     currentAya = null;
@@ -166,9 +377,8 @@ List<int> hifzOrder({
   required int toAya,
   int verseRepeat = 1,
   int rangeRepeat = 1,
-}) =>
-    [
-      for (var r = 0; r < rangeRepeat; r++)
-        for (var a = fromAya; a <= toAya; a++)
-          for (var k = 0; k < verseRepeat; k++) a,
-    ];
+}) => [
+  for (var r = 0; r < rangeRepeat; r++)
+    for (var a = fromAya; a <= toAya; a++)
+      for (var k = 0; k < verseRepeat; k++) a,
+];

@@ -9,7 +9,9 @@ import '../data/download_manager.dart';
 import '../domain/audio_models.dart';
 import 'downloads_screen.dart';
 import 'listen_flow.dart';
+import '../domain/playlist.dart';
 import 'player_bar.dart';
+import 'playlists_screen.dart';
 
 /// الاستماع: تختار الشيخ، وبعدين السورة، وتسمعها أو تنزّلها لوحدها.
 class ListenScreen extends StatefulWidget {
@@ -56,6 +58,24 @@ class _ListenScreenState extends State<ListenScreen> {
           return ListView(
             padding: readableInsets(context, const EdgeInsets.all(16)),
             children: [
+              const ResumeCard(),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.queue_music, color: AppColors.gold),
+                  title: const Text(
+                    'قوايم التشغيل',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('تنزيلاتي، وقوايم بتعملها بنفسك'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PlaylistsScreen(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
                   hintText: 'دوّر على شيخ (${all.length} شيخ)',
@@ -68,7 +88,10 @@ class _ListenScreenState extends State<ListenScreen> {
               if (reciters.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(24),
-                  child: Text('مفيش شيخ بالاسم ده', textAlign: TextAlign.center),
+                  child: Text(
+                    'مفيش شيخ بالاسم ده',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               for (final r in reciters)
                 Card(
@@ -236,68 +259,76 @@ class _ReciterSurasScreenState extends State<ReciterSurasScreen> {
       bottomNavigationBar: const PlayerBar(),
       body: data == null || m == null || ready == null
           ? const Center(child: CircularProgressIndicator())
-          : Builder(builder: (context) {
-              final q = normalizeArabic(_query.trim());
-              final suras = [
-                for (final s in data.suras)
-                  if (q.isEmpty ||
-                      normalizeArabic(s.name).contains(q) ||
-                      s.index.toString() == _query.trim())
-                    s,
-              ];
-              final readyCount = [
-                for (var i = 0; i < data.suras.length; i++)
-                  if (ready[i] == data.suras[i].ayaCount) i,
-              ].length;
-              return ListView.builder(
-                padding: readableInsets(
-                  context,
-                  const EdgeInsets.only(bottom: 24),
-                ),
-                itemCount: suras.length + 1,
-                itemBuilder: (context, i) {
-                  if (i == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextField(
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.search),
-                              hintText: 'دوّر على سورة',
-                              border: OutlineInputBorder(),
-                              isDense: true,
+          : Builder(
+              builder: (context) {
+                final q = normalizeArabic(_query.trim());
+                final suras = [
+                  for (final s in data.suras)
+                    if (q.isEmpty ||
+                        normalizeArabic(s.name).contains(q) ||
+                        s.index.toString() == _query.trim())
+                      s,
+                ];
+                final readyCount = [
+                  for (var i = 0; i < data.suras.length; i++)
+                    if (ready[i] == data.suras[i].ayaCount) i,
+                ].length;
+                return ListView.builder(
+                  padding: readableInsets(
+                    context,
+                    const EdgeInsets.only(bottom: 24),
+                  ),
+                  itemCount: suras.length + 1,
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              decoration: const InputDecoration(
+                                prefixIcon: Icon(Icons.search),
+                                hintText: 'دوّر على سورة',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              onChanged: (v) => setState(() => _query = v),
                             ),
-                            onChanged: (v) => setState(() => _query = v),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            readyCount == 0
-                                ? 'اضغط على أي سورة تسمعها، أو على زرار التحميل تنزّلها.'
-                                : 'متحمّل عندك ${toArabicDigits(readyCount)} سورة.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.secondary,
+                            const SizedBox(height: 8),
+                            Text(
+                              readyCount == 0
+                                  ? 'اضغط على أي سورة تسمعها، أو على زرار التحميل تنزّلها.'
+                                  : 'متحمّل عندك ${toArabicDigits(readyCount)} سورة. '
+                                        'اضغط مطوّل على سورة تضيفها لقايمة تشغيل.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.secondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      );
+                    }
+                    final s = suras[i - 1];
+                    return _SuraRow(
+                      sura: s,
+                      ready: ready[s.index - 1],
+                      bytes: m.suraBytes(s.index, s.ayaCount),
+                      job: _jobFor(s.index),
+                      onPlay: () => _play(s),
+                      onDownload: () => _download(s),
+                      onCancel: (j) => _dm.cancel(j),
+                      onDelete: () => _delete(s),
+                      onAddToPlaylist: () => showAddToPlaylist(
+                        context,
+                        PlaylistItem(_r.id, s.index),
+                        suraName: s.name,
                       ),
                     );
-                  }
-                  final s = suras[i - 1];
-                  return _SuraRow(
-                    sura: s,
-                    ready: ready[s.index - 1],
-                    bytes: m.suraBytes(s.index, s.ayaCount),
-                    job: _jobFor(s.index),
-                    onPlay: () => _play(s),
-                    onDownload: () => _download(s),
-                    onCancel: (j) => _dm.cancel(j),
-                    onDelete: () => _delete(s),
-                  );
-                },
-              );
-            }),
+                  },
+                );
+              },
+            ),
     );
   }
 }
@@ -312,6 +343,7 @@ class _SuraRow extends StatelessWidget {
     required this.onDownload,
     required this.onCancel,
     required this.onDelete,
+    required this.onAddToPlaylist,
   });
 
   final Sura sura;
@@ -322,6 +354,7 @@ class _SuraRow extends StatelessWidget {
   final VoidCallback onDownload;
   final void Function(DownloadJob) onCancel;
   final VoidCallback onDelete;
+  final VoidCallback onAddToPlaylist;
 
   bool get _complete => ready == sura.ayaCount;
 
@@ -332,10 +365,10 @@ class _SuraRow extends StatelessWidget {
     final status = job != null
         ? 'بيتحمّل ${(job.progress * 100).toStringAsFixed(0)}%'
         : _complete
-            ? 'متحمّلة'
-            : ready > 0
-                ? 'متحمّل ${toArabicDigits(ready)} من ${toArabicDigits(sura.ayaCount)} آية'
-                : formatMegabytes(bytes);
+        ? 'متحمّلة'
+        : ready > 0
+        ? 'متحمّل ${toArabicDigits(ready)} من ${toArabicDigits(sura.ayaCount)} آية'
+        : formatMegabytes(bytes);
 
     final Widget trailing;
     if (job != null) {
@@ -393,6 +426,7 @@ class _SuraRow extends StatelessWidget {
         ],
       ),
       onTap: onPlay,
+      onLongPress: onAddToPlaylist,
     );
   }
 }

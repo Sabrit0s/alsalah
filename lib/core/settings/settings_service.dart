@@ -54,6 +54,10 @@ class SettingsService extends ChangeNotifier {
   static const _kReciter = 'audio_reciter';
   static const _kWifiOnly = 'audio_wifi_only';
   static const _kPendingDownloads = 'audio_pending_downloads';
+  static const _kPlaylists = 'audio_playlists';
+  static const _kListenResume = 'audio_resume';
+  static const _kHadithReminder = 'notif_hadith';
+  static const _kHadithTimes = 'notif_hadith_times';
   static const _kTasbihTotal = 'tasbih_total';
   static const _kTasbihPhrase = 'tasbih_phrase';
   static const _kTasbihTarget = 'tasbih_target';
@@ -316,6 +320,36 @@ class SettingsService extends ChangeNotifier {
   /// التحميل على الواي فاي بس (مفعّل افتراضيًا عشان باقة المستخدم).
   bool get wifiOnly => _prefs.getBool(_kWifiOnly) ?? true;
   Future<void> setWifiOnly(bool v) => _setBool(_kWifiOnly, v);
+
+  /// قوايم التشغيل اللي المستخدم عملها (JSON).
+  String? get playlistsJson => _prefs.getString(_kPlaylists);
+  Future<void> setPlaylistsJson(String v) => _prefs.setString(_kPlaylists, v);
+
+  /// آخر مكان في الاستماع، عشان "كمّل" (JSON).
+  String? get listenResumeJson => _prefs.getString(_kListenResume);
+  Future<void> setListenResumeJson(String? v) => v == null
+      ? _prefs.remove(_kListenResume)
+      : _prefs.setString(_kListenResume, v);
+
+  // ---------- حديث اليوم ----------
+  bool get hadithReminder => _prefs.getBool(_kHadithReminder) ?? false;
+  Future<void> setHadithReminder(bool v) => _setBool(_kHadithReminder, v);
+
+  /// مواعيد إشعار الحديث بالدقايق من أول اليوم (افتراضي 1 الضهر).
+  List<int> get hadithTimes {
+    final saved = _prefs.getStringList(_kHadithTimes);
+    if (saved == null) return const [13 * 60];
+    final v = [
+      for (final t in saved)
+        if (int.tryParse(t) case final m? when m >= 0 && m < 24 * 60) m,
+    ]..sort();
+    return v.toSet().toList();
+  }
+
+  Future<void> setHadithTimes(List<int> v) async {
+    await _prefs.setStringList(_kHadithTimes, [for (final m in v) '$m']);
+    notifyListeners();
+  }
 
   // ---------- السبحة ----------
   int get tasbihTotal => _prefs.getInt(_kTasbihTotal) ?? 0;

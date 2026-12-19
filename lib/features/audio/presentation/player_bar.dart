@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
+import '../../../core/utils/time_format.dart';
 import '../data/quran_player.dart';
 
 /// شريط التحكم في التلاوة (تحت شاشة السورة).
@@ -32,7 +33,10 @@ class PlayerBar extends StatelessWidget {
                     children: [
                       Text(
                         p.reciterName ?? '',
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.w700,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (p.currentAya != null)
@@ -41,18 +45,64 @@ class PlayerBar extends StatelessWidget {
                             if (p.suraName != null) 'سورة ${p.suraName}',
                             'آية ${toArabicDigits(p.currentAya!)}',
                           ].join(' — '),
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      if (_status(p) case final status?)
+                        Text(
+                          status,
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'تكرار الآية',
-                  onPressed: p.toggleRepeat,
+                PopupMenuButton<String>(
+                  tooltip: 'التكرار ومؤقّت النوم',
                   icon: Icon(
-                    p.repeatAya ? Icons.repeat_one_on : Icons.repeat_one,
-                    color: p.repeatAya ? AppColors.gold : Colors.white,
+                    p.repeatAya
+                        ? Icons.repeat_one_on
+                        : p.repeatAll
+                        ? Icons.repeat_on
+                        : p.sleepMode != SleepMode.off
+                        ? Icons.bedtime
+                        : Icons.more_vert,
+                    color:
+                        p.repeatAya ||
+                            p.repeatAll ||
+                            p.sleepMode != SleepMode.off
+                        ? AppColors.gold
+                        : Colors.white,
                   ),
+                  onSelected: (v) => _onMenu(context, p, v),
+                  itemBuilder: (_) => [
+                    CheckedPopupMenuItem(
+                      value: 'aya',
+                      checked: p.repeatAya,
+                      child: const Text('تكرار الآية'),
+                    ),
+                    CheckedPopupMenuItem(
+                      value: 'all',
+                      checked: p.repeatAll,
+                      child: Text(
+                        p.queueTitle == null ? 'تكرار السورة' : 'تكرار القايمة',
+                      ),
+                    ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      value: 'sleep',
+                      child: Text(
+                        p.sleepMode == SleepMode.off
+                            ? 'مؤقّت النوم'
+                            : 'مؤقّت النوم (شغّال)',
+                      ),
+                    ),
+                  ],
                 ),
                 // الأسهم معكوسة لأن الواجهة من اليمين للشمال.
                 IconButton(
@@ -85,5 +135,60 @@ class PlayerBar extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// سطر صغير تحت اسم السورة: اسم القايمة ومؤقّت النوم.
+String? _status(QuranPlayer p) {
+  final parts = <String>[
+    if (p.queueTitle != null) p.queueTitle!,
+    if (p.sleepMode == SleepMode.suraEnd) 'هيقف آخر السورة',
+    if (p.sleepMode == SleepMode.minutes && p.sleepAt != null)
+      'هيقف الساعة ${formatTime(p.sleepAt!)}',
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+Future<void> _onMenu(BuildContext context, QuranPlayer p, String v) async {
+  switch (v) {
+    case 'aya':
+      await p.toggleRepeat();
+    case 'all':
+      await p.setRepeatAll(!p.repeatAll);
+    case 'sleep':
+      final picked = await showModalBottomSheet<int>(
+        context: context,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'وقّف التلاوة بعد',
+                style: Theme.of(ctx).textTheme.titleMedium,
+              ),
+              for (final m in const [15, 30, 45, 60])
+                ListTile(
+                  leading: const Icon(Icons.timer_outlined),
+                  title: Text('${toArabicDigits(m)} دقيقة'),
+                  onTap: () => Navigator.pop(ctx, m),
+                ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('آخر السورة'),
+                onTap: () => Navigator.pop(ctx, 0),
+              ),
+              if (p.sleepMode != SleepMode.off)
+                ListTile(
+                  leading: const Icon(Icons.close),
+                  title: const Text('إلغاء المؤقّت'),
+                  onTap: () => Navigator.pop(ctx, -1),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (picked == null) return;
+      p.setSleep(picked < 0 ? null : picked);
   }
 }
