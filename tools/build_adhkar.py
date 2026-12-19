@@ -74,6 +74,44 @@ def build_chapter(db_path: Path, chapter_id: int, prefix: str):
     return items
 
 
+# فصول موجودة في ملفات لوحدها (الصباح والمساء من مصدر تاني، والنوم وبعد الصلاة).
+SKIP_IN_DUAS = {25, 27, 28, 29}
+
+
+def build_duas(db_path: Path):
+    """حصن المسلم كامل مقسّم لأقسام وفصول (غير الفصول اللي في SKIP_IN_DUAS)."""
+    c = sqlite3.connect(db_path)
+    cats = []
+    for cid, cname in c.execute(
+        "select category_id, category_name from azkar_category_translation "
+        "where language='ar' order by category_id"
+    ).fetchall():
+        chapters = []
+        for chid, chname in c.execute(
+            "select ch._id, t.chapter_name from azkar_chapter ch "
+            "join azkar_chapter_translation t on t.chapter_id = ch._id and t.language='ar' "
+            "where ch.category_id=? order by ch._id",
+            (cid,),
+        ).fetchall():
+            if chid in SKIP_IN_DUAS:
+                continue
+            items = build_chapter(db_path, chid, f"d{chid}")
+            if items:
+                chapters.append({"id": chid, "title": chname.strip(), "items": items})
+        if chapters:
+            cats.append({"id": cid, "title": cname.strip(), "chapters": chapters})
+    return cats
+
+
+def build_names(db_path: Path):
+    """أسماء الله الحسنى (99) بالترتيب اللي في قاعدة البيانات."""
+    c = sqlite3.connect(db_path)
+    return [
+        {"id": i, "name": n.strip()}
+        for i, n in c.execute("select _id, name from name order by _id")
+    ]
+
+
 def write(name: str, title: str, items, origin: str):
     OUT.mkdir(parents=True, exist_ok=True)
     payload = {"id": name, "title": title, "origin": origin, "items": items}
@@ -91,6 +129,20 @@ def main():
     write("evening", "أذكار المساء", evening, SEEN_REF)
     write("after_prayer", "الأذكار بعد الصلاة", build_chapter(db, 25, "ap"), MD_REF)
     write("sleep", "أذكار النوم", build_chapter(db, 29, "sl"), MD_REF)
+    duas = build_duas(db)
+    (OUT / "duas.json").write_text(json.dumps(
+        {"id": "duas", "title": "الأدعية (حصن المسلم)", "origin": MD_REF,
+         "skipped_chapters": sorted(SKIP_IN_DUAS), "categories": duas},
+        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("duas:", len(duas), "categories,",
+          sum(len(x["chapters"]) for x in duas), "chapters,",
+          sum(len(ch["items"]) for x in duas for ch in x["chapters"]), "items")
+    names = build_names(db)
+    assert len(names) == 99, len(names)
+    (OUT / "names.json").write_text(json.dumps(
+        {"id": "names", "title": "أسماء الله الحسنى", "origin": MD_REF, "names": names},
+        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("names:", len(names))
 
 
 if __name__ == "__main__":

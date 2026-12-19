@@ -15,6 +15,8 @@
 | بصمات ملفات التلاوة (SHA-256) | متولّدة بـ GitHub Action (`Build audio manifests`) من EveryAyah — 6236 ملف لكل قارئ، 0 ناقص (والاختبار `reciters_list_test` بيتأكد من ده) | — | — | ✅ `content/audio/*.json` |
 | أذكار الصباح والمساء (48 ذكر) | حصن المسلم — عبر [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) @39d422f | MIT | — | ✅ مضاف (يحتاج مراجعة شرعية) |
 | أذكار النوم + بعد الصلاة (21 ذكر) | حصن المسلم — عبر [kosratdev/muslim-data-android](https://github.com/kosratdev/muslim-data-android) @f7968b8 | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |
+| الأدعية: حصن المسلم كامل (11 قسم، 129 باب، 222 دعاء) | نفس المصدر: kosratdev/muslim-data-android @f7968b8 (`tools/build_adhkar.py`) | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |
+| أسماء الله الحسنى (99) | نفس المصدر | Apache 2.0 | — | ✅ مضاف (يحتاج مراجعة شرعية) |
 | أصوات الأذان | `content/adhan/sounds.json` — صوت الإشعار العادي، اهتزاز بس، وأذان **أحمد خلف** (تسجيلين + نسخة للفجر) من [github.com/nandxorandor/Athan](https://github.com/nandxorandor/Athan) (التسجيلات بصوت صاحب المستودع، والـ README بيقول: "The three `Developer_Athan-*` recordings are mine, under CC BY 4.0"). التعديلات: ضبط مستوى الصوت (-16 LUFS)، MP3 أحادي 64kbps، ونسخة iOS أول 30 ثانية. اسمه والرخصة مكتوبين في شاشة "عن الصلاح" | CC BY 4.0 | ذكر الاسم + رابط الرخصة + ذكر التعديلات | ✅ |
 | التقويم الهجري (تقويم أم القرى) | مكتبة [hijri](https://pub.dev/packages/hijri) 3.0.1 (جداول أم القرى جوه المكتبة، محسوب على الجهاز) | BSD 2-Clause (نص الرخصة في شاشة "تراخيص المكتبات") | — | ✅ مضاف (المناسبات تحتاج مراجعة شرعية) |
 | الانحراف المغناطيسي (للقبلة) | نموذج WMM-2025 عبر مكتبة [geomag](https://pub.dev/packages/geomag) 0.3.0 | MIT (والنموذج نفسه من NOAA، ملك عام) | — | ✅ مضاف |

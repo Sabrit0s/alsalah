@@ -14,6 +14,7 @@ import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../data/home_widget_service.dart';
 import '../../hijri/domain/hijri_date.dart';
+import '../../duas/presentation/duas_screen.dart';
 import '../../hadith/presentation/hadith_screen.dart';
 import '../../hifz/presentation/hifz_screen.dart';
 import '../../khatma/presentation/khatma_screen.dart';
@@ -244,6 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.format_quote_outlined,
                 label: 'الأحاديث',
                 onTap: () => _open(const HadithScreen()),
+              ),
+              _Tile(
+                icon: Icons.volunteer_activism_outlined,
+                label: 'الأدعية',
+                onTap: () => _open(const DuasScreen()),
               ),
               _Tile(
                 icon: Icons.settings_outlined,

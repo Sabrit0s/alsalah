@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../audio/data/quran_player.dart';
 import '../../audio/presentation/listen_flow.dart';
 import '../../audio/presentation/player_bar.dart';
+import '../../../core/share/share_image.dart';
 import '../../hifz/presentation/hifz_screen.dart';
 import '../../tafsir/data/tafsir_repository.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
@@ -204,6 +205,23 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                 _s.toggleBookmark(_sura, aya);
                 Navigator.pop(ctx);
                 _toast(marked ? 'اتشالت العلامة' : 'اتضافت للعلامات');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('شارك الآية كصورة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                showShareImageDialog(
+                  context,
+                  fileName: 'ayah-$_sura-$aya',
+                  text: '[سورة $suraName: ${toArabicDigits(aya)}]',
+                  card: AyahShareCard(
+                    text: text,
+                    aya: aya,
+                    reference: 'سورة $suraName — آية ${toArabicDigits(aya)}',
+                  ),
+                );
               },
             ),
             ListTile(
@@ -468,6 +486,60 @@ class _AyaBlock extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// كارت الآية اللي بيتحوّل صورة للمشاركة.
+class AyahShareCard extends StatelessWidget {
+  const AyahShareCard({
+    super.key,
+    required this.text,
+    required this.aya,
+    required this.reference,
+  });
+
+  final String text;
+  final int aya;
+  final String reference;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 360,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+      decoration: BoxDecoration(
+        color: AppColors.green,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.gold, width: 2),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$text ﴿${toArabicDigits(aya)}﴾',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(
+              fontFamily: AppFonts.quran,
+              fontSize: 24,
+              height: 2,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            reference,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: AppColors.gold, fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'تطبيق الصلاح',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+          ),
+        ],
       ),
     );
   }

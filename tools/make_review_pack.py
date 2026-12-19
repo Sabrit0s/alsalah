@@ -50,6 +50,17 @@ def main():
         parts.append(f"<h2>{title} ({len(rows)})</h2><p class=src>المصدر: {esc(d.get('origin'))}</p>")
         parts.append(table(["#", "النص", "العدد", "الفضل", "التخريج"], rows))
 
+    # 1.5) الأدعية (حصن المسلم) وأسماء الله الحسنى
+    d = json.loads((ROOT / "content/adhkar/duas.json").read_text(encoding="utf-8"))
+    rows = [[esc(ch["title"]), f"<span class=ar>{esc(i['text'])}</span>", esc(i.get("source"))]
+            for c in d["categories"] for ch in c["chapters"] for i in ch["items"]]
+    parts.append(f"<h2>الأدعية من حصن المسلم ({len(rows)})</h2><p class=src>المصدر: {esc(d.get('origin'))}</p>")
+    parts.append(table(["الباب", "الدعاء", "التخريج"], rows))
+    n = json.loads((ROOT / "content/adhkar/names.json").read_text(encoding="utf-8"))["names"]
+    parts.append(f"<h2>أسماء الله الحسنى ({len(n)})</h2>"
+                 "<p class=src>المطلوب: مراجعة الأسماء، والتعليق على عدّها بالترتيب ده (رواية الترمذي).</p>")
+    parts.append(table(["#", "الاسم"], [[x["id"], f"<span class=ar>{esc(x['name'])}</span>"] for x in n]))
+
     # 2) ألفاظ السبحة وتذكير الذكر
     dart = (ROOT / "lib/features/adhkar/domain/short_dhikr.dart").read_text(encoding="utf-8")
     block = dart[dart.index("kShortDhikr"):]
