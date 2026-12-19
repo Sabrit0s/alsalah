@@ -1,0 +1,92 @@
+# يحمّل الأحاديث بالعربي مع الشرح والدرجة والفوائد من الموسوعة الحديثية المترجمة
+# (HadeethEnc.com)، ويحفظها حرفيًا في content/hadith/hadeethenc-ar.json.
+# شروطهم: مسموح التنزيل للاستخدام من غير نت، بشرط ذكر المصدر وعدم تعديل النص.
+# بيشتغل يدوي، أو لوحده لما الملف ده يتعدّل على فرع feature/hadith-reminders.
+name: Fetch hadith with explanation (HadeethEnc)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/hadith-reminders]
+    paths: [.github/workflows/fetch-hadeethenc.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and save
+        run: |
+          python3 - <<'PY'
+          import json, time, hashlib, urllib.request, urllib.parse, datetime
+          API = 'https://hadeethenc.com/api/v1'
+          def get(path, **q):
+              url = f'{API}/{path}/?' + urllib.parse.urlencode(q)
+              for attempt in range(5):
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent': 'AlSalah-app-content-fetch'})
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          return json.loads(r.read().decode('utf-8'))
+                  except Exception as e:
+                      print('retry', url, e); time.sleep(3 * (attempt + 1))
+              raise SystemExit('failed: ' + url)
+
+          cats = get('categories/list', language='ar')
+          roots = [c for c in cats if c['parent_id'] is None]
+          print('categories:', len(cats), 'roots:', [(c['id'], c['title'], c['hadeeths_count']) for c in roots])
+
+          ids = []
+          seen = set()
+          for c in cats:
+              page = 1
+              while True:
+                  r = get('hadeeths/list', language='ar', category_id=c['id'], page=page, per_page=100)
+                  for h in r['data']:
+                      if h['id'] not in seen:
+                          seen.add(h['id']); ids.append(h['id'])
+                  if page >= int(r['meta']['last_page']): break
+                  page += 1
+                  time.sleep(0.2)
+          print('unique hadeeths:', len(ids))
+
+          out = []
+          for i, hid in enumerate(ids):
+              h = get('hadeeths/one', language='ar', id=hid)
+              out.append(h)
+              if i % 200 == 0: print(i, hid, h.get('grade'))
+              time.sleep(0.15)
+          out.sort(key=lambda h: int(h['id']))
+          keys = sorted({k for h in out for k in h})
+          print('fields:', keys)
+          print(json.dumps(out[0], ensure_ascii=False)[:1500])
+          assert len(out) > 100
+
+          doc = {
+              'source': 'HadeethEnc.com — موسوعة الأحاديث النبوية المترجمة',
+              'api': API,
+              'language': 'ar',
+              'fetched_at': datetime.datetime.utcnow().strftime('%Y-%m-%d'),
+              'categories': cats,
+              'hadeeths': out,
+          }
+          p = 'content/hadith/hadeethenc-ar.json'
+          json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          sha = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+          open(p + '.sha256', 'w').write(f'{sha}  hadeethenc-ar.json\n')
+          import os; print('size bytes:', os.path.getsize(p))
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/hadith
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "content: hadith with explanations (Arabic) from HadeethEnc.com"
+          git pull --rebase
+          git push
