@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
 import '../../adhkar/presentation/notification_target.dart';
+import '../../audio/data/download_manager.dart';
 import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
@@ -45,6 +46,8 @@ class _HomeScreenState extends State<HomeScreen> {
     _s.addListener(_onSettings);
     // نعيد جدولة الإشعارات مع كل فتح، عشان تفضل دايمًا متجددة.
     NotificationService.instance.rescheduleAll();
+    // تحميلات التلاوة اللي اتقطعت لما التطبيق اتقفل بتكمّل لوحدها.
+    DownloadManager.instance.resumePending();
     // لو اتفتحنا من إشعار أذكار أو ذكر، نفتح الشاشة بتاعته.
     NotificationService.instance.pendingTap.addListener(_onNotificationTap);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onNotificationTap());

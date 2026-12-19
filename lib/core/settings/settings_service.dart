@@ -43,6 +43,7 @@ class SettingsService extends ChangeNotifier {
   static const _kQuranFontSize = 'quran_font_size';
   static const _kReciter = 'audio_reciter';
   static const _kWifiOnly = 'audio_wifi_only';
+  static const _kPendingDownloads = 'audio_pending_downloads';
   static const _kTasbihTotal = 'tasbih_total';
   static const _kTasbihPhrase = 'tasbih_phrase';
   static const _kTasbihTarget = 'tasbih_target';
@@ -191,6 +192,12 @@ class SettingsService extends ChangeNotifier {
     await _prefs.remove(_kAyahEveryHours);
     notifyListeners();
   }
+
+  /// تحميلات التلاوة اللي ما خلصتش، عشان تكمّل لما التطبيق يتفتح تاني.
+  List<String> get pendingDownloads =>
+      _prefs.getStringList(_kPendingDownloads) ?? const [];
+  Future<void> setPendingDownloads(List<String> v) =>
+      _prefs.setStringList(_kPendingDownloads, v);
 
   // ---------- المصحف ----------
   int? get quranLastSura => _prefs.getInt(_kQuranLastSura);

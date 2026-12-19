@@ -7,7 +7,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../domain/audio_models.dart';
+import '../../quran/data/quran_repository.dart';
 import 'audio_repository.dart';
+import 'download_keep_alive.dart';
 
 enum DownloadStatus { running, done, failed, cancelled }
 
@@ -129,7 +131,75 @@ class DownloadManager extends ChangeNotifier {
     if (!job.isActive) return;
     job.status = DownloadStatus.cancelled;
     job.cancelToken.cancel();
+    unawaited(_forget(job));
+    _updateKeepAlive();
     notifyListeners();
+  }
+
+  // ---------- يكمّل بعد ما التطبيق يتقفل ----------
+
+  /// التحميلات اللي ما خلصتش بتتحفظ، وتكمّل لوحدها أول ما التطبيق يتفتح.
+  Future<void> _remember(DownloadJob job) async {
+    final s = SettingsService.instance;
+    final key = encodePendingJob(job.reciterId, job.sura);
+    final list = s.pendingDownloads;
+    if (!list.contains(key)) await s.setPendingDownloads([...list, key]);
+  }
+
+  Future<void> _forget(DownloadJob job) async {
+    final s = SettingsService.instance;
+    final key = encodePendingJob(job.reciterId, job.sura);
+    await s.setPendingDownloads([
+      for (final k in s.pendingDownloads)
+        if (k != key) k,
+    ]);
+  }
+
+  /// يكمّل التحميلات اللي اتقطعت. بيتنادي مع فتح التطبيق، وبيسكت لو مفيش نت.
+  Future<void> resumePending() async {
+    final pending = SettingsService.instance.pendingDownloads;
+    if (pending.isEmpty) return;
+    try {
+      await _networkAllowed();
+    } catch (_) {
+      return; // نجرب تاني المرة الجاية.
+    }
+    final reciters = {for (final r in await AudioRepository.reciters()) r.id};
+    final data = await QuranRepository.load();
+    for (final key in pending) {
+      final job = decodePendingJob(key);
+      if (job == null || !reciters.contains(job.$1)) {
+        await SettingsService.instance.setPendingDownloads([
+          for (final k in SettingsService.instance.pendingDownloads)
+            if (k != key) k,
+        ]);
+        continue;
+      }
+      try {
+        final (reciterId, sura) = job;
+        if (sura == null) {
+          await downloadAll(reciterId, [for (final s in data.suras) s.ayaCount]);
+        } else {
+          final s = data.sura(sura);
+          await downloadSura(reciterId, sura, s.ayaCount, s.name);
+        }
+      } catch (e) {
+        debugPrint('Resuming download $key failed: $e');
+      }
+    }
+  }
+
+  void _updateKeepAlive({bool force = false}) {
+    final active = [for (final j in _jobs) if (j.isActive) j];
+    if (active.isEmpty) {
+      unawaited(DownloadKeepAlive.hide());
+      return;
+    }
+    final done = active.fold<int>(0, (a, j) => a + j.doneBytes);
+    final total = active.fold<int>(0, (a, j) => a + j.totalBytes);
+    final pct = total == 0 ? 0 : (done * 100 ~/ total);
+    final what = active.length == 1 ? active.first.label : '${active.length} تحميلات';
+    unawaited(DownloadKeepAlive.show('$what — $pct%', force: force));
   }
 
   Future<DownloadJob> _start(DownloadJob job, ReciterManifest m) async {
@@ -139,6 +209,8 @@ class DownloadManager extends ChangeNotifier {
     await _networkAllowed();
     _jobs.removeWhere((j) => !j.isActive && j.reciterId == job.reciterId && j.sura == job.sura);
     _jobs.add(job);
+    await _remember(job);
+    _updateKeepAlive(force: true);
     notifyListeners();
     unawaited(_run(job, m));
     return job;
@@ -160,6 +232,7 @@ class DownloadManager extends ChangeNotifier {
         job.doneBytes += info.size;
         if (DateTime.now().difference(lastNotify).inMilliseconds > 250) {
           lastNotify = DateTime.now();
+          _updateKeepAlive();
           notifyListeners();
         }
       }
@@ -177,6 +250,9 @@ class DownloadManager extends ChangeNotifier {
         job.cancelToken.cancel();
       }
     }
+    // اللي خلص أو اتلغى ما يتكمّلش تاني؛ اللي وقع (زي النت قطع) يكمّل بعدين.
+    if (job.status != DownloadStatus.failed) await _forget(job);
+    _updateKeepAlive(force: true);
     notifyListeners();
   }
 
@@ -211,6 +287,17 @@ class DownloadManager extends ChangeNotifier {
       'ملف الآية $a من السورة $s مش مطابق للبصمة المسجّلة، فاتحذف للأمان.',
     );
   }
+}
+
+/// "husary|2" لسورة، و"husary|0" للمصحف كامل.
+String encodePendingJob(String reciterId, int? sura) => '$reciterId|${sura ?? 0}';
+
+(String, int?)? decodePendingJob(String key) {
+  final i = key.lastIndexOf('|');
+  if (i <= 0) return null;
+  final sura = int.tryParse(key.substring(i + 1));
+  if (sura == null || sura < 0 || sura > 114) return null;
+  return (key.substring(0, i), sura == 0 ? null : sura);
 }
 
 class DownloadException implements Exception {
