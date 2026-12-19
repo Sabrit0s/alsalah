@@ -1,3 +1,4 @@
+import '../../fasting/presentation/fasting_screen.dart';
 import '../../hadith/presentation/explained_hadith_screen.dart';
 import '../../hadith/presentation/hadith_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,7 @@ Widget? pageForNotification(String? payload) {
   }
   if (payload == kPayloadKhatma) return const KhatmaScreen();
   if (payload == kPayloadImsakiya) return const ImsakiyaScreen();
+  if (payload == kPayloadFasting) return const FastingScreen();
   if (payload.startsWith(kPayloadHadithPrefix)) {
     final id = int.tryParse(payload.substring(kPayloadHadithPrefix.length));
     if (id != null) return ExplainedHadithById(id: id);

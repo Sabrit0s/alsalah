@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/adhkar/domain/short_dhikr.dart';
+import '../../features/fasting/domain/fasting_plan.dart';
 import '../../features/hadith/data/explained_hadith_repository.dart';
 import '../../features/hijri/domain/hijri_date.dart';
 import '../../features/prayer_times/data/adhan_sounds.dart';
@@ -29,6 +30,7 @@ const String kPayloadTasbihPrefix = 'tasbih:';
 const String kPayloadKhatma = 'khatma';
 const String kPayloadImsakiya = 'imsakiya';
 const String kPayloadHadithPrefix = 'hadith:';
+const String kPayloadFasting = 'fasting';
 
 /// أقصى عدد لتذكير الحديث في اليوم (الـ ids من 94 لـ 97).
 const int kMaxHadithTimes = 4;
@@ -278,6 +280,25 @@ class NotificationService {
           body: '${p.vocative}وردك النهارده من صفحة ${wird.$1} لـ ${wird.$2} 📖',
           details: _reminderDetails,
           payload: kPayloadKhatma,
+        ));
+      }
+    }
+
+    // صيام التطوع: تذكير بالليل قبل اليوم (الساعة 9).
+    if (s.fastingReminder) {
+      final kinds = FastKind.fromNames(s.fastingKinds).toSet();
+      for (var day = 0; day < daysAhead; day++) {
+        final date = today.add(Duration(days: day));
+        final tomorrow = DateTime(date.year, date.month, date.day + 1);
+        final kind = fastKindFor(tomorrow, kinds, adjust: s.hijriAdjust);
+        if (kind == null) continue;
+        essential.add(_Planned(
+          id: day * 100 + 28,
+          at: DateTime(date.year, date.month, date.day, kFastReminderHour),
+          title: 'صيام ${kind.title}',
+          body: fastReminderText(tomorrow, kind, female: p.gender == Gender.female),
+          details: _reminderDetails,
+          payload: kPayloadFasting,
         ));
       }
     }

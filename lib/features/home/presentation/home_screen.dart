@@ -28,6 +28,7 @@ import '../../quran/domain/ayah_selection.dart';
 import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
+import '../../fasting/presentation/fasting_screen.dart';
 import '../../mosques/presentation/mosques_screen.dart';
 import '../../tracker/presentation/prayer_tracker_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -255,6 +256,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.task_alt,
                 label: 'متابعة الصلوات',
                 onTap: () => _open(const PrayerTrackerScreen()),
+              ),
+              _Tile(
+                icon: Icons.nights_stay_outlined,
+                label: 'صيام التطوع',
+                onTap: () => _open(const FastingScreen()),
               ),
               _Tile(
                 icon: Icons.mosque_outlined,

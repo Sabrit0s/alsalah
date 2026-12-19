@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../fasting/presentation/fasting_screen.dart';
+
 import '../../../core/utils/time_format.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/settings/settings_service.dart';
@@ -347,6 +349,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+          ListTile(
+            leading: const Icon(Icons.nights_stay_outlined),
+            title: const Text('تذكير صيام التطوع'),
+            subtitle: Text(_s.fastingReminder ? 'شغّال' : 'الاتنين والخميس، الأيام البيض، عرفة، عاشوراء'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const FastingScreen()),
+              );
+              if (mounted) setState(() {});
+            },
+          ),
           SwitchListTile(
             secondary: const Icon(Icons.nightlight_outlined),
             title: const Text('تذكير السحور والفطار'),
