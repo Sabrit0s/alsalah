@@ -1,0 +1,55 @@
+// تجربة التطبيق على موبايل حقيقي أو محاكي (مش اختبار وحدات).
+// التشغيل: flutter test integration_test
+// بتفتح كل شاشة من الرئيسية وترجع، وبتتأكد إن الإشعارات بتتجدول على الجهاز.
+import 'package:alsalah/core/notifications/notification_service.dart';
+import 'package:alsalah/main.dart' as app;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
+  // الرئيسية فيها ساعة بتتحدث كل ثانية، فمش بنستنى pumpAndSettle.
+  for (var i = 0; i < seconds * 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('كل شاشات الرئيسية بتفتح والإشعارات بتتجدول', (tester) async {
+    // مستخدم خلّص الترحيب وموقعه القاهرة.
+    SharedPreferences.setMockInitialValues({
+      'onboarded': true,
+      'user_name': 'أحمد',
+      'location_lat': 30.0444,
+      'location_lng': 31.2357,
+      'location_city': 'القاهرة',
+      'notif_dhikr_every_minutes': 60,
+    });
+
+    await app.main();
+    await wait(tester, 6);
+    expect(find.text('المصحف'), findsOneWidget);
+
+    // القبلة بتطلب إذن الكاميرا من النظام، فبنجربها في اختبارات الوحدات بس.
+    for (final label in ['المصحف', 'الاستماع', 'الأذكار', 'المواقيت', 'الإعدادات']) {
+      await tester.tap(find.text(label).first);
+      await wait(tester, 3);
+      expect(tester.takeException(), isNull, reason: label);
+      await tester.pageBack();
+      await wait(tester);
+      expect(find.text('المصحف'), findsOneWidget, reason: 'رجوع من $label');
+    }
+
+    await NotificationService.instance.rescheduleAll();
+    final pending = await FlutterLocalNotificationsPlugin()
+        .pendingNotificationRequests();
+    expect(pending, isNotEmpty);
+    // الأذان + أذكار الصباح والمساء + تذكير الذكر.
+    expect(pending.any((n) => n.payload == kPayloadMorning), isTrue);
+    expect(pending.any((n) => (n.payload ?? '').startsWith(kPayloadTasbihPrefix)),
+        isTrue);
+  });
+}

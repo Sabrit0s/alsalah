@@ -52,9 +52,47 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: flutter test
 
+      # التوقيع: لو أسرار المفتاح موجودة في GitHub، كل بناء بيتوقّع بنفس المفتاح
+      # فالتحديث بينزل فوق النسخة القديمة. لو مش موجودة بنوقّع بمفتاح مؤقت.
+      - name: Signing key
+        if: steps.check.outputs.ready == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::مفيش مفتاح توقيع في GitHub Secrets، فالبناء ده متوقّع بمفتاح مؤقت ومش هينزل فوق نسخة قديمة."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+          echo "Release signing key is set."
+
+      # رقم البناء بيزيد مع كل تشغيلة، عشان كل نسخة تنزل فوق اللي قبلها.
       - name: Build APK
         if: steps.check.outputs.ready == 'true'
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+
+      - name: Build App Bundle (Google Play)
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+        with:
+          name: alsalah-play-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
 
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.ready == 'true'

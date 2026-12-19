@@ -1,0 +1,25 @@
+# يتأكد إن نسخة iOS بتتبني (من غير توقيع، فمش للتثبيت).
+# بيشتغل يدوي وكل جمعة بس، عشان دقايق macOS على GitHub غالية (كل دقيقة بـ 10).
+name: iOS build check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 5"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
