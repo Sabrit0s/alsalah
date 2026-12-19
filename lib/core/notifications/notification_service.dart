@@ -3,15 +3,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/adhkar/domain/short_dhikr.dart';
 import '../../features/prayer_times/data/adhan_sounds.dart';
 import '../../features/prayer_times/domain/prayer_times_service.dart';
 import '../../features/quran/data/quran_repository.dart';
 import '../../features/quran/data/selected_ayat_repository.dart';
 import '../../features/quran/domain/ayah_selection.dart';
 import '../../features/reminders/domain/ayah_reminder_plan.dart';
+import '../../features/reminders/domain/dhikr_reminder_plan.dart';
 import '../content/content_repository.dart';
 import '../settings/settings_service.dart';
 import '../text/personalize.dart';
+
+/// ساعة أذكار الصباح والمساء لو مفيش موقع (مفيش فجر وعصر نحسب منهم).
+const int kMorningAdhkarHour = 7;
+const int kEveningAdhkarHour = 17;
+
+/// اللي بيتبعت مع الإشعار عشان الضغط عليه يفتح الشاشة المناسبة.
+const String kPayloadMorning = 'adhkar:morning';
+const String kPayloadEvening = 'adhkar:evening';
+const String kPayloadTasbihPrefix = 'tasbih:';
 
 /// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
 ///
@@ -65,8 +76,33 @@ class NotificationService {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (r) => _onTap(r.payload),
     );
     _initialized = true;
+    // لو التطبيق اتفتح من إشعار وهو مقفول خالص.
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        pendingTap.value = launch!.notificationResponse?.payload;
+      }
+    } catch (e) {
+      debugPrint('Failed to read notification launch details: $e');
+    }
+  }
+
+  /// آخر إشعار اتضغط عليه ولسه ما اتفتحش (الشاشة الرئيسية بتفتحه).
+  final ValueNotifier<String?> pendingTap = ValueNotifier(null);
+
+  void _onTap(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    pendingTap.value = payload;
+  }
+
+  /// بياخد الإشعار المستني ويفضّيه.
+  String? takePendingTap() {
+    final v = pendingTap.value;
+    pendingTap.value = null;
+    return v;
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
@@ -161,23 +197,13 @@ class NotificationService {
           }
         }
 
-        if (s.adhkarReminders) {
-          essential.add(_Planned(
-            id: base + 20,
-            at: times.fajr.add(const Duration(minutes: 30)),
-            title: 'أذكار الصباح',
-            body: 'صباح الخير${p.trailingName}، '
-                '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
-            details: _reminderDetails,
-          ));
-          essential.add(_Planned(
-            id: base + 21,
-            at: times.asr.add(const Duration(minutes: 30)),
-            title: 'أذكار المساء',
-            body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
-            details: _reminderDetails,
-          ));
-        }
+        essential.addAll(_adhkarReminders(
+          s,
+          p,
+          base: base,
+          morning: times.fajr.add(const Duration(minutes: 30)),
+          evening: times.asr.add(const Duration(minutes: 30)),
+        ));
 
         if (s.fridayReminder && date.weekday == DateTime.friday) {
           final d = await ContentRepository.dedication();
@@ -190,6 +216,25 @@ class NotificationService {
           ));
         }
       }
+    }
+
+    // من غير موقع مفيش فجر وعصر، فأذكار الصباح 7 والمساء 5.
+    if (!s.hasLocation) {
+      for (var day = 0; day < daysAhead; day++) {
+        final date = today.add(Duration(days: day));
+        essential.addAll(_adhkarReminders(
+          s,
+          p,
+          base: day * 100,
+          morning: DateTime(date.year, date.month, date.day, kMorningAdhkarHour),
+          evening: DateTime(date.year, date.month, date.day, kEveningAdhkarHour),
+        ));
+      }
+    }
+
+    // تذكير بذكر في نص اليوم: مش محتاج موقع.
+    if (s.dhikrReminderMinutes > 0) {
+      optional.addAll(_dhikrReminders(now, today, s.dhikrReminderMinutes, s.dhikrPhrases));
     }
 
     // تذكير الآيات: مش محتاج موقع.
@@ -214,9 +259,73 @@ class NotificationService {
         body: e.body,
         details: e.details,
         mode: mode,
+        payload: e.payload,
       );
     }
   }
+
+  static const _dhikrDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'dhikr_reminders',
+      'تذكير بالذكر',
+      channelDescription: 'ذكر قصير زي سبحان الله والله أكبر كل فترة تختارها',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  List<_Planned> _adhkarReminders(
+    SettingsService s,
+    Personalize p, {
+    required int base,
+    required DateTime morning,
+    required DateTime evening,
+  }) =>
+      [
+        if (s.morningAdhkar)
+          _Planned(
+            id: base + 20,
+            at: morning,
+            title: 'أذكار الصباح',
+            body: 'صباح الخير${p.trailingName}، '
+                '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
+            details: _reminderDetails,
+            payload: kPayloadMorning,
+          ),
+        if (s.eveningAdhkar)
+          _Planned(
+            id: base + 21,
+            at: evening,
+            title: 'أذكار المساء',
+            body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
+            details: _reminderDetails,
+            payload: kPayloadEvening,
+          ),
+      ];
+
+  List<_Planned> _dhikrReminders(
+    DateTime now,
+    DateTime today,
+    int everyMinutes,
+    List<int> phrases,
+  ) =>
+      [
+        for (final t in DhikrReminderPlan.times(now, daysAhead, everyMinutes))
+          () {
+            final i = DhikrReminderPlan.phraseFor(t, phrases);
+            final day = DateTime(t.year, t.month, t.day).difference(today).inDays;
+            return _Planned(
+              // 70..93 في كل يوم (أقصى حاجة 24 تذكير، كل نص ساعة).
+              id: day * 100 + 70 + DhikrReminderPlan.indexInDay(t),
+              at: t,
+              title: 'اذكر الله',
+              body: kShortDhikr[i],
+              details: _dhikrDetails,
+              payload: '$kPayloadTasbihPrefix$i',
+            );
+          }(),
+      ];
 
   Future<List<_Planned>> _ayahReminders(
     DateTime now,
@@ -269,6 +378,7 @@ class NotificationService {
     required String body,
     required NotificationDetails details,
     required AndroidScheduleMode mode,
+    String? payload,
   }) async {
     if (!at.isAfter(DateTime.now())) return;
     // بنحوّل الوقت لـ UTC، فمش محتاجين نعرف المنطقة الزمنية للجهاز،
@@ -282,6 +392,7 @@ class NotificationService {
         androidScheduleMode: mode,
         title: title,
         body: body,
+        payload: payload,
       );
     } catch (e) {
       debugPrint('Failed to schedule notification $id: $e');
@@ -360,6 +471,7 @@ class _Planned {
     required this.title,
     required this.body,
     required this.details,
+    this.payload,
   });
 
   final int id;
@@ -367,4 +479,5 @@ class _Planned {
   final String title;
   final String body;
   final NotificationDetails details;
+  final String? payload;
 }

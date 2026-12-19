@@ -8,6 +8,7 @@ import '../../../core/text/personalize.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../../adhkar/presentation/adhkar_home_screen.dart';
+import '../../adhkar/presentation/notification_target.dart';
 import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
@@ -44,13 +45,23 @@ class _HomeScreenState extends State<HomeScreen> {
     _s.addListener(_onSettings);
     // نعيد جدولة الإشعارات مع كل فتح، عشان تفضل دايمًا متجددة.
     NotificationService.instance.rescheduleAll();
+    // لو اتفتحنا من إشعار أذكار أو ذكر، نفتح الشاشة بتاعته.
+    NotificationService.instance.pendingTap.addListener(_onNotificationTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onNotificationTap());
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
     _s.removeListener(_onSettings);
+    NotificationService.instance.pendingTap.removeListener(_onNotificationTap);
     super.dispose();
+  }
+
+  void _onNotificationTap() {
+    if (!mounted || NotificationService.instance.pendingTap.value == null) return;
+    final page = pageForNotification(NotificationService.instance.takePendingTap());
+    if (page != null) _open(page);
   }
 
   void _onSettings() {

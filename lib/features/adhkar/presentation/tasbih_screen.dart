@@ -4,21 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/layout/responsive.dart';
+import '../domain/short_dhikr.dart';
 
 /// السبحة الإلكترونية.
 class TasbihScreen extends StatefulWidget {
-  const TasbihScreen({super.key});
+  const TasbihScreen({super.key, this.initialPhrase});
 
-  static const List<String> phrases = [
-    'سُبْحَانَ اللَّهِ',
-    'الْحَمْدُ لِلَّهِ',
-    'اللَّهُ أَكْبَرُ',
-    'لَا إِلَهَ إِلَّا اللَّهُ',
-    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-    'أَسْتَغْفِرُ اللَّهَ',
-    'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
-    'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-  ];
+  /// لو جاية من إشعار ذكر، بتفتح على الذكر ده.
+  final int? initialPhrase;
+
+  static const List<String> phrases = kShortDhikr;
 
   static const List<int> targets = [33, 100, 1000, 0];
 
@@ -30,7 +25,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
   SettingsService get _s => SettingsService.instance;
 
   int _count = 0;
-  late int _phrase = _s.tasbihPhrase.clamp(0, TasbihScreen.phrases.length - 1);
+  late int _phrase = (widget.initialPhrase ?? _s.tasbihPhrase)
+      .clamp(0, TasbihScreen.phrases.length - 1);
   late int _target = _s.tasbihTarget;
   late int _total = _s.tasbihTotal;
 

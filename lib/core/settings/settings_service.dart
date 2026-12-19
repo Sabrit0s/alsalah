@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/hijri/domain/hijri_date.dart' show clampHijriAdjust;
+import '../../features/adhkar/domain/short_dhikr.dart';
 
 enum Gender { male, female }
 
@@ -25,7 +26,11 @@ class SettingsService extends ChangeNotifier {
   static const _kCity = 'location_city';
   static const _kPrayerAlerts = 'notif_prayer';
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
-  static const _kAdhkar = 'notif_adhkar';
+  static const _kAdhkar = 'notif_adhkar'; // قديم: مفتاح واحد للصباح والمساء
+  static const _kAdhkarMorning = 'notif_adhkar_morning';
+  static const _kAdhkarEvening = 'notif_adhkar_evening';
+  static const _kDhikrEveryMinutes = 'notif_dhikr_every_minutes';
+  static const _kDhikrPhrases = 'notif_dhikr_phrases';
   static const _kFriday = 'notif_friday';
   static const _kAyahEveryHours = 'notif_ayah_every_hours'; // قديم، بالساعات
   static const _kAyahEveryMinutes = 'notif_ayah_every_minutes';
@@ -111,8 +116,40 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get adhkarReminders => _prefs.getBool(_kAdhkar) ?? true;
-  Future<void> setAdhkarReminders(bool v) => _setBool(_kAdhkar, v);
+  /// تذكير أذكار الصباح والمساء، كل واحد لوحده.
+  /// النسخ القديمة كان ليها مفتاح واحد للاتنين، فبنبدأ منه.
+  bool get morningAdhkar =>
+      _prefs.getBool(_kAdhkarMorning) ?? _prefs.getBool(_kAdhkar) ?? true;
+  Future<void> setMorningAdhkar(bool v) => _setBool(_kAdhkarMorning, v);
+
+  bool get eveningAdhkar =>
+      _prefs.getBool(_kAdhkarEvening) ?? _prefs.getBool(_kAdhkar) ?? true;
+  Future<void> setEveningAdhkar(bool v) => _setBool(_kAdhkarEvening, v);
+
+  /// تذكير بذكر قصير في نص اليوم كل كام دقيقة (0 = مقفول).
+  int get dhikrReminderMinutes => _prefs.getInt(_kDhikrEveryMinutes) ?? 0;
+  Future<void> setDhikrReminderMinutes(int v) async {
+    await _prefs.setInt(_kDhikrEveryMinutes, v);
+    notifyListeners();
+  }
+
+  /// الأذكار اللي تتبعت (أرقامها في [kShortDhikr]). الافتراضي: كلهم.
+  List<int> get dhikrPhrases {
+    final all = [for (var i = 0; i < kShortDhikr.length; i++) i];
+    final saved = _prefs.getStringList(_kDhikrPhrases);
+    if (saved == null) return all;
+    final picked = {
+      for (final v in saved)
+        if (int.tryParse(v) case final i? when i >= 0 && i < kShortDhikr.length) i,
+    }.toList()
+      ..sort();
+    return picked.isEmpty ? all : picked;
+  }
+
+  Future<void> setDhikrPhrases(List<int> v) async {
+    await _prefs.setStringList(_kDhikrPhrases, [for (final i in v) '$i']);
+    notifyListeners();
+  }
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);

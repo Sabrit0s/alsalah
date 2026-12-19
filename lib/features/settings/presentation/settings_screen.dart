@@ -10,6 +10,8 @@ import '../../onboarding/presentation/location_picker.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../reminders/domain/ayah_reminder_plan.dart';
 import '../../../core/layout/responsive.dart';
+import '../../adhkar/domain/short_dhikr.dart';
+import '../../reminders/domain/dhikr_reminder_plan.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -73,6 +75,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     await NotificationService.instance.rescheduleAll();
     if (mounted) setState(() {});
+  }
+
+  Future<void> _pickDhikrPhrases() async {
+    final picked = await showModalBottomSheet<List<int>>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _DhikrPicker(initial: _s.dhikrPhrases),
+    );
+    if (picked != null && picked.isNotEmpty) {
+      await _apply(() => _s.setDhikrPhrases(picked));
+    }
   }
 
   @override
@@ -199,10 +213,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (_s.prayerAlerts) _AdhanSoundTile(onChanged: _apply),
           SwitchListTile(
             secondary: const Icon(Icons.wb_sunny_outlined),
-            title: const Text('أذكار الصباح والمساء'),
-            value: _s.adhkarReminders,
-            onChanged: (v) => _apply(() => _s.setAdhkarReminders(v)),
+            title: const Text('أذكار الصباح'),
+            subtitle: Text(_s.hasLocation
+                ? 'بعد الفجر بنص ساعة'
+                : 'الساعة $kMorningAdhkarHour الصبح (حدّد موقعك عشان تيجي بعد الفجر)'),
+            value: _s.morningAdhkar,
+            onChanged: (v) => _apply(() => _s.setMorningAdhkar(v)),
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.nights_stay_outlined),
+            title: const Text('أذكار المساء'),
+            subtitle: Text(_s.hasLocation
+                ? 'بعد العصر بنص ساعة'
+                : 'الساعة ${kEveningAdhkarHour - 12} العصر (حدّد موقعك عشان تيجي بعد العصر)'),
+            value: _s.eveningAdhkar,
+            onChanged: (v) => _apply(() => _s.setEveningAdhkar(v)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.favorite_border),
+            title: const Text('تذكير بالذكر'),
+            subtitle: Text(
+              _s.dhikrReminderMinutes == 0
+                  ? 'سبحان الله، الله أكبر… كل فترة تختارها'
+                  : 'من 9 الصبح لـ 9 بالليل',
+            ),
+            trailing: DropdownButton<int>(
+              value: DhikrReminderPlan.options.contains(_s.dhikrReminderMinutes)
+                  ? _s.dhikrReminderMinutes
+                  : 0,
+              items: [
+                for (final m in DhikrReminderPlan.options)
+                  DropdownMenuItem(
+                    value: m,
+                    child: Text(DhikrReminderPlan.label(m)),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) _apply(() => _s.setDhikrReminderMinutes(v));
+              },
+            ),
+          ),
+          if (_s.dhikrReminderMinutes > 0)
+            ListTile(
+              leading: const SizedBox(width: 24),
+              title: const Text('الأذكار اللي تتبعتلك'),
+              subtitle: Text(
+                _s.dhikrPhrases.length == kShortDhikr.length
+                    ? 'كلهم (${kShortDhikr.length})'
+                    : '${_s.dhikrPhrases.length} من ${kShortDhikr.length}',
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: _pickDhikrPhrases,
+            ),
           ListTile(
             leading: const Icon(Icons.auto_stories_outlined),
             title: const Text('تذكير بآية'),
@@ -324,6 +386,60 @@ class _AdhanSoundTile extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// اختيار الأذكار اللي تتبعت في تذكير الذكر (لازم واحد على الأقل).
+class _DhikrPicker extends StatefulWidget {
+  const _DhikrPicker({required this.initial});
+  final List<int> initial;
+
+  @override
+  State<_DhikrPicker> createState() => _DhikrPickerState();
+}
+
+class _DhikrPickerState extends State<_DhikrPicker> {
+  late final Set<int> _picked = {...widget.initial};
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'اختار الأذكار اللي تتبعتلك، وهتيجي بالدور',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (var i = 0; i < kShortDhikr.length; i++)
+              CheckboxListTile(
+                value: _picked.contains(i),
+                title: Text(kShortDhikr[i]),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    _picked.add(i);
+                  } else if (_picked.length > 1) {
+                    _picked.remove(i);
+                  }
+                }),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton(
+                onPressed: () =>
+                    Navigator.pop(context, _picked.toList()..sort()),
+                child: const Text('حفظ'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
