@@ -78,7 +78,8 @@ void main() {
       await tester.tap(find.text(label).first);
       await wait(tester, 3);
       expect(tester.takeException(), isNull, reason: label);
-      await tester.pageBack();
+      // زرار الرجوع بتاع الموبايل (pageBack بيدوّر على زرار flutter/material بس).
+      await tester.binding.handlePopRoute();
       await wait(tester);
       expect(find.byType(Scrollable), findsWidgets, reason: 'رجوع من $label');
     }
