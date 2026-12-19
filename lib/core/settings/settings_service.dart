@@ -56,6 +56,7 @@ class SettingsService extends ChangeNotifier {
   static const _kPendingDownloads = 'audio_pending_downloads';
   static const _kPlaylists = 'audio_playlists';
   static const _kListenResume = 'audio_resume';
+  static const _kMosquesConsent = 'mosques_consent';
   static const _kHadithReminder = 'notif_hadith';
   static const _kHadithTimes = 'notif_hadith_times';
   static const _kTasbihTotal = 'tasbih_total';
@@ -330,6 +331,10 @@ class SettingsService extends ChangeNotifier {
   Future<void> setListenResumeJson(String? v) => v == null
       ? _prefs.remove(_kListenResume)
       : _prefs.setString(_kListenResume, v);
+
+  /// المستخدم وافق إن موقعه (مقرّب) يتبعت لـ OpenStreetMap عشان أقرب مسجد.
+  bool get mosquesConsent => _prefs.getBool(_kMosquesConsent) ?? false;
+  Future<void> setMosquesConsent(bool v) => _setBool(_kMosquesConsent, v);
 
   // ---------- حديث اليوم ----------
   bool get hadithReminder => _prefs.getBool(_kHadithReminder) ?? false;

@@ -28,6 +28,7 @@ import '../../quran/domain/ayah_selection.dart';
 import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
+import '../../mosques/presentation/mosques_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
 
@@ -230,6 +231,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.explore_outlined,
                 label: 'القبلة',
                 onTap: () => _open(const QiblaScreen()),
+              ),
+              _Tile(
+                icon: Icons.mosque_outlined,
+                label: 'أقرب مسجد',
+                onTap: () => _open(const MosquesScreen()),
               ),
               _Tile(
                 icon: Icons.flag_outlined,

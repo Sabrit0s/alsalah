@@ -1,0 +1,333 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/settings/settings_service.dart';
+import '../../../core/theme/app_theme.dart';
+import '../data/mosque_finder.dart';
+import '../domain/mosque.dart';
+
+/// أقرب مسجد: خريطة OpenStreetMap وقايمة بالمسافة وزرار للاتجاهات.
+/// الشاشة الوحيدة اللي بتبعت الموقع برا الموبايل، وده بعد موافقة المستخدم.
+class MosquesScreen extends StatefulWidget {
+  const MosquesScreen({super.key});
+
+  @override
+  State<MosquesScreen> createState() => _MosquesScreenState();
+}
+
+class _MosquesScreenState extends State<MosquesScreen> {
+  SettingsService get _s => SettingsService.instance;
+  final _map = MapController();
+
+  LatLng? _me;
+  bool _usingSaved = false;
+  List<Mosque>? _mosques;
+  String? _error;
+  bool _loading = false;
+  int? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_s.mosquesConsent) _load();
+  }
+
+  Future<LatLng> _locate() async {
+    try {
+      if (await Geolocator.isLocationServiceEnabled()) {
+        var perm = await Geolocator.checkPermission();
+        if (perm == LocationPermission.denied) {
+          perm = await Geolocator.requestPermission();
+        }
+        if (perm != LocationPermission.denied && perm != LocationPermission.deniedForever) {
+          final pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 20),
+            ),
+          );
+          _usingSaved = false;
+          return LatLng(pos.latitude, pos.longitude);
+        }
+      }
+    } catch (_) {
+      // هنكمّل بالموقع المحفوظ.
+    }
+    if (_s.hasLocation) {
+      _usingSaved = true;
+      return LatLng(_s.latitude!, _s.longitude!);
+    }
+    throw const MosqueFinderException(
+      'محتاجين موقعك. افتح خدمة الموقع واسمح للتطبيق بيها، أو حدّد مدينتك من الإعدادات.',
+    );
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final me = await _locate();
+      final list = await MosqueFinder.near(me.latitude, me.longitude);
+      if (!mounted) return;
+      setState(() {
+        _me = me;
+        _mosques = list;
+        _selected = null;
+      });
+      _fit();
+    } on MosqueFinderException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _fit() {
+    final me = _me;
+    final list = _mosques;
+    if (me == null || list == null) return;
+    final points = [me, for (final m in list.take(8)) LatLng(m.lat, m.lng)];
+    if (points.length < 2) {
+      _map.move(me, 16);
+      return;
+    }
+    _map.fitCamera(CameraFit.coordinates(
+      coordinates: points,
+      padding: const EdgeInsets.all(40),
+      maxZoom: 17,
+    ));
+  }
+
+  void _select(int i) {
+    final m = _mosques![i];
+    setState(() => _selected = i);
+    _map.move(LatLng(m.lat, m.lng), 17);
+  }
+
+  Future<void> _directions(Mosque m) async {
+    // خرائط جوجل لو موجودة على الموبايل، وإلا بتفتح في المتصفح.
+    final url = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=walking',
+    );
+    final ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('مفيش تطبيق خرائط يفتح الاتجاهات.')),
+      );
+    }
+  }
+
+  Future<void> _agree() async {
+    await _s.setMosquesConsent(true);
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('أقرب مسجد'),
+        actions: [
+          if (_s.mosquesConsent)
+            IconButton(
+              tooltip: 'تحديث',
+              onPressed: _loading ? null : _load,
+              icon: const Icon(Icons.refresh),
+            ),
+        ],
+      ),
+      body: !_s.mosquesConsent ? _consent(context) : _body(context),
+    );
+  }
+
+  Widget _consent(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.mosque_outlined, size: 64, color: AppColors.gold),
+              const SizedBox(height: 16),
+              Text('أقرب مسجد ليك', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 12),
+              const Text(
+                'عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لخدمة OpenStreetMap '
+                'مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\n'
+                'بعض المساجد ممكن ماتكونش متسجّلة على الخريطة.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: _agree,
+                icon: const Icon(Icons.near_me),
+                label: const Text('اعرض المساجد القريبة'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final theme = Theme.of(context);
+    final me = _me;
+    final list = _mosques ?? const <Mosque>[];
+    final map = FlutterMap(
+      mapController: _map,
+      options: MapOptions(
+        initialCenter: me ??
+            (_s.hasLocation ? LatLng(_s.latitude!, _s.longitude!) : const LatLng(30.0444, 31.2357)),
+        initialZoom: 14,
+        onMapReady: _fit,
+      ),
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.ahmedsabry.alsalah',
+        ),
+        MarkerLayer(
+          markers: [
+            for (var i = 0; i < list.length; i++)
+              Marker(
+                point: LatLng(list[i].lat, list[i].lng),
+                width: 40,
+                height: 40,
+                child: GestureDetector(
+                  onTap: () => _select(i),
+                  child: Icon(
+                    Icons.mosque,
+                    size: _selected == i ? 40 : 30,
+                    color: _selected == i ? AppColors.gold : AppColors.green,
+                  ),
+                ),
+              ),
+            if (me != null)
+              Marker(
+                point: me,
+                width: 22,
+                height: 22,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        // ذكر المصدر (مطلوب من OpenStreetMap).
+        Align(
+          alignment: AlignmentDirectional.bottomEnd,
+          child: GestureDetector(
+            onTap: () => launchUrl(
+              Uri.parse('https://www.openstreetmap.org/copyright'),
+              mode: LaunchMode.externalApplication,
+            ),
+            child: Container(
+              margin: const EdgeInsets.all(6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              color: Colors.white.withValues(alpha: 0.85),
+              child: const Text(
+                '© OpenStreetMap contributors',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(fontSize: 11, color: Colors.black87),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    Widget listPart;
+    if (_loading && _mosques == null) {
+      listPart = const Center(child: CircularProgressIndicator());
+    } else if (_error != null) {
+      listPart = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_error!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              OutlinedButton(onPressed: _load, child: const Text('جرّب تاني')),
+            ],
+          ),
+        ),
+      );
+    } else if (list.isEmpty) {
+      listPart = const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'ملقيناش مساجد متسجّلة على الخريطة في حدود 6 كم منك.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    } else {
+      listPart = ListView.separated(
+        padding: const EdgeInsets.only(bottom: 16),
+        itemCount: list.length + 1,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              child: Text(
+                _usingSaved
+                    ? 'المسافات من موقعك المحفوظ في الإعدادات، مش من مكانك دلوقتي.'
+                    : 'المسافات في خط مستقيم من مكانك.',
+                style: theme.textTheme.bodySmall,
+              ),
+            );
+          }
+          final m = list[i - 1];
+          return ListTile(
+            selected: _selected == i - 1,
+            leading: const Icon(Icons.mosque_outlined, color: AppColors.gold),
+            title: Text(m.name.isEmpty ? 'مسجد (من غير اسم على الخريطة)' : m.name),
+            subtitle: Text(formatDistance(m.distanceMeters)),
+            onTap: () => _select(i - 1),
+            trailing: IconButton(
+              tooltip: 'الاتجاهات',
+              icon: const Icon(Icons.directions_walk),
+              onPressed: () => _directions(m),
+            ),
+          );
+        },
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth > 760;
+        if (wide) {
+          return Row(
+            children: [
+              Expanded(flex: 3, child: map),
+              SizedBox(width: 360, child: listPart),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            SizedBox(height: box.maxHeight * 0.45, child: map),
+            Expanded(child: listPart),
+          ],
+        );
+      },
+    );
+  }
+}
