@@ -29,6 +29,7 @@ import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/quran_index_screen.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../mosques/presentation/mosques_screen.dart';
+import '../../tracker/presentation/prayer_tracker_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
 
@@ -170,6 +171,24 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             _NoLocationCard(onTap: () => _open(const SettingsScreen())),
           const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Column(
+                children: [
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: const Text('صلوات النهارده'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => _open(const PrayerTrackerScreen()),
+                  ),
+                  DayPrayersRow(day: _now, compact: true),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           _AyahOfTheDayCard(date: _now),
           if (_ramadanCard() case final card?) ...[
             const SizedBox(height: 12),
@@ -231,6 +250,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.explore_outlined,
                 label: 'القبلة',
                 onTap: () => _open(const QiblaScreen()),
+              ),
+              _Tile(
+                icon: Icons.task_alt,
+                label: 'متابعة الصلوات',
+                onTap: () => _open(const PrayerTrackerScreen()),
               ),
               _Tile(
                 icon: Icons.mosque_outlined,

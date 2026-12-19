@@ -57,6 +57,10 @@ class SettingsService extends ChangeNotifier {
   static const _kPlaylists = 'audio_playlists';
   static const _kListenResume = 'audio_resume';
   static const _kMosquesConsent = 'mosques_consent';
+  static const _kPrayerLog = 'prayer_log';
+  static const _kFastingReminder = 'notif_fasting';
+  static const _kFastingKinds = 'notif_fasting_kinds';
+  static const _kZakat = 'zakat_inputs';
   static const _kHadithReminder = 'notif_hadith';
   static const _kHadithTimes = 'notif_hadith_times';
   static const _kTasbihTotal = 'tasbih_total';
@@ -335,6 +339,28 @@ class SettingsService extends ChangeNotifier {
   /// المستخدم وافق إن موقعه (مقرّب) يتبعت لـ OpenStreetMap عشان أقرب مسجد.
   bool get mosquesConsent => _prefs.getBool(_kMosquesConsent) ?? false;
   Future<void> setMosquesConsent(bool v) => _setBool(_kMosquesConsent, v);
+
+  // ---------- متابعة الصلوات ----------
+  String? get prayerLogJson => _prefs.getString(_kPrayerLog);
+  Future<void> setPrayerLogJson(String v) async {
+    await _prefs.setString(_kPrayerLog, v);
+    notifyListeners();
+  }
+
+  // ---------- صيام التطوع ----------
+  bool get fastingReminder => _prefs.getBool(_kFastingReminder) ?? false;
+  Future<void> setFastingReminder(bool v) => _setBool(_kFastingReminder, v);
+
+  /// أنواع الصيام اللي المستخدم عايز تذكير بيها (أسماء FastKind)، والافتراضي كلهم.
+  List<String>? get fastingKinds => _prefs.getStringList(_kFastingKinds);
+  Future<void> setFastingKinds(List<String> v) async {
+    await _prefs.setStringList(_kFastingKinds, v);
+    notifyListeners();
+  }
+
+  // ---------- الزكاة ----------
+  String? get zakatJson => _prefs.getString(_kZakat);
+  Future<void> setZakatJson(String v) => _prefs.setString(_kZakat, v);
 
   // ---------- حديث اليوم ----------
   bool get hadithReminder => _prefs.getBool(_kHadithReminder) ?? false;
