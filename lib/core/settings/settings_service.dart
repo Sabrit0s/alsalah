@@ -33,6 +33,7 @@ class SettingsService extends ChangeNotifier {
   static const _kDhikrEveryMinutes = 'notif_dhikr_every_minutes';
   static const _kDhikrPhrases = 'notif_dhikr_phrases';
   static const _kFriday = 'notif_friday';
+  static const _kRamadan = 'notif_ramadan';
   static const _kAyahEveryHours = 'notif_ayah_every_hours'; // قديم، بالساعات
   static const _kAyahEveryMinutes = 'notif_ayah_every_minutes';
   static const _kAdhanSound = 'notif_adhan_sound';
@@ -160,6 +161,10 @@ class SettingsService extends ChangeNotifier {
     await _prefs.setStringList(_kDhikrPhrases, [for (final i in v) '$i']);
     notifyListeners();
   }
+
+  /// تذكير السحور والفطار (بيشتغل في أيام رمضان بس).
+  bool get ramadanReminders => _prefs.getBool(_kRamadan) ?? true;
+  Future<void> setRamadanReminders(bool v) => _setBool(_kRamadan, v);
 
   bool get fridayReminder => _prefs.getBool(_kFriday) ?? true;
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);

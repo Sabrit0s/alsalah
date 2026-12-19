@@ -291,6 +291,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SwitchListTile(
+            secondary: const Icon(Icons.nightlight_outlined),
+            title: const Text('تذكير السحور والفطار'),
+            subtitle: const Text('في رمضان بس: قبل الفجر بـ 45 دقيقة، وقبل المغرب بـ 10'),
+            value: _s.ramadanReminders,
+            onChanged: (v) => _apply(() => _s.setRamadanReminders(v)),
+          ),
+          SwitchListTile(
             secondary: const Icon(Icons.volunteer_activism_outlined),
             title: const Text('تذكير الجمعة بالدعاء'),
             subtitle: const Text('للمهندس صلاح سالم منصور ولجميع موتى المسلمين'),

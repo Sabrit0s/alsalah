@@ -17,6 +17,8 @@ import '../../hijri/domain/hijri_date.dart';
 import '../../hadith/presentation/hadith_screen.dart';
 import '../../hifz/presentation/hifz_screen.dart';
 import '../../khatma/presentation/khatma_screen.dart';
+import '../../ramadan/domain/ramadan_plan.dart';
+import '../../ramadan/presentation/imsakiya_screen.dart';
 import '../../hijri/presentation/hijri_calendar_screen.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../quran/data/quran_repository.dart';
@@ -85,6 +87,32 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$part${p.trailingName}';
   }
 
+  /// كارت رمضان: يظهر قبله بشهر، وطول الشهر بمواعيد الإمساك والمغرب.
+  Widget? _ramadanCard() {
+    final (_, first, length) = upcomingRamadan(_now, adjust: _s.hijriAdjust);
+    final until = daysUntilRamadan(_now, first);
+    if (until > 30 || until <= -length) return null;
+    String text;
+    if (until > 0) {
+      text = 'باقي ${toArabicDigits(until)} يوم على رمضان';
+    } else if (_s.hasLocation) {
+      final t = PrayerTimesService(_s.latitude!, _s.longitude!).timesFor(_now);
+      text = 'الإمساك ${formatTime(t.fajr.subtract(const Duration(minutes: kImsakMinutesBeforeFajr)))}'
+          ' • المغرب ${formatTime(t.maghrib)}';
+    } else {
+      text = 'رمضان كريم 🌙';
+    }
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.nightlight_outlined, color: AppColors.gold),
+        title: const Text('رمضان'),
+        subtitle: Text(text),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () => _open(const ImsakiyaScreen()),
+      ),
+    );
+  }
+
   void _open(Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
@@ -141,6 +169,10 @@ class _HomeScreenState extends State<HomeScreen> {
             _NoLocationCard(onTap: () => _open(const SettingsScreen())),
           const SizedBox(height: 12),
           _AyahOfTheDayCard(date: _now),
+          if (_ramadanCard() case final card?) ...[
+            const SizedBox(height: 12),
+            card,
+          ],
           if (_s.khatma case final plan? when !plan.finished) ...[
             const SizedBox(height: 12),
             Card(

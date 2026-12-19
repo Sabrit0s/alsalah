@@ -4,7 +4,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/adhkar/domain/short_dhikr.dart';
+import '../../features/hijri/domain/hijri_date.dart';
 import '../../features/prayer_times/data/adhan_sounds.dart';
+import '../../features/ramadan/domain/ramadan_plan.dart';
 import '../../features/prayer_times/domain/prayer_times_service.dart';
 import '../../features/quran/data/quran_repository.dart';
 import '../../features/quran/data/selected_ayat_repository.dart';
@@ -24,6 +26,7 @@ const String kPayloadMorning = 'adhkar:morning';
 const String kPayloadEvening = 'adhkar:evening';
 const String kPayloadTasbihPrefix = 'tasbih:';
 const String kPayloadKhatma = 'khatma';
+const String kPayloadImsakiya = 'imsakiya';
 
 /// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
 ///
@@ -205,6 +208,26 @@ class NotificationService {
           morning: times.fajr.add(const Duration(minutes: 30)),
           evening: times.asr.add(const Duration(minutes: 30)),
         ));
+
+        if (s.ramadanReminders &&
+            isRamadan(hijriFromGregorian(date, adjust: s.hijriAdjust))) {
+          essential.add(_Planned(
+            id: base + 26,
+            at: times.fajr.subtract(const Duration(minutes: kSuhoorReminderMinutes)),
+            title: 'السحور',
+            body: '${p.vocative}باقي ${kSuhoorReminderMinutes - kImsakMinutesBeforeFajr} دقيقة على الإمساك 🌙',
+            details: _reminderDetails,
+            payload: kPayloadImsakiya,
+          ));
+          essential.add(_Planned(
+            id: base + 27,
+            at: times.maghrib.subtract(const Duration(minutes: kIftarReminderMinutes)),
+            title: 'الفطار',
+            body: '${p.vocative}باقي $kIftarReminderMinutes دقايق على المغرب 🍽️',
+            details: _reminderDetails,
+            payload: kPayloadImsakiya,
+          ));
+        }
 
         if (s.fridayReminder && date.weekday == DateTime.friday) {
           final d = await ContentRepository.dedication();

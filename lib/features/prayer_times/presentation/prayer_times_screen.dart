@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/time_format.dart';
 import '../domain/prayer_times_service.dart';
 import '../../../core/layout/responsive.dart';
+import '../../ramadan/presentation/imsakiya_screen.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
   const PrayerTimesScreen({super.key});
@@ -31,7 +32,18 @@ class PrayerTimesScreen extends StatelessWidget {
     final qibla = Qibla(Coordinates(s.latitude!, s.longitude!)).direction;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('مواقيت الصلاة')),
+      appBar: AppBar(
+        title: const Text('مواقيت الصلاة'),
+        actions: [
+          IconButton(
+            tooltip: 'إمساكية رمضان',
+            icon: const Icon(Icons.nightlight_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ImsakiyaScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: readableInsets(context, const EdgeInsets.all(20)),
         children: [

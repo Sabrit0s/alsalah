@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/notifications/notification_service.dart';
 import '../../khatma/presentation/khatma_screen.dart';
+import '../../ramadan/presentation/imsakiya_screen.dart';
 import '../data/adhkar_repository.dart';
 import '../domain/short_dhikr.dart';
 import 'adhkar_reader_screen.dart';
@@ -17,6 +18,7 @@ Widget? pageForNotification(String? payload) {
     return const AdhkarReaderScreen(section: AdhkarSection.evening);
   }
   if (payload == kPayloadKhatma) return const KhatmaScreen();
+  if (payload == kPayloadImsakiya) return const ImsakiyaScreen();
   if (payload.startsWith(kPayloadTasbihPrefix)) {
     final i = int.tryParse(payload.substring(kPayloadTasbihPrefix.length));
     if (i == null || i < 0 || i >= kShortDhikr.length) {
