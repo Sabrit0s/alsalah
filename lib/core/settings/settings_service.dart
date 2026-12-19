@@ -41,6 +41,8 @@ class SettingsService extends ChangeNotifier {
   static const _kQuranLastAya = 'quran_last_aya';
   static const _kQuranBookmarks = 'quran_bookmarks';
   static const _kQuranFontSize = 'quran_font_size';
+  static const _kQuranShowTafsir = 'quran_show_tafsir';
+  static const _kQuranShowTranslation = 'quran_show_translation';
   static const _kReciter = 'audio_reciter';
   static const _kWifiOnly = 'audio_wifi_only';
   static const _kPendingDownloads = 'audio_pending_downloads';
@@ -226,6 +228,13 @@ class SettingsService extends ChangeNotifier {
 
   double get quranFontSize => _prefs.getDouble(_kQuranFontSize) ?? 26;
   Future<void> setQuranFontSize(double v) => _prefs.setDouble(_kQuranFontSize, v);
+
+  /// عرض التفسير الميسر / الترجمة الإنجليزية تحت كل آية في القراءة.
+  bool get quranShowTafsir => _prefs.getBool(_kQuranShowTafsir) ?? false;
+  Future<void> setQuranShowTafsir(bool v) => _prefs.setBool(_kQuranShowTafsir, v);
+  bool get quranShowTranslation => _prefs.getBool(_kQuranShowTranslation) ?? false;
+  Future<void> setQuranShowTranslation(bool v) =>
+      _prefs.setBool(_kQuranShowTranslation, v);
 
   // ---------- التلاوة ----------
   String get reciterId => _prefs.getString(_kReciter) ?? 'husary';

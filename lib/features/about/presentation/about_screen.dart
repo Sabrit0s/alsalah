@@ -93,6 +93,19 @@ class AboutScreen extends StatelessWidget {
                 subtitle: Text('بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان'),
               ),
               const ListTile(
+                leading: Icon(Icons.menu_book_outlined),
+                title: Text('نص القرآن الكريم'),
+                subtitle: Text('مصحف Tanzil (الرسم العثماني) من tanzil.net، منقول كما هو'),
+              ),
+              const ListTile(
+                leading: Icon(Icons.auto_stories_outlined),
+                title: Text('التفسير والترجمة'),
+                subtitle: Text(
+                  'التفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف، '
+                  'والترجمة الإنجليزية Saheeh International، الاتنين عن tanzil.net',
+                ),
+              ),
+              const ListTile(
                 leading: Icon(Icons.calculate_outlined),
                 title: Text('المواقيت'),
                 subtitle: Text('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة'),

@@ -89,6 +89,8 @@ flutter:
     - content/quran/quran-data.xml
     - content/quran/selected_ayat.json
     - content/audio/
+    - content/tafsir/ar.muyassar.txt
+    - content/tafsir/en.sahih.txt
     - content/adhan/
   fonts:
     - family: Tajawal

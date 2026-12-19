@@ -6,6 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../audio/data/quran_player.dart';
 import '../../audio/presentation/listen_flow.dart';
 import '../../audio/presentation/player_bar.dart';
+import '../../tafsir/data/tafsir_repository.dart';
+import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import '../../../core/layout/responsive.dart';
@@ -40,9 +42,31 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
   final _player = QuranPlayer.instance;
   int? _lastPlayedAya;
 
+  late bool _showTafsir = _s.quranShowTafsir;
+  late bool _showTranslation = _s.quranShowTranslation;
+
+  Future<void> _loadInline() async {
+    if (_showTafsir) await TafsirRepository.load(TafsirSource.muyassar);
+    if (_showTranslation) await TafsirRepository.load(TafsirSource.sahih);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleInline({bool? tafsir, bool? translation}) async {
+    if (tafsir != null) {
+      _showTafsir = tafsir;
+      await _s.setQuranShowTafsir(tafsir);
+    }
+    if (translation != null) {
+      _showTranslation = translation;
+      await _s.setQuranShowTranslation(translation);
+    }
+    await _loadInline();
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadInline();
     _s.setQuranLastRead(_sura, widget.initialAya);
     _jumpTo(widget.initialAya);
     _player.addListener(_onPlayer);
@@ -132,6 +156,20 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
             const SizedBox(height: 8),
             ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('التفسير والترجمة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                showTafsirSheet(
+                  context,
+                  suraName: suraName,
+                  sura: _sura,
+                  aya: aya,
+                  ayaText: text,
+                );
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.play_circle_outline),
               title: const Text('استمع من هنا'),
               onTap: () {
@@ -206,6 +244,25 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             icon: const Icon(Icons.text_increase),
             onPressed: () => _setFont(2),
           ),
+          PopupMenuButton<String>(
+            tooltip: 'التفسير والترجمة',
+            icon: const Icon(Icons.menu_book_outlined),
+            onSelected: (v) => v == 'tafsir'
+                ? _toggleInline(tafsir: !_showTafsir)
+                : _toggleInline(translation: !_showTranslation),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: 'tafsir',
+                checked: _showTafsir,
+                child: const Text('التفسير الميسر تحت كل آية'),
+              ),
+              CheckedPopupMenuItem(
+                value: 'translation',
+                checked: _showTranslation,
+                child: const Text('الترجمة الإنجليزية تحت كل آية'),
+              ),
+            ],
+          ),
         ],
       ),
       bottomNavigationBar: const PlayerBar(),
@@ -248,6 +305,12 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                     : aya == _highlight && (_highlight > 1 || _userTapped),
                 bookmarked: _s.isBookmarked(_sura, aya),
                 onTap: () => _ayaActions(aya),
+                tafsir: _showTafsir
+                    ? TafsirRepository.cached(TafsirSource.muyassar, _sura, aya)
+                    : null,
+                translation: _showTranslation
+                    ? TafsirRepository.cached(TafsirSource.sahih, _sura, aya)
+                    : null,
               ),
             const SizedBox(height: 24),
             Row(
@@ -318,8 +381,12 @@ class _AyaBlock extends StatelessWidget {
     required this.highlighted,
     required this.bookmarked,
     required this.onTap,
+    this.tafsir,
+    this.translation,
   });
 
+  final String? tafsir;
+  final String? translation;
   final String text;
   final int number;
   final double fontSize;
@@ -339,25 +406,56 @@ class _AyaBlock extends StatelessWidget {
           color: highlighted ? AppColors.gold.withValues(alpha: 0.15) : null,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '$text '),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text.rich(
               TextSpan(
-                text: '﴿${toArabicDigits(number)}﴾',
-                style: TextStyle(
-                  color: bookmarked ? AppColors.gold : theme.colorScheme.secondary,
-                  fontWeight: bookmarked ? FontWeight.w700 : null,
+                children: [
+                  TextSpan(text: '$text '),
+                  TextSpan(
+                    text: '﴿${toArabicDigits(number)}﴾',
+                    style: TextStyle(
+                      color: bookmarked ? AppColors.gold : theme.colorScheme.secondary,
+                      fontWeight: bookmarked ? FontWeight.w700 : null,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.justify,
+              style: TextStyle(
+                fontFamily: AppFonts.quran,
+                fontSize: fontSize,
+                height: 2.0,
+              ),
+            ),
+            if (tafsir != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 6),
+                child: Text(
+                  tafsir!,
+                  textAlign: TextAlign.justify,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.7,
+                  ),
                 ),
               ),
-            ],
-          ),
-          textAlign: TextAlign.justify,
-          style: TextStyle(
-            fontFamily: AppFonts.quran,
-            fontSize: fontSize,
-            height: 2.0,
-          ),
+            if (translation != null)
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    translation!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
