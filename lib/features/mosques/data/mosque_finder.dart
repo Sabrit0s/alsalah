@@ -22,6 +22,8 @@ class MosqueFinder {
     Uri.parse('https://overpass-api.de/api/interpreter'),
     Uri.parse('https://overpass.kumi.systems/api/interpreter'),
     Uri.parse('https://overpass.private.coffee/api/interpreter'),
+    // آخر احتياطي (بتاع VK)، المستخدم وافق عليه يوم 20 ديسمبر.
+    Uri.parse('https://maps.mail.ru/osm/tools/overpass/api/interpreter'),
   ];
 
   static const _perServerTimeout = Duration(seconds: 20);
