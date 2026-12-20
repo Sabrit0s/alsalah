@@ -37,16 +37,6 @@ class QuranIndexScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (data != null)
-                  IconButton(
-                    tooltip: tr('المصحف بالصفحات'),
-                    icon: const Icon(Icons.auto_stories_outlined),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => PageReaderScreen(data: data),
-                      ),
-                    ),
-                  ),
                 IconButton(
                   tooltip: tr('التلاوات والتحميل'),
                   icon: const Icon(Icons.headphones_outlined),
@@ -79,11 +69,21 @@ class QuranIndexScreen extends StatelessWidget {
                 ? Center(child: Text(tr('حصل خطأ في تحميل المصحف')))
                 : data == null
                 ? const Center(child: CircularProgressIndicator())
-                : TabBarView(
+                : Column(
                     children: [
-                      _SurasTab(data: data),
-                      _JuzTab(data: data),
-                      _BookmarksTab(data: data),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 10, 16, 2),
+                        child: ReadingModeSwitch(),
+                      ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _SurasTab(data: data),
+                            _JuzTab(data: data),
+                            _BookmarksTab(data: data),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
           ),
@@ -95,11 +95,39 @@ class QuranIndexScreen extends StatelessWidget {
 
 void openReader(BuildContext context, QuranData data, QuranPosition p) {
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          SuraReaderScreen(data: data, sura: p.sura, initialAya: p.aya),
-    ),
+    MaterialPageRoute<void>(builder: (_) => readerFor(data, p)),
   );
+}
+
+/// شاشة القراية على حسب الطريقة اللي المستخدم مختارها.
+Widget readerFor(QuranData data, QuranPosition p) =>
+    SettingsService.instance.quranPageMode
+        ? PageReaderScreen(data: data, initialPosition: p)
+        : SuraReaderScreen(data: data, sura: p.sura, initialAya: p.aya);
+
+/// اختيار طريقة القراية (فوق قايمة السور).
+class ReadingModeSwitch extends StatelessWidget {
+  const ReadingModeSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsService.instance;
+    return ListenableBuilder(
+      listenable: s,
+      builder: (context, _) => SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: true, label: Text(tr('صفحات المصحف'))),
+            ButtonSegment(value: false, label: Text(tr('آيات متصلة'))),
+          ],
+          selected: {s.quranPageMode},
+          onSelectionChanged: (v) => s.setQuranPageMode(v.first),
+        ),
+      ),
+    );
+  }
 }
 
 class _SurasTab extends StatelessWidget {

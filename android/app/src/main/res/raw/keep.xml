@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- أصوات الأذان بتتطلب بالاسم من الإشعارات، فلازم ما تتشالش في نسخة الإصدار. -->
+<!-- الحاجات دي بتتطلب بالاسم بس (مش من الكود مباشرة)، فنسخة الإصدار كانت بتشيلها:
+     أصوات الأذان، وأيقونة الإشعار، وأيقونات أزرار التلاوة في الإشعار وشاشة القفل
+     (audio_service)، وأيقونات اختصارات أيقونة التطبيق. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan_*,@drawable/ic_stat_notify" />
+    tools:keep="@raw/adhan_*,@drawable/ic_stat_notify,@drawable/audio_service_*,@drawable/ic_sc_*" />

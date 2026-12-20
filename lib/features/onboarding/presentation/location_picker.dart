@@ -1,6 +1,6 @@
-import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/location_service.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../prayer_times/data/egypt_cities.dart';
 import '../../../core/i18n/tr.dart';
@@ -22,45 +22,36 @@ class _LocationPickerState extends State<LocationPicker> {
 
   SettingsService get _s => SettingsService.instance;
 
+  /// آخر مكان اتحدد بالـ GPS في الشاشة دي (علشان نوريه للمستخدم يتأكد منه).
+  LocationFix? _fix;
+
   Future<void> _useGps() async {
     setState(() {
       _locating = true;
       _error = null;
     });
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        throw tr('خدمة الموقع مقفولة. افتحها من إعدادات الموبايل، أو اختار محافظتك من القائمة.');
-      }
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        throw tr('مفيش إذن للموقع. تقدر تختار محافظتك من القائمة.');
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 25),
-        ),
-      );
+      final fix = await LocationService.current();
       await _s.setLocation(
-        latitude: pos.latitude,
-        longitude: pos.longitude,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
         cityName: 'موقعي الحالي',
       );
+      if (mounted) setState(() => _fix = fix);
       widget.onSaved?.call();
-    } catch (e) {
-      setState(() => _error = e is String
-          ? e
-          : tr('معرفناش نحدد الموقع. اختار محافظتك من القائمة.'));
+    } on LocationFailure catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = tr('معرفناش نحدد الموقع. اختار محافظتك من القائمة.'));
+      }
     } finally {
       if (mounted) setState(() => _locating = false);
     }
   }
 
   Future<void> _pickCity(City c) async {
+    _fix = null;
     await _s.setLocation(
       latitude: c.latitude,
       longitude: c.longitude,
@@ -119,6 +110,28 @@ class _LocationPickerState extends State<LocationPicker> {
               Expanded(child: Text(trf('تم: {0}', [_s.cityName == null ? tr('موقعك') : tr(_s.cityName!)]))),
             ],
           ),
+          if (_fix case final fix?) ...[
+            const SizedBox(height: 4),
+            Text(describeFix(fix), style: theme.textTheme.bodySmall),
+            if (fix.approximate || fix.accuracyMeters > 1000) ...[
+              const SizedBox(height: 8),
+              Text(
+                fix.approximate
+                    ? tr('انت سمحت بالموقع التقريبي بس، فالمكان ممكن يبعد كيلومترات. للمواقيت ده كفاية، بس لأقرب مسجد اختار "الموقع الدقيق".')
+                    : tr('الموبايل حدد مكانك بدقة ضعيفة. جرّب تاني جنب شباك أو والواي فاي مفتوح.'),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
+              if (fix.approximate)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: LocationService.openSettings,
+                    icon: const Icon(Icons.gps_fixed),
+                    label: Text(tr('افتح إذن الموقع')),
+                  ),
+                ),
+            ],
+          ],
         ],
         const SizedBox(height: 12),
         Text(

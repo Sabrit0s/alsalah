@@ -10,6 +10,7 @@ import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/mushaf_layout.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
+import 'sura_reader_screen.dart';
 import '../../../core/i18n/tr.dart';
 
 /// المصحف بالصفحات زي المطبوع: مصحف المدينة (طبعة 1441)، 604 صفحة،
@@ -20,12 +21,16 @@ class PageReaderScreen extends StatefulWidget {
     super.key,
     required this.data,
     this.initialPage,
+    this.initialPosition,
     this.onMarkRead,
     this.markLabel,
   });
 
   final QuranData data;
   final int? initialPage;
+
+  /// لو موجودة، الصفحة بتتظبط على الآية دي بالظبط (حسب ترتيب صفحات المطبوع).
+  final QuranPosition? initialPosition;
 
   /// لو موجودة (من الختمة)، بيظهر زرار "قريت لحد الصفحة دي".
   final Future<void> Function(int page)? onMarkRead;
@@ -38,7 +43,11 @@ class PageReaderScreen extends StatefulWidget {
 class _PageReaderScreenState extends State<PageReaderScreen> {
   SettingsService get _s => SettingsService.instance;
 
-  late int _page = (widget.initialPage ?? _s.quranLastPage).clamp(
+  late int _page = (widget.initialPage ??
+          (widget.initialPosition == null
+              ? _s.quranLastPage
+              : widget.data.pageOf(widget.initialPosition!)))
+      .clamp(
     1,
     widget.data.pageCount,
   );
@@ -54,7 +63,14 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
     super.initState();
     _player.addListener(_onPlayer);
     MushafLayout.load().then((l) {
-      if (mounted) setState(() => _layout = l);
+      if (!mounted) return;
+      setState(() => _layout = l);
+      // نفس الآية في ترتيب صفحات المطبوع (ممكن تفرق صفحة عن الحساب التقريبي).
+      final p = widget.initialPosition;
+      final exact = p == null ? null : l.pageOfAya(p.sura, p.aya);
+      if (exact != null && exact != _page && _controller.hasClients) {
+        _controller.jumpToPage(exact - 1);
+      }
     });
   }
 
@@ -113,6 +129,24 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
     if (first != null) _s.setQuranLastRead(first.sura, first.aya);
   }
 
+  /// نفس المكان بس آيات متصلة، والاختيار بيتحفظ.
+  void _switchToVerses() {
+    final w = _firstWord(_page);
+    final first = w == null
+        ? widget.data.versesOfPage(_page).first
+        : QuranPosition(w.sura, w.aya);
+    SettingsService.instance.setQuranPageMode(false);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => SuraReaderScreen(
+          data: widget.data,
+          sura: first.sura,
+          initialAya: first.aya,
+        ),
+      ),
+    );
+  }
+
   Future<void> _goTo() async {
     final controller = TextEditingController();
     final page = await showDialog<int>(
@@ -169,6 +203,12 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
             icon: const Icon(Icons.find_in_page_outlined),
             onPressed: _goTo,
           ),
+          if (mark == null)
+            IconButton(
+              tooltip: tr('آيات متصلة'),
+              icon: const Icon(Icons.view_agenda_outlined),
+              onPressed: _switchToVerses,
+            ),
         ],
       ),
       bottomNavigationBar: mark == null

@@ -17,7 +17,7 @@ import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
 import '../../quran/data/quran_repository.dart';
 import '../../quran/presentation/quran_index_screen.dart';
-import '../../quran/presentation/sura_reader_screen.dart';
+import '../../quran/domain/quran_models.dart';
 import 'adhkar_home_screen.dart';
 
 /// الشاشة اللي تتفتح لما المستخدم يضغط على إشعار (أو null لو مالوش شاشة).
@@ -79,11 +79,7 @@ class AyahLinkScreen extends StatelessWidget {
         final data = snap.data;
         if (data != null) {
           final count = data.sura(sura).ayaCount;
-          return SuraReaderScreen(
-            data: data,
-            sura: sura,
-            initialAya: aya.clamp(1, count),
-          );
+          return readerFor(data, QuranPosition(sura, aya.clamp(1, count)));
         }
         return Scaffold(
           appBar: AppBar(title: Text(tr('المصحف'))),

@@ -49,6 +49,7 @@ class SettingsService extends ChangeNotifier {
   static const _kQuranFontSize = 'quran_font_size';
   static const _kQuranShowTafsir = 'quran_show_tafsir';
   static const _kQuranLastPage = 'quran_last_page';
+  static const _kQuranPageMode = 'quran_page_mode';
   static const _kKhatmaStart = 'khatma_start';
   static const _kKhatmaDays = 'khatma_days';
   static const _kKhatmaLastPage = 'khatma_last_page';
@@ -266,6 +267,14 @@ class SettingsService extends ChangeNotifier {
 
   /// آخر صفحة اتفتحت في عرض المصحف بالصفحات.
   int get quranLastPage => _prefs.getInt(_kQuranLastPage) ?? 1;
+
+  /// طريقة القراية: صفحات المصحف زي المطبوع (الافتراضي)، أو آيات متصلة.
+  bool get quranPageMode => _prefs.getBool(_kQuranPageMode) ?? true;
+
+  Future<void> setQuranPageMode(bool v) async {
+    await _prefs.setBool(_kQuranPageMode, v);
+    notifyListeners();
+  }
   Future<void> setQuranLastPage(int v) => _prefs.setInt(_kQuranLastPage, v);
 
   // ---------- الختمة ----------

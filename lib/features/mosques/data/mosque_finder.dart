@@ -50,49 +50,69 @@ class MosqueFinder {
     }
   }
 
+  /// بنسأل كل السيرفرات مع بعض، وأول رد سليم هو اللي بناخده؛ كده المستخدم
+  /// بيستنى أسرع سيرفر بس بدل ما يستنى كل واحد يفشل ورا التاني.
   static Future<List<Mosque>> _query(
     http.Client c,
     double lat,
     double lng,
     int radius,
-  ) async {
+  ) {
+    final done = Completer<List<Mosque>>();
+    var left = endpoints.length;
     var offline = 0;
     int? lastStatus;
-    for (final url in endpoints) {
-      try {
-        final res = await c
-            .post(
-              url,
-              headers: {'User-Agent': 'AlSalah-app (com.ahmedsabry.alsalah)'},
-              body: {'data': overpassQuery(lat, lng, radius)},
-            )
-            .timeout(_perServerTimeout);
-        lastStatus = res.statusCode;
-        // بعض السيرفرات بترجع صفحة HTML بدل JSON لما تكون مشغولة.
-        final body = utf8.decode(res.bodyBytes, allowMalformed: true);
-        if (res.statusCode != 200 || !body.trimLeft().startsWith('{')) {
-          continue;
-        }
-        // السيرفر المضغوط بيرجع 200 وقايمة فاضية ومعاها "remark" فيها الخطأ
-        // (زي انتهاء الوقت)، فده مش معناه إن مفيش مساجد.
-        if (overpassHasError(body)) continue;
-        return parseOverpass(body, lat, lng);
-      } on SocketException {
-        offline++;
-      } on TimeoutException {
-        // السيرفر بطيء، نجرّب اللي بعده.
-      } on http.ClientException {
-        offline++;
-      } on FormatException {
-        // رد مش مفهوم، نجرّب اللي بعده.
+
+    void finishOne() {
+      left--;
+      if (left > 0 || done.isCompleted) return;
+      if (offline == endpoints.length) {
+        done.completeError(
+          MosqueFinderException(tr('مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.')),
+        );
+      } else if (lastStatus != null && lastStatus != 200) {
+        done.completeError(MosqueFinderException(
+          trf('سيرفرات خريطة المساجد مضغوطة دلوقتي ({0}). جرّب تاني بعد شوية.', [lastStatus]),
+        ));
+      } else {
+        done.completeError(MosqueFinderException(
+          tr('سيرفرات خريطة المساجد مش بترد دلوقتي. جرّب تاني بعد شوية.'),
+        ));
       }
     }
-    if (offline == endpoints.length) {
-      throw MosqueFinderException(tr('مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.'));
+
+    for (final url in endpoints) {
+      () async {
+        try {
+          final res = await c
+              .post(
+                url,
+                headers: {'User-Agent': 'AlSalah-app (com.ahmedsabry.alsalah)'},
+                body: {'data': overpassQuery(lat, lng, radius)},
+              )
+              .timeout(_perServerTimeout);
+          lastStatus = res.statusCode;
+          // بعض السيرفرات بترجع صفحة HTML بدل JSON لما تكون مشغولة.
+          final body = utf8.decode(res.bodyBytes, allowMalformed: true);
+          if (res.statusCode != 200 || !body.trimLeft().startsWith('{')) return;
+          // السيرفر المضغوط بيرجع 200 وقايمة فاضية ومعاها "remark" فيها الخطأ
+          // (زي انتهاء الوقت)، فده مش معناه إن مفيش مساجد.
+          if (overpassHasError(body)) return;
+          final list = parseOverpass(body, lat, lng);
+          if (!done.isCompleted) done.complete(list);
+        } on SocketException {
+          offline++;
+        } on TimeoutException {
+          // السيرفر بطيء.
+        } on http.ClientException {
+          offline++;
+        } on FormatException {
+          // رد مش مفهوم.
+        } finally {
+          finishOne();
+        }
+      }();
     }
-    if (lastStatus != null && lastStatus != 200) {
-      throw MosqueFinderException(trf('سيرفرات خريطة المساجد مضغوطة دلوقتي ({0}). جرّب تاني بعد شوية.', [lastStatus]));
-    }
-    throw MosqueFinderException(tr('سيرفرات خريطة المساجد مش بترد دلوقتي. جرّب تاني بعد شوية.'));
+    return done.future;
   }
 }

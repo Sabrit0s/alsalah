@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
+import 'page_reader_screen.dart';
+
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../audio/data/quran_player.dart';
@@ -257,6 +259,20 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
       );
   }
 
+  /// نفس المكان بس صفحات المصحف، والاختيار بيتحفظ.
+  void _switchToPages() {
+    final aya = _s.quranLastSura == _sura ? (_s.quranLastAya ?? 1) : 1;
+    _s.setQuranPageMode(true);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PageReaderScreen(
+          data: widget.data,
+          initialPosition: QuranPosition(_sura, aya),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -267,6 +283,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
       appBar: AppBar(
         title: Text(trf('سورة {0}', [sura.name])),
         actions: [
+          IconButton(
+            tooltip: tr('صفحات المصحف'),
+            icon: const Icon(Icons.auto_stories_outlined),
+            onPressed: _switchToPages,
+          ),
           IconButton(
             tooltip: tr('استمع للسورة'),
             icon: const Icon(Icons.headphones_outlined),

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
+import '../../../core/location/location_service.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -37,27 +37,19 @@ class _MosquesScreenState extends State<MosquesScreen> {
     if (_s.mosquesConsent) _load();
   }
 
+  /// دقة مكانك (لو اتحدد من الموبايل)، علشان ننبّه لو كانت ضعيفة.
+  LocationFix? _fix;
+
   Future<LatLng> _locate() async {
     try {
-      if (await Geolocator.isLocationServiceEnabled()) {
-        var perm = await Geolocator.checkPermission();
-        if (perm == LocationPermission.denied) {
-          perm = await Geolocator.requestPermission();
-        }
-        if (perm != LocationPermission.denied && perm != LocationPermission.deniedForever) {
-          final pos = await Geolocator.getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: Duration(seconds: 20),
-            ),
-          );
-          _usingSaved = false;
-          return LatLng(pos.latitude, pos.longitude);
-        }
-      }
+      final fix = await LocationService.current();
+      _fix = fix;
+      _usingSaved = false;
+      return LatLng(fix.latitude, fix.longitude);
     } catch (_) {
       // هنكمّل بالموقع المحفوظ.
     }
+    _fix = null;
     if (_s.hasLocation) {
       _usingSaved = true;
       return LatLng(_s.latitude!, _s.longitude!);
@@ -336,8 +328,10 @@ class _MosquesScreenState extends State<MosquesScreen> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Text(
                 _usingSaved
-                    ? tr('المسافات من موقعك المحفوظ في الإعدادات، مش من مكانك دلوقتي.')
-                    : tr('المسافات في خط مستقيم من مكانك.'),
+                    ? tr('الموبايل ما عرفش يحدد مكانك دلوقتي، فالمسافات من موقعك المحفوظ في الإعدادات.')
+                    : (_fix != null && (_fix!.approximate || _fix!.accuracyMeters > 500))
+                        ? tr('مكانك متحدد بشكل تقريبي، فالمسافات ممكن تكون مش مظبوطة. اسمح بالموقع الدقيق من إعدادات التطبيق.')
+                        : tr('المسافات في خط مستقيم من مكانك.'),
                 style: theme.textTheme.bodySmall,
               ),
             );
