@@ -1,0 +1,69 @@
+# بيحمّل تسجيلين لأذان الحرم المكي من Wikimedia Commons (CC BY 3.0)،
+# وبياخد الصوت بس، ويقصّ الأذان، ويظبط مستوى الصوت (-16 LUFS)،
+# ويحفظ MP3 أحادي لأندرويد وCAF (أول 30 ثانية) لـ iOS.
+# بيشتغل يدوي، أو لوحده لما الملف ده يتعدّل على فرع feature/haram-adhan.
+name: Fetch Haram adhan (Wikimedia Commons)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/haram-adhan]
+    paths: [.github/workflows/fetch-haram-adhan.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download, check license, convert
+        run: |
+          set -e
+          mkdir -p /tmp/haram
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          files = {
+            'makkah_2013': 'File:Adhan, Great Mosque of Mecca - Jan 21, 2013.webm',
+            'makkah_maghrib_2012': 'File:Maghrib Adhan at the Masjid al Haram, Mecca - 25 Feb, 2012.webm',
+          }
+          meta = {}
+          for key, title in files.items():
+              q = urllib.parse.urlencode({'action': 'query', 'titles': title, 'prop': 'imageinfo',
+                  'iiprop': 'url|extmetadata|size|sha1', 'format': 'json'})
+              req = urllib.request.Request('https://commons.wikimedia.org/w/api.php?' + q,
+                  headers={'User-Agent': 'AlSalah-app-content-fetch'})
+              page = next(iter(json.load(urllib.request.urlopen(req))['query']['pages'].values()))
+              info = page['imageinfo'][0]
+              em = info['extmetadata']
+              m = {k: em.get(k, {}).get('value') for k in ['LicenseShortName', 'LicenseUrl', 'Artist', 'ImageDescription', 'DateTimeOriginal', 'Credit']}
+              m['url'] = info['url']; m['page'] = info['descriptionurl']; m['sha1'] = info['sha1']; m['size'] = info['size']
+              meta[key] = m
+              print(key, json.dumps(m, ensure_ascii=False))
+              req = urllib.request.Request(info['url'], headers={'User-Agent': 'AlSalah-app-content-fetch'})
+              open(f'/tmp/haram/{key}.webm', 'wb').write(urllib.request.urlopen(req).read())
+          json.dump(meta, open('content/adhan/haram_sources.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          for k in makkah_2013 makkah_maghrib_2012; do
+            ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/haram/$k.webm
+            ffmpeg -v error -i /tmp/haram/$k.webm -af silencedetect=noise=-35dB:d=1.5 -f null - 2>&1 | grep -E "silence_(start|end)" | head -40 || true
+          done
+          # القصّ: 2013 من غير أول 6 ثواني؛ مغرب 2012 من 1:52 لـ 4:56 (الأذان بس).
+          ffmpeg -v error -y -ss 6 -i /tmp/haram/makkah_2013.webm -vn -ac 1 -ar 44100 -af loudnorm=I=-16:TP=-1.5:LRA=11 -b:a 64k android/app/src/main/res/raw/adhan_haram_1.mp3
+          ffmpeg -v error -y -ss 112 -to 296 -i /tmp/haram/makkah_maghrib_2012.webm -vn -ac 1 -ar 44100 -af loudnorm=I=-16:TP=-1.5:LRA=11 -b:a 64k android/app/src/main/res/raw/adhan_haram_2.mp3
+          for n in 1 2; do
+            ffmpeg -v error -y -i android/app/src/main/res/raw/adhan_haram_$n.mp3 -t 29.5 -ar 22050 -ac 1 -c:a adpcm_ima_qt ios/Runner/Sounds/adhan_haram_$n.caf
+            ffprobe -v error -show_entries format=duration -of csv=p=0 android/app/src/main/res/raw/adhan_haram_$n.mp3
+            ffmpeg -v error -i android/app/src/main/res/raw/adhan_haram_$n.mp3 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
+          done
+          ls -la android/app/src/main/res/raw ios/Runner/Sounds
+      - name: Commit
+        run: |
+          git config user.name "Ahmed Sabry"
+          git config user.email "Sabrit0s@users.noreply.github.com"
+          git add content/adhan/haram_sources.json android/app/src/main/res/raw/adhan_haram_*.mp3 ios/Runner/Sounds/adhan_haram_*.caf
+          git commit -m "Add Haram adhan recordings from Wikimedia Commons (CC BY 3.0)"
+          git push
