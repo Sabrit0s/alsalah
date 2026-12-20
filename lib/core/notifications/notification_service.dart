@@ -18,6 +18,7 @@ import '../../features/reminders/domain/dhikr_reminder_plan.dart';
 import '../content/content_repository.dart';
 import '../settings/settings_service.dart';
 import '../text/personalize.dart';
+import '../i18n/tr.dart';
 
 /// ساعة أذكار الصباح والمساء لو مفيش موقع (مفيش فجر وعصر نحسب منهم).
 const int kMorningAdhkarHour = 7;
@@ -50,28 +51,28 @@ class NotificationService {
 
   bool _initialized = false;
 
-  static const _prayerChannel = AndroidNotificationDetails(
+  static AndroidNotificationDetails get _prayerChannel => AndroidNotificationDetails(
     'prayer_times',
-    'مواقيت الصلاة',
-    channelDescription: 'تنبيه قبل الأذان وعند دخول وقت الصلاة',
+    tr('مواقيت الصلاة'),
+    channelDescription: tr('تنبيه قبل الأذان وعند دخول وقت الصلاة'),
     importance: Importance.high,
     priority: Priority.high,
   );
 
-  static const _reminderChannel = AndroidNotificationDetails(
+  static AndroidNotificationDetails get _reminderChannel => AndroidNotificationDetails(
     'reminders',
-    'التذكيرات',
-    channelDescription: 'أذكار الصباح والمساء وتذكير الجمعة',
+    tr('التذكيرات'),
+    channelDescription: tr('أذكار الصباح والمساء وتذكير الجمعة'),
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,
   );
 
-  static const _prayerDetails = NotificationDetails(
+  static NotificationDetails get _prayerDetails => NotificationDetails(
     android: _prayerChannel,
     iOS: DarwinNotificationDetails(),
   );
 
-  static const _reminderDetails = NotificationDetails(
+  static NotificationDetails get _reminderDetails => NotificationDetails(
     android: _reminderChannel,
     iOS: DarwinNotificationDetails(),
   );
@@ -192,16 +193,16 @@ class NotificationService {
               essential.add(_Planned(
                 id: base + i * 2,
                 at: t.subtract(Duration(minutes: mins)),
-                title: 'اقترب أذان $name',
-                body: '${p.vocative}باقي $mins دقايق على أذان $name 🕌',
+                title: trf('اقترب أذان {0}', [name]),
+                body: trf('{0}باقي {1} دقايق على أذان {2} 🕌', [p.vocative, mins, name]),
                 details: _prayerDetails,
               ));
             }
             essential.add(_Planned(
               id: base + i * 2 + 1,
               at: t,
-              title: 'حان الآن موعد أذان $name',
-              body: '${p.vocative}حيّ على الصلاة 🕌',
+              title: trf('حان الآن موعد أذان {0}', [name]),
+              body: trf('{0}حيّ على الصلاة 🕌', [p.vocative]),
               details: prayer == Prayer.fajr ? fajrDetails : adhanDetails,
             ));
             i++;
@@ -221,16 +222,16 @@ class NotificationService {
           essential.add(_Planned(
             id: base + 26,
             at: times.fajr.subtract(const Duration(minutes: kSuhoorReminderMinutes)),
-            title: 'السحور',
-            body: '${p.vocative}باقي ${kSuhoorReminderMinutes - kImsakMinutesBeforeFajr} دقيقة على الإمساك 🌙',
+            title: tr('السحور'),
+            body: trf('{0}باقي {1} دقيقة على الإمساك 🌙', [p.vocative, kSuhoorReminderMinutes - kImsakMinutesBeforeFajr]),
             details: _reminderDetails,
             payload: kPayloadImsakiya,
           ));
           essential.add(_Planned(
             id: base + 27,
             at: times.maghrib.subtract(const Duration(minutes: kIftarReminderMinutes)),
-            title: 'الفطار',
-            body: '${p.vocative}باقي $kIftarReminderMinutes دقايق على المغرب 🍽️',
+            title: tr('الفطار'),
+            body: trf('{0}باقي {1} دقايق على المغرب 🍽️', [p.vocative, kIftarReminderMinutes]),
             details: _reminderDetails,
             payload: kPayloadImsakiya,
           ));
@@ -241,7 +242,7 @@ class NotificationService {
           essential.add(_Planned(
             id: base + 30,
             at: DateTime(date.year, date.month, date.day, 11),
-            title: 'دعوة في يوم الجمعة',
+            title: tr('دعوة في يوم الجمعة'),
             body: p.pick(male: d.fridayTextMale, female: d.fridayTextFemale),
             details: _reminderDetails,
           ));
@@ -276,8 +277,8 @@ class NotificationService {
         essential.add(_Planned(
           id: day * 100 + 25,
           at: at,
-          title: 'ورد الختمة',
-          body: '${p.vocative}وردك النهارده من صفحة ${wird.$1} لـ ${wird.$2} 📖',
+          title: tr('ورد الختمة'),
+          body: trf('{0}وردك النهارده من صفحة {1} لـ {2} 📖', [p.vocative, wird.$1, wird.$2]),
           details: _reminderDetails,
           payload: kPayloadKhatma,
         ));
@@ -295,7 +296,7 @@ class NotificationService {
         essential.add(_Planned(
           id: day * 100 + 28,
           at: DateTime(date.year, date.month, date.day, kFastReminderHour),
-          title: 'صيام ${kind.title}',
+          title: trf('صيام {0}', [kind.title]),
           body: fastReminderText(tomorrow, kind, female: p.gender == Gender.female),
           details: _reminderDetails,
           payload: kPayloadFasting,
@@ -340,11 +341,11 @@ class NotificationService {
     }
   }
 
-  static const _dhikrDetails = NotificationDetails(
+  static NotificationDetails get _dhikrDetails => NotificationDetails(
     android: AndroidNotificationDetails(
       'dhikr_reminders',
-      'تذكير بالذكر',
-      channelDescription: 'ذكر قصير زي سبحان الله والله أكبر كل فترة تختارها',
+      tr('تذكير بالذكر'),
+      channelDescription: tr('ذكر قصير زي سبحان الله والله أكبر كل فترة تختارها'),
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
     ),
@@ -363,9 +364,8 @@ class NotificationService {
           _Planned(
             id: base + 20,
             at: morning,
-            title: 'أذكار الصباح',
-            body: 'صباح الخير${p.trailingName}، '
-                '${p.pick(male: 'متنساش', female: 'متنسيش')} أذكار الصباح ☀️',
+            title: tr('أذكار الصباح'),
+            body: trf('صباح الخير{0}، {1} أذكار الصباح ☀️', [p.trailingName, p.pick(male: tr('متنساش'), female: tr('متنسيش'))]),
             details: _reminderDetails,
             payload: kPayloadMorning,
           ),
@@ -373,8 +373,8 @@ class NotificationService {
           _Planned(
             id: base + 21,
             at: evening,
-            title: 'أذكار المساء',
-            body: 'مساء الخير${p.trailingName}، وقت أذكار المساء 🌙',
+            title: tr('أذكار المساء'),
+            body: trf('مساء الخير{0}، وقت أذكار المساء 🌙', [p.trailingName]),
             details: _reminderDetails,
             payload: kPayloadEvening,
           ),
@@ -395,7 +395,7 @@ class NotificationService {
               // 70..93 في كل يوم (أقصى حاجة 24 تذكير، كل نص ساعة).
               id: day * 100 + 70 + DhikrReminderPlan.indexInDay(t),
               at: t,
-              title: 'اذكر الله',
+              title: tr('اذكر الله'),
               body: kShortDhikr[i],
               details: _dhikrDetails,
               payload: '$kPayloadTasbihPrefix$i',
@@ -426,14 +426,14 @@ class NotificationService {
             return _Planned(
               id: day * 100 + 94 + k,
               at: DateTime(date.year, date.month, date.day, slots[k] ~/ 60, slots[k] % 60),
-              title: h.grade.isEmpty ? 'حديث وشرحه' : 'حديث وشرحه (${h.grade})',
+              title: h.grade.isEmpty ? tr('حديث وشرحه') : trf('حديث وشرحه ({0})', [h.grade]),
               body: h.text,
               payload: '$kPayloadHadithPrefix${h.id}',
               details: NotificationDetails(
                 android: AndroidNotificationDetails(
                   'hadith_reminders',
-                  'حديث وشرحه',
-                  channelDescription: 'حديث شريف في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح',
+                  tr('حديث وشرحه'),
+                  channelDescription: tr('حديث شريف في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح'),
                   importance: Importance.defaultImportance,
                   priority: Priority.defaultPriority,
                   styleInformation: BigTextStyleInformation(h.text),
@@ -476,8 +476,8 @@ class NotificationService {
             details: NotificationDetails(
               android: AndroidNotificationDetails(
                 'ayah_reminders',
-                'تذكير بآية',
-                channelDescription: 'آية من القرآن كل فترة تختارها',
+                tr('تذكير بآية'),
+                channelDescription: tr('آية من القرآن كل فترة تختارها'),
                 importance: Importance.defaultImportance,
                 priority: Priority.defaultPriority,
                 styleInformation: BigTextStyleInformation(text),
@@ -529,11 +529,11 @@ class NotificationService {
       case AdhanSoundKind.system:
         return _prayerDetails;
       case AdhanSoundKind.silent:
-        return const NotificationDetails(
+        return NotificationDetails(
           android: AndroidNotificationDetails(
             'prayer_adhan_silent',
-            'الأذان (اهتزاز بس)',
-            channelDescription: 'تنبيه دخول وقت الصلاة من غير صوت',
+            tr('الأذان (اهتزاز بس)'),
+            channelDescription: tr('تنبيه دخول وقت الصلاة من غير صوت'),
             importance: Importance.high,
             priority: Priority.high,
             playSound: false,
@@ -547,8 +547,8 @@ class NotificationService {
         return NotificationDetails(
           android: AndroidNotificationDetails(
             useFajr ? 'prayer_adhan_${sound.id}_fajr' : 'prayer_adhan_${sound.id}',
-            useFajr ? 'أذان الفجر: ${sound.name}' : 'الأذان: ${sound.name}',
-            channelDescription: 'تنبيه دخول وقت الصلاة بصوت الأذان',
+            useFajr ? trf('أذان الفجر: {0}', [sound.name]) : trf('الأذان: {0}', [sound.name]),
+            channelDescription: tr('تنبيه دخول وقت الصلاة بصوت الأذان'),
             importance: Importance.high,
             priority: Priority.high,
             sound: RawResourceAndroidNotificationSound(file),
@@ -564,7 +564,7 @@ class NotificationService {
     await init();
     await _plugin.show(
       id: 998,
-      title: 'تجربة صوت الأذان',
+      title: tr('تجربة صوت الأذان'),
       body: sound.name,
       notificationDetails: adhanNotificationDetails(sound),
     );
@@ -575,7 +575,7 @@ class NotificationService {
     await init();
     await _plugin.show(
       id: 999,
-      title: 'الصلاح',
+      title: tr('الصلاح'),
       body: body,
       notificationDetails: _reminderDetails,
     );

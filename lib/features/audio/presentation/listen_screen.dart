@@ -12,6 +12,7 @@ import 'listen_flow.dart';
 import '../domain/playlist.dart';
 import 'player_bar.dart';
 import 'playlists_screen.dart';
+import '../../../core/i18n/tr.dart';
 
 /// الاستماع: تختار الشيخ، وبعدين السورة، وتسمعها أو تنزّلها لوحدها.
 class ListenScreen extends StatefulWidget {
@@ -29,10 +30,10 @@ class _ListenScreenState extends State<ListenScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الاستماع'),
+        title: Text(tr('الاستماع')),
         actions: [
           IconButton(
-            tooltip: 'التحميلات والإعدادات',
+            tooltip: tr('التحميلات والإعدادات'),
             icon: const Icon(Icons.download_for_offline_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
@@ -62,11 +63,11 @@ class _ListenScreenState extends State<ListenScreen> {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.queue_music, color: AppColors.gold),
-                  title: const Text(
-                    'قوايم التشغيل',
+                  title: Text(
+                    tr('قوايم التشغيل'),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: const Text('تنزيلاتي، وقوايم بتعملها بنفسك'),
+                  subtitle: Text(tr('تنزيلاتي، وقوايم بتعملها بنفسك')),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -78,7 +79,7 @@ class _ListenScreenState extends State<ListenScreen> {
               const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
-                  hintText: 'دوّر على شيخ (${all.length} شيخ)',
+                  hintText: trf('دوّر على شيخ ({0} شيخ)', [all.length]),
                   prefixIcon: const Icon(Icons.search),
                   border: const OutlineInputBorder(),
                 ),
@@ -86,10 +87,10 @@ class _ListenScreenState extends State<ListenScreen> {
               ),
               const SizedBox(height: 12),
               if (reciters.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'مفيش شيخ بالاسم ده',
+                    tr('مفيش شيخ بالاسم ده'),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -115,8 +116,7 @@ class _ListenScreenState extends State<ListenScreen> {
                 ),
               const SizedBox(height: 12),
               Text(
-                'كل سورة بتتحمّل لوحدها مرة واحدة، وبعدها تسمعها من غير إنترنت. '
-                'مش لازم تنزّل المصحف كله.',
+                tr('كل سورة بتتحمّل لوحدها مرة واحدة، وبعدها تسمعها من غير إنترنت. مش لازم تنزّل المصحف كله.'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -220,19 +220,18 @@ class _ReciterSurasScreenState extends State<ReciterSurasScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف سورة ${s.name}'),
+        title: Text(trf('حذف سورة {0}', [s.name])),
         content: Text(
-          'هتتمسح تلاوة سورة ${s.name} بصوت ${_r.name} من الموبايل، '
-          'وتقدر تنزّلها تاني بعدين.',
+          trf('هتتمسح تلاوة سورة {0} بصوت {1} من الموبايل، وتقدر تنزّلها تاني بعدين.', [s.name, _r.name]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(tr('إلغاء')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(tr('حذف')),
           ),
         ],
       ),
@@ -287,9 +286,9 @@ class _ReciterSurasScreenState extends State<ReciterSurasScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             TextField(
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 prefixIcon: Icon(Icons.search),
-                                hintText: 'دوّر على سورة',
+                                hintText: tr('دوّر على سورة'),
                                 border: OutlineInputBorder(),
                                 isDense: true,
                               ),
@@ -298,9 +297,8 @@ class _ReciterSurasScreenState extends State<ReciterSurasScreen> {
                             const SizedBox(height: 8),
                             Text(
                               readyCount == 0
-                                  ? 'اضغط على أي سورة تسمعها، أو على زرار التحميل تنزّلها.'
-                                  : 'متحمّل عندك ${toArabicDigits(readyCount)} سورة. '
-                                        'اضغط مطوّل على سورة تضيفها لقايمة تشغيل.',
+                                  ? tr('اضغط على أي سورة تسمعها، أو على زرار التحميل تنزّلها.')
+                                  : trf('متحمّل عندك {0} سورة. اضغط مطوّل على سورة تضيفها لقايمة تشغيل.', [toArabicDigits(readyCount)]),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.secondary,
                               ),
@@ -363,17 +361,17 @@ class _SuraRow extends StatelessWidget {
     final theme = Theme.of(context);
     final job = this.job;
     final status = job != null
-        ? 'بيتحمّل ${(job.progress * 100).toStringAsFixed(0)}%'
+        ? trf('بيتحمّل {0}%', [(job.progress * 100).toStringAsFixed(0)])
         : _complete
-        ? 'متحمّلة'
+        ? tr('متحمّلة')
         : ready > 0
-        ? 'متحمّل ${toArabicDigits(ready)} من ${toArabicDigits(sura.ayaCount)} آية'
+        ? trf('متحمّل {0} من {1} آية', [toArabicDigits(ready), toArabicDigits(sura.ayaCount)])
         : formatMegabytes(bytes);
 
     final Widget trailing;
     if (job != null) {
       trailing = IconButton(
-        tooltip: 'إيقاف التحميل',
+        tooltip: tr('إيقاف التحميل'),
         onPressed: () => onCancel(job),
         icon: Stack(
           alignment: Alignment.center,
@@ -393,13 +391,13 @@ class _SuraRow extends StatelessWidget {
       );
     } else if (_complete) {
       trailing = IconButton(
-        tooltip: 'حذف السورة',
+        tooltip: tr('حذف السورة'),
         onPressed: onDelete,
         icon: const Icon(Icons.delete_outline),
       );
     } else {
       trailing = IconButton(
-        tooltip: ready > 0 ? 'كمّل التحميل' : 'تحميل السورة',
+        tooltip: ready > 0 ? tr('كمّل التحميل') : tr('تحميل السورة'),
         onPressed: onDownload,
         icon: const Icon(Icons.download_outlined),
       );
@@ -415,8 +413,8 @@ class _SuraRow extends StatelessWidget {
           style: theme.textTheme.labelLarge,
         ),
       ),
-      title: Text('سورة ${sura.name}'),
-      subtitle: Text('${toArabicDigits(sura.ayaCount)} آية · $status'),
+      title: Text(trf('سورة {0}', [sura.name])),
+      subtitle: Text(trf('{0} آية · {1}', [toArabicDigits(sura.ayaCount), status])),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

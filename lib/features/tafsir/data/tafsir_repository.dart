@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show rootBundle;
+import '../../../core/i18n/tr.dart';
 
 /// مصدر نص بيتعرض جنب الآية (تفسير أو ترجمة)، منقول حرفيًا من Tanzil.net.
 enum TafsirSource {
@@ -13,10 +14,12 @@ enum TafsirSource {
     'Saheeh International (عن Tanzil.net)',
   );
 
-  const TafsirSource(this.asset, this.title, this.credit);
+  const TafsirSource(this.asset, this._title, this._credit);
   final String asset;
-  final String title;
-  final String credit;
+  final String _title;
+  String get title => tr(_title);
+  final String _credit;
+  String get credit => tr(_credit);
 }
 
 /// بيقرا التفسير والترجمة من ملفات التطبيق (من غير إنترنت)، مرة واحدة.

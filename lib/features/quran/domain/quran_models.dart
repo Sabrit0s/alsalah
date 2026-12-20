@@ -1,14 +1,24 @@
+import '../../../core/i18n/tr.dart';
 /// بيانات سورة من ملف Tanzil (quran-data.xml).
 class Sura {
   const Sura({
     required this.index,
-    required this.name,
+    required String name,
     required this.ayaCount,
     required this.isMeccan,
-  });
+    this.tName = '',
+  }) : arName = name;
 
   final int index;
-  final String name;
+
+  /// الاسم العربي زي ما هو في Tanzil (ده اللي بيظهر في المصحف نفسه).
+  final String arName;
+
+  /// الاسم بالحروف اللاتينية من Tanzil (tname)، للواجهة الإنجليزي.
+  final String tName;
+
+  /// الاسم اللي بيظهر في الواجهة حسب اللغة.
+  String get name => AppLang.isEnglish && tName.isNotEmpty ? tName : arName;
   final int ayaCount;
   final bool isMeccan;
 }
@@ -43,7 +53,11 @@ class QuranSearchHit {
 }
 
 /// الأرقام العربية: 12 ← ١٢
-String toArabicDigits(int n) {
+/// الأرقام بالعربي في الواجهة العربي، وبالإنجليزي في الواجهة الإنجليزي.
+String toArabicDigits(int n) => AppLang.isEnglish ? '$n' : quranDigits(n);
+
+/// أرقام عربية دايمًا (لعلامات نهاية الآية جوه نص المصحف).
+String quranDigits(int n) {
   const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   return n.toString().split('').map((c) => digits[int.parse(c)]).join();
 }

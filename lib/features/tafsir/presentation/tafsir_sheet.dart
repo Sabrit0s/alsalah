@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/tafsir_repository.dart';
+import '../../../core/i18n/tr.dart';
 
 /// ورقة تفسير آية: نص الآية، والتفسير الميسر، والترجمة الإنجليزية.
 Future<void> showTafsirSheet(
@@ -33,13 +34,13 @@ Future<void> showTafsirSheet(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
               Text(
-                'سورة $suraName — آية ${toArabicDigits(aya)}',
+                trf('سورة {0} — آية {1}', [suraName, toArabicDigits(aya)]),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
               Text(
-                '$ayaText ﴿${toArabicDigits(aya)}﴾',
+                '$ayaText ﴿${quranDigits(aya)}﴾',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontFamily: AppFonts.quran, fontSize: 24, height: 2),
               ),
@@ -82,7 +83,7 @@ class _Section extends StatelessWidget {
         Directionality(
           textDirection: ltr ? TextDirection.ltr : TextDirection.rtl,
           child: SelectableText(
-            text ?? 'مش موجود',
+            text ?? tr('مش موجود'),
             textAlign: ltr ? TextAlign.left : TextAlign.justify,
             style: TextStyle(fontSize: ltr ? 16 : 18, height: 1.8),
           ),

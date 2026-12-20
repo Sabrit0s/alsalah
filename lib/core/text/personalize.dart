@@ -1,4 +1,5 @@
 import '../settings/settings_service.dart';
+import '../i18n/tr.dart';
 
 /// صياغة النصوص حسب اسم المستخدم ونوعه.
 ///
@@ -17,10 +18,10 @@ class Personalize {
   bool get hasName => name != null && name!.trim().isNotEmpty;
 
   /// "يا أحمد، " أو "" لو مفيش اسم.
-  String get vocative => hasName ? 'يا ${name!.trim()}، ' : '';
+  String get vocative => hasName ? trf('يا {0}، ', [name!.trim()]) : '';
 
   /// " يا أحمد" (بمسافة في الأول) أو "" لو مفيش اسم.
-  String get trailingName => hasName ? ' يا ${name!.trim()}' : '';
+  String get trailingName => hasName ? trf(' يا {0}', [name!.trim()]) : '';
 
   /// يختار الصيغة المناسبة للنوع. لو النوع مش محدد يرجع [neutral] أو صيغة المذكر.
   String pick({required String male, required String female, String? neutral}) {

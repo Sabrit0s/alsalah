@@ -1,6 +1,7 @@
 import 'package:hijri/hijri_calendar.dart';
 
 import '../../quran/domain/quran_models.dart' show toArabicDigits;
+import '../../../core/i18n/tr.dart';
 
 /// التاريخ الهجري محسوب بتقويم أم القرى (جداول مكتبة hijri)، أوفلاين بالكامل.
 /// الحساب ممكن يفرق يوم عن الرؤية المعلنة، فالمستخدم يقدر يظبطه
@@ -13,56 +14,56 @@ const int kHijriAdjustRange = 2;
 const int kHijriMinYear = 1356;
 const int kHijriMaxYear = 1500;
 
-const List<String> hijriMonthNames = [
-  'محرم',
-  'صفر',
-  'ربيع الأول',
-  'ربيع الآخر',
-  'جمادى الأولى',
-  'جمادى الآخرة',
-  'رجب',
-  'شعبان',
-  'رمضان',
-  'شوال',
-  'ذو القعدة',
-  'ذو الحجة',
+List<String> get hijriMonthNames => [
+  tr('محرم'),
+  tr('صفر'),
+  tr('ربيع الأول'),
+  tr('ربيع الآخر'),
+  tr('جمادى الأولى'),
+  tr('جمادى الآخرة'),
+  tr('رجب'),
+  tr('شعبان'),
+  tr('رمضان'),
+  tr('شوال'),
+  tr('ذو القعدة'),
+  tr('ذو الحجة'),
 ];
 
-const List<String> gregorianMonthNames = [
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
+List<String> get gregorianMonthNames => [
+  tr('يناير'),
+  tr('فبراير'),
+  tr('مارس'),
+  tr('أبريل'),
+  tr('مايو'),
+  tr('يونيو'),
+  tr('يوليو'),
+  tr('أغسطس'),
+  tr('سبتمبر'),
+  tr('أكتوبر'),
+  tr('نوفمبر'),
+  tr('ديسمبر'),
 ];
 
 /// بالترتيب بتاع `DateTime.weekday` (الاثنين = 1).
-const List<String> weekdayNames = [
-  'الاثنين',
-  'الثلاثاء',
-  'الأربعاء',
-  'الخميس',
-  'الجمعة',
-  'السبت',
-  'الأحد',
+List<String> get weekdayNames => [
+  tr('الاثنين'),
+  tr('الثلاثاء'),
+  tr('الأربعاء'),
+  tr('الخميس'),
+  tr('الجمعة'),
+  tr('السبت'),
+  tr('الأحد'),
 ];
 
 /// أيام الأسبوع في رأس التقويم، والأسبوع بيبدأ بالسبت.
-const List<String> weekHeaderFromSaturday = [
-  'سبت',
-  'أحد',
-  'اثنين',
-  'ثلاثاء',
-  'أربعاء',
-  'خميس',
-  'جمعة',
+List<String> get weekHeaderFromSaturday => [
+  tr('سبت'),
+  tr('أحد'),
+  tr('اثنين'),
+  tr('ثلاثاء'),
+  tr('أربعاء'),
+  tr('خميس'),
+  tr('جمعة'),
 ];
 
 class HijriDate {
@@ -117,17 +118,17 @@ int hijriMonthLength(int year, int month) =>
 
 /// المناسبات اللي بنعلّم عليها في التقويم.
 String? hijriOccasion(HijriDate d) => switch ((d.month, d.day)) {
-      (9, 1) => 'أول رمضان',
-      (10, 1) => 'عيد الفطر',
-      (12, 9) => 'يوم عرفة',
-      (12, 10) => 'عيد الأضحى',
+      (9, 1) => tr('أول رمضان'),
+      (10, 1) => tr('عيد الفطر'),
+      (12, 9) => tr('يوم عرفة'),
+      (12, 10) => tr('عيد الأضحى'),
       _ => null,
     };
 
 bool isRamadan(HijriDate d) => d.month == 9;
 
 String formatHijri(HijriDate d) =>
-    '${toArabicDigits(d.day)} ${d.monthName} ${toArabicDigits(d.year)} هـ';
+    trf('{0} {1} {2} هـ', [toArabicDigits(d.day), d.monthName, toArabicDigits(d.year)]);
 
 String formatGregorian(DateTime d) =>
     '${toArabicDigits(d.day)} ${gregorianMonthNames[d.month - 1]} ${toArabicDigits(d.year)}';
@@ -140,9 +141,9 @@ int leadingBlanksFromSaturday(DateTime firstDay) =>
 
 /// وصف التظبيط: التاريخ المعروض بيتأخر أو بيتقدم كام يوم.
 String hijriAdjustLabel(int days) => switch (clampHijriAdjust(days)) {
-      -2 => 'يومين لورا',
-      -1 => 'يوم لورا',
-      1 => 'يوم لقدام',
-      2 => 'يومين لقدام',
-      _ => 'بدون تظبيط',
+      -2 => tr('يومين لورا'),
+      -1 => tr('يوم لورا'),
+      1 => tr('يوم لقدام'),
+      2 => tr('يومين لقدام'),
+      _ => tr('بدون تظبيط'),
     };

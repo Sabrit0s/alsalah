@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+import '../../../core/i18n/tr.dart';
 
 /// ذكر واحد. النص منقول حرفيًا من المصدر بدون تعديل.
 class Dhikr {
@@ -60,9 +61,10 @@ enum AdhkarSection {
   afterPrayer('after_prayer', 'الأذكار بعد الصلاة', '🕌'),
   sleep('sleep', 'أذكار النوم', '🛏️');
 
-  const AdhkarSection(this.fileId, this.title, this.emoji);
+  const AdhkarSection(this.fileId, this._title, this.emoji);
   final String fileId;
-  final String title;
+  final String _title;
+  String get title => tr(_title);
   final String emoji;
 }
 

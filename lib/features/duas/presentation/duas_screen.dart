@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/duas_repository.dart';
 import 'names_screen.dart';
+import '../../../core/i18n/tr.dart';
 
 /// الأدعية: "حصن المسلم" كامل مقسّم أقسام، وأسماء الله الحسنى.
 class DuasScreen extends StatefulWidget {
@@ -27,8 +28,8 @@ class _DuasScreenState extends State<DuasScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('الأدعية')),
-      body: FutureBuilder<List<DuaCategory>>(
+      appBar: AppBar(title: Text(tr('الأدعية'))),
+      body: Directionality(textDirection: TextDirection.rtl, child: FutureBuilder<List<DuaCategory>>(
         future: _future,
         builder: (context, snap) {
           final cats = snap.data;
@@ -41,8 +42,8 @@ class _DuasScreenState extends State<DuasScreen> {
                 color: AppColors.green,
                 child: ListTile(
                   leading: const Icon(Icons.auto_awesome, color: AppColors.gold),
-                  title: const Text(
-                    'أسماء الله الحسنى',
+                  title: Text(
+                    tr('أسماء الله الحسنى'),
                     style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700),
                   ),
                   trailing: const Icon(Icons.chevron_left, color: AppColors.gold),
@@ -53,8 +54,8 @@ class _DuasScreenState extends State<DuasScreen> {
               ),
               const SizedBox(height: 8),
               TextField(
-                decoration: const InputDecoration(
-                  hintText: 'دوّر على دعاء (زي: السفر، المطر، الكرب)',
+                decoration: InputDecoration(
+                  hintText: tr('دوّر على دعاء (زي: السفر، المطر، الكرب)'),
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                 ),
@@ -79,7 +80,7 @@ class _DuasScreenState extends State<DuasScreen> {
                   Card(
                     child: ExpansionTile(
                       title: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${toArabicDigits(c.chapters.length)} باب'),
+                      subtitle: Text(trf('{0} باب', [toArabicDigits(c.chapters.length)])),
                       children: [
                         for (final ch in c.chapters)
                           ListTile(
@@ -92,15 +93,14 @@ class _DuasScreenState extends State<DuasScreen> {
                   ),
               const SizedBox(height: 8),
               Text(
-                'من كتاب "حصن المسلم" للشيخ سعيد بن علي بن وهف القحطاني رحمه الله. '
-                'أذكار الصباح والمساء والنوم وبعد الصلاة في قسم الأذكار.',
+                tr('من كتاب "حصن المسلم" للشيخ سعيد بن علي بن وهف القحطاني رحمه الله. أذكار الصباح والمساء والنوم وبعد الصلاة في قسم الأذكار.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
             ],
           );
         },
-      ),
+      )),
     );
   }
 }
@@ -114,7 +114,7 @@ class DuaChapterScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(chapter.title)),
-      body: ListView(
+      body: Directionality(textDirection: TextDirection.rtl, child: ListView(
         padding: readableInsets(context, const EdgeInsets.all(16)),
         children: [
           for (final d in chapter.items)
@@ -136,13 +136,13 @@ class DuaChapterScreen extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: IconButton(
-                        tooltip: 'نسخ',
+                        tooltip: tr('نسخ'),
                         icon: const Icon(Icons.copy, size: 20),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: d.text));
                           ScaffoldMessenger.of(context)
                             ..hideCurrentSnackBar()
-                            ..showSnackBar(const SnackBar(content: Text('اتنسخ الدعاء')));
+                            ..showSnackBar(SnackBar(content: Text(tr('اتنسخ الدعاء'))));
                         },
                       ),
                     ),
@@ -151,7 +151,7 @@ class DuaChapterScreen extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../domain/zakat.dart';
+import '../../../core/i18n/tr.dart';
 
 /// حاسبة الزكاة: الفلوس والدهب والفضة والتجارة، مقارنة بالنصاب.
 /// الأسعار بيكتبها المستخدم، فمفيش إنترنت، والأرقام محفوظة على الموبايل بس.
@@ -55,7 +56,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
     _s.setZakatJson(_in.encode());
   }
 
-  Widget _field(String key, String label, double v, {String? hint, String suffix = 'جنيه'}) {
+  Widget _field(String key, String label, double v, {String? hint, String? suffix}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: TextField(
@@ -65,7 +66,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          suffixText: suffix,
+          suffixText: suffix ?? tr('جنيه'),
           border: const OutlineInputBorder(),
           isDense: true,
         ),
@@ -91,56 +92,54 @@ class _ZakatScreenState extends State<ZakatScreen> {
         );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حاسبة الزكاة'),
+        title: Text(tr('حاسبة الزكاة')),
         actions: [
-          IconButton(tooltip: 'امسح الأرقام', onPressed: _clear, icon: const Icon(Icons.restart_alt)),
+          IconButton(tooltip: tr('امسح الأرقام'), onPressed: _clear, icon: const Icon(Icons.restart_alt)),
         ],
       ),
       body: ListView(
         padding: readableInsets(context, const EdgeInsets.all(16)),
         children: [
           _ResultCard(result: r, basis: _in.basis),
-          section('أسعار النهارده'),
+          section(tr('أسعار النهارده')),
           Text(
-            'اكتب السعر من محل الدهب أو البنك، والتطبيق مش بيجيبه من النت.',
+            tr('اكتب السعر من محل الدهب أو البنك، والتطبيق مش بيجيبه من النت.'),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
-          _field('gp', 'سعر جرام الدهب عيار 24', _in.goldPrice24),
-          _field('sp', 'سعر جرام الفضة', _in.silverPrice),
+          _field('gp', tr('سعر جرام الدهب عيار 24'), _in.goldPrice24),
+          _field('sp', tr('سعر جرام الفضة'), _in.silverPrice),
           SegmentedButton<NisabBasis>(
-            segments: const [
-              ButtonSegment(value: NisabBasis.gold, label: Text('النصاب بالدهب (85 جم)')),
-              ButtonSegment(value: NisabBasis.silver, label: Text('بالفضة (595 جم)')),
+            segments: [
+              ButtonSegment(value: NisabBasis.gold, label: Text(tr('النصاب بالدهب (85 جم)'))),
+              ButtonSegment(value: NisabBasis.silver, label: Text(tr('بالفضة (595 جم)'))),
             ],
             selected: {_in.basis},
             onSelectionChanged: (v) => _changed(basis: v.first),
           ),
-          section('اللي عندك'),
-          _field('cash', 'فلوس كاش وفي البنك', _in.cash),
-          _field('g24', 'دهب عيار 24', _in.gold24, suffix: 'جم'),
-          _field('g21', 'دهب عيار 21', _in.gold21, suffix: 'جم'),
-          _field('g18', 'دهب عيار 18', _in.gold18, suffix: 'جم'),
-          _field('silver', 'فضة', _in.silverGrams, suffix: 'جم'),
-          _field('trade', 'بضاعة تجارة (بسعر البيع)', _in.tradeGoods),
-          _field('recv', 'فلوس ليك عند حد ومتوقع ترجع', _in.receivables),
-          section('اللي عليك'),
-          _field('debts', 'ديون لازم تتدفع دلوقتي', _in.debtsDue),
+          section(tr('اللي عندك')),
+          _field('cash', tr('فلوس كاش وفي البنك'), _in.cash),
+          _field('g24', tr('دهب عيار 24'), _in.gold24, suffix: tr('جم')),
+          _field('g21', tr('دهب عيار 21'), _in.gold21, suffix: tr('جم')),
+          _field('g18', tr('دهب عيار 18'), _in.gold18, suffix: tr('جم')),
+          _field('silver', tr('فضة'), _in.silverGrams, suffix: tr('جم')),
+          _field('trade', tr('بضاعة تجارة (بسعر البيع)'), _in.tradeGoods),
+          _field('recv', tr('فلوس ليك عند حد ومتوقع ترجع'), _in.receivables),
+          section(tr('اللي عليك')),
+          _field('debts', tr('ديون لازم تتدفع دلوقتي'), _in.debtsDue),
           const SizedBox(height: 8),
           Card(
             color: theme.colorScheme.surfaceContainerHighest,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'الزكاة ربع العشر (2.5%) لما المال يوصل النصاب ويعدّي عليه سنة هجرية كاملة. '
-                'في مسائل فيها خلاف، زي دهب الزينة والنصاب بالدهب ولا بالفضة، '
-                'فاسأل شيخ تثق فيه قبل ما تعتمد على الرقم ده.',
+                tr('الزكاة ربع العشر (2.5%) لما المال يوصل النصاب ويعدّي عليه سنة هجرية كاملة. في مسائل فيها خلاف، زي دهب الزينة والنصاب بالدهب ولا بالفضة، فاسأل شيخ تثق فيه قبل ما تعتمد على الرقم ده.'),
               ),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'الأرقام دي محفوظة على موبايلك بس.',
+            tr('الأرقام دي محفوظة على موبايلك بس.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
@@ -161,14 +160,14 @@ class _ResultCard extends StatelessWidget {
     final String headline;
     final String detail;
     if (!r.hasNisab) {
-      headline = 'اكتب سعر ${basis == NisabBasis.gold ? 'الدهب' : 'الفضة'} الأول';
-      detail = 'عشان نعرف النصاب بالجنيه.';
+      headline = trf('اكتب سعر {0} الأول', [basis == NisabBasis.gold ? tr('الدهب') : tr('الفضة')]);
+      detail = tr('عشان نعرف النصاب بالجنيه.');
     } else if (r.reachesNisab) {
-      headline = 'الزكاة: ${formatMoney(r.zakat)} جنيه';
-      detail = 'مالك ${formatMoney(r.total)} جنيه، والنصاب ${formatMoney(r.nisab)} جنيه.';
+      headline = trf('الزكاة: {0} جنيه', [formatMoney(r.zakat)]);
+      detail = trf('مالك {0} جنيه، والنصاب {1} جنيه.', [formatMoney(r.total), formatMoney(r.nisab)]);
     } else {
-      headline = 'مالك أقل من النصاب';
-      detail = 'مالك ${formatMoney(r.total)} جنيه، والنصاب ${formatMoney(r.nisab)} جنيه، فمفيش زكاة دلوقتي.';
+      headline = tr('مالك أقل من النصاب');
+      detail = trf('مالك {0} جنيه، والنصاب {1} جنيه، فمفيش زكاة دلوقتي.', [formatMoney(r.total), formatMoney(r.nisab)]);
     }
     return Container(
       padding: const EdgeInsets.all(20),

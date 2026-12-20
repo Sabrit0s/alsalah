@@ -1,5 +1,6 @@
 import 'package:adhan/adhan.dart' show Coordinates, Qibla;
 import 'package:geomag/geomag.dart';
+import '../../../core/i18n/tr.dart';
 
 /// حسابات القبلة. كلها على الجهاز ومن غير إنترنت.
 
@@ -39,7 +40,7 @@ double smoothHeading(double? previous, double next, {double factor = 0.2}) {
 
 /// الجملة اللي تحت السهم.
 String turnHint(double turn) {
-  if (isFacingQibla(turn)) return 'إنت متجه للقبلة';
+  if (isFacingQibla(turn)) return tr('إنت متجه للقبلة');
   final n = turn.abs().round();
-  return turn > 0 ? 'لف يمين $n°' : 'لف شمال $n°';
+  return turn > 0 ? trf('لف يمين {0}°', [n]) : trf('لف شمال {0}°', [n]);
 }

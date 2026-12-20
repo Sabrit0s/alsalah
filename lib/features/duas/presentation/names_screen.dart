@@ -4,6 +4,7 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/duas_repository.dart';
+import '../../../core/i18n/tr.dart';
 
 /// أسماء الله الحسنى.
 class NamesScreen extends StatelessWidget {
@@ -12,8 +13,8 @@ class NamesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('أسماء الله الحسنى')),
-      body: FutureBuilder<List<String>>(
+      appBar: AppBar(title: Text(tr('أسماء الله الحسنى'))),
+      body: Directionality(textDirection: TextDirection.rtl, child: FutureBuilder<List<String>>(
         future: DuasRepository.names(),
         builder: (context, snap) {
           final names = snap.data;
@@ -57,7 +58,7 @@ class NamesScreen extends StatelessWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

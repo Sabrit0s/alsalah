@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/layout/responsive.dart';
 import '../domain/short_dhikr.dart';
+import '../../../core/i18n/tr.dart';
 
 /// السبحة الإلكترونية.
 class TasbihScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('أتممت $_target 🤍'),
+            content: Text(trf('أتممت {0} 🤍', [_target])),
             duration: const Duration(seconds: 1),
           ),
         );
@@ -62,10 +63,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('السبحة'),
+        title: Text(tr('السبحة')),
         actions: [
           IconButton(
-            tooltip: 'تصفير',
+            tooltip: tr('تصفير'),
             icon: const Icon(Icons.refresh),
             onPressed: _reset,
           ),
@@ -101,7 +102,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
               children: [
                 for (final t in TasbihScreen.targets)
                   ChoiceChip(
-                    label: Text(t == 0 ? 'بدون هدف' : '$t'),
+                    label: Text(t == 0 ? tr('بدون هدف') : '$t'),
                     selected: _target == t,
                     onSelected: (_) {
                       setState(() => _target = t);
@@ -166,15 +167,15 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ),
             const SizedBox(height: 16),
             if (_target > 0 && rounds > 0)
-              Text('عدد الدورات: $rounds', style: theme.textTheme.titleMedium),
+              Text(trf('عدد الدورات: {0}', [rounds]), style: theme.textTheme.titleMedium),
             const Spacer(),
             Text(
-              'إجمالي تسبيحك: $_total',
+              trf('إجمالي تسبيحك: {0}', [_total]),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              'اضغط على الدائرة للتسبيح',
+              tr('اضغط على الدائرة للتسبيح'),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 20),

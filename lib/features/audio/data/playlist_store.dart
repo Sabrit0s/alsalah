@@ -6,6 +6,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../quran/data/quran_repository.dart';
 import '../domain/playlist.dart';
 import 'audio_repository.dart';
+import '../../../core/i18n/tr.dart';
 
 /// قوايم التشغيل اللي المستخدم عملها، محفوظة على الموبايل بس.
 class PlaylistStore extends ChangeNotifier {
@@ -33,7 +34,7 @@ class PlaylistStore extends ChangeNotifier {
   Future<Playlist> create(String name) async {
     final p = Playlist(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
-      name: name.trim().isEmpty ? 'قايمتي' : name.trim(),
+      name: name.trim().isEmpty ? tr('قايمتي') : name.trim(),
     );
     lists.add(p);
     await _save();

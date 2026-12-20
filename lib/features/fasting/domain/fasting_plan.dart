@@ -1,4 +1,5 @@
 import '../../hijri/domain/hijri_date.dart';
+import '../../../core/i18n/tr.dart';
 
 /// أنواع صيام التطوع اللي بنذكّر بيها.
 enum FastKind {
@@ -7,9 +8,11 @@ enum FastKind {
   whiteDays('الأيام البيض', '13 و14 و15 من كل شهر هجري'),
   mondayThursday('الاتنين والخميس', 'كل أسبوع');
 
-  const FastKind(this.title, this.when);
-  final String title;
-  final String when;
+  const FastKind(this._title, this._when);
+  final String _title;
+  String get title => tr(_title);
+  final String _when;
+  String get when => tr(_when);
 
   static List<FastKind> fromNames(List<String>? names) {
     if (names == null) return values;
@@ -66,14 +69,14 @@ List<(DateTime, FastKind)> upcomingFasts(
 String fastReminderText(DateTime date, FastKind kind, {bool female = false}) {
   final day = weekdayName(date);
   final what = switch (kind) {
-    FastKind.arafah => 'بكرة يوم عرفة',
-    FastKind.ashura => 'بكرة $day، ${kind.title}',
-    FastKind.whiteDays => 'بكرة $day، من الأيام البيض',
-    FastKind.mondayThursday => 'بكرة $day',
+    FastKind.arafah => tr('بكرة يوم عرفة'),
+    FastKind.ashura => trf('بكرة {0}، {1}', [day, kind.title]),
+    FastKind.whiteDays => trf('بكرة {0}، من الأيام البيض', [day]),
+    FastKind.mondayThursday => trf('بكرة {0}', [day]),
   };
   return female
-      ? '$what. لو ناوية تصومي، متنسيش السحور والنية.'
-      : '$what. لو ناوي تصوم، متنساش السحور والنية.';
+      ? trf('{0}. لو ناوية تصومي، متنسيش السحور والنية.', [what])
+      : trf('{0}. لو ناوي تصوم، متنساش السحور والنية.', [what]);
 }
 
 /// ساعة تذكير الصيام بالليل قبلها.

@@ -11,6 +11,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../domain/qibla_math.dart';
+import '../../../core/i18n/tr.dart';
 
 /// تحديد القبلة: بالكاميرا (توجّه الموبايل قدامك) أو بالبوصلة (الموبايل نايم).
 /// الصورة ما بتتحفظش وما بتطلعش من الموبايل؛ الكاميرا للعرض بس.
@@ -114,7 +115,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     try {
       final cams = await availableCameras();
       if (cams.isEmpty) {
-        _cameraError = 'مفيش كاميرا في الموبايل ده. استخدم البوصلة.';
+        _cameraError = tr('مفيش كاميرا في الموبايل ده. استخدم البوصلة.');
         return;
       }
       final back = cams.firstWhere(
@@ -135,11 +136,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
       _cameraError = null;
     } on CameraException catch (e) {
       _cameraError = e.code.contains('Denied') || e.code.contains('denied')
-          ? 'محتاجين إذن الكاميرا عشان نعرض القبلة عليها. '
-              'تقدر تسمح بيه من إعدادات الموبايل، أو تستخدم البوصلة.'
-          : 'الكاميرا مش شغالة دلوقتي. استخدم البوصلة.';
+          ? tr('محتاجين إذن الكاميرا عشان نعرض القبلة عليها. تقدر تسمح بيه من إعدادات الموبايل، أو تستخدم البوصلة.')
+          : tr('الكاميرا مش شغالة دلوقتي. استخدم البوصلة.');
     } catch (_) {
-      _cameraError = 'الكاميرا مش شغالة دلوقتي. استخدم البوصلة.';
+      _cameraError = tr('الكاميرا مش شغالة دلوقتي. استخدم البوصلة.');
     } finally {
       _cameraStarting = false;
       if (mounted) setState(() {});
@@ -165,15 +165,15 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (!_hasLocation) {
       return Scaffold(
-        appBar: AppBar(title: const Text('القبلة')),
+        appBar: AppBar(title: Text(tr('القبلة'))),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'محتاجين موقعك عشان نحسب اتجاه القبلة',
+                Text(
+                  tr('محتاجين موقعك عشان نحسب اتجاه القبلة'),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
@@ -183,7 +183,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       builder: (_) => const SettingsScreen(),
                     ),
                   ),
-                  child: const Text('حدد موقعك'),
+                  child: Text(tr('حدد موقعك')),
                 ),
               ],
             ),
@@ -199,22 +199,22 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('القبلة'),
+        title: Text(tr('القبلة')),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: SegmentedButton<_Mode>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _Mode.camera,
                   icon: Icon(Icons.photo_camera_outlined),
-                  label: Text('الكاميرا'),
+                  label: Text(tr('الكاميرا')),
                 ),
                 ButtonSegment(
                   value: _Mode.compass,
                   icon: Icon(Icons.explore_outlined),
-                  label: Text('البوصلة'),
+                  label: Text(tr('البوصلة')),
                 ),
               ],
               selected: {_mode},
@@ -245,8 +245,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
             turn: turn,
             noSensor: _noSensor,
             hint: camera
-                ? 'امسك الموبايل واقف قدامك ولف بنفسك لحد ما السهم يبقى لفوق.'
-                : 'حط الموبايل نايم على سطح مستوي وبعيد عن الحديد والمغناطيس.',
+                ? tr('امسك الموبايل واقف قدامك ولف بنفسك لحد ما السهم يبقى لفوق.')
+                : tr('حط الموبايل نايم على سطح مستوي وبعيد عن الحديد والمغناطيس.'),
           ),
         ],
       ),
@@ -285,7 +285,7 @@ class _CameraView extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton.tonal(
                 onPressed: onUseCompass,
-                child: const Text('استخدم البوصلة'),
+                child: Text(tr('استخدم البوصلة')),
               ),
             ],
           ),
@@ -403,7 +403,7 @@ class _CompassView extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            'ش',
+                            tr('ش'),
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: theme.colorScheme.error,
                               fontWeight: FontWeight.w700,
@@ -465,9 +465,9 @@ class _InfoPanel extends StatelessWidget {
           children: [
             Text(
               noSensor
-                  ? 'الموبايل ده مفيهوش حساس بوصلة'
+                  ? tr('الموبايل ده مفيهوش حساس بوصلة')
                   : t == null
-                      ? 'بنقرا البوصلة...'
+                      ? tr('بنقرا البوصلة...')
                       : turnHint(t),
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -476,14 +476,14 @@ class _InfoPanel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'القبلة ${qibla.toStringAsFixed(0)}° من الشمال',
+              trf('القبلة {0}° من الشمال', [qibla.toStringAsFixed(0)]),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
             Text(
               noSensor
-                  ? 'استخدم الدرجة دي مع أي بوصلة.'
-                  : '$hint لو الاتجاه مش ثابت، حرّك الموبايل في الهوا على شكل رقم 8.',
+                  ? tr('استخدم الدرجة دي مع أي بوصلة.')
+                  : trf('{0} لو الاتجاه مش ثابت، حرّك الموبايل في الهوا على شكل رقم 8.', [hint]),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.secondary,

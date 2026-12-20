@@ -168,6 +168,7 @@ parseQuranData((String, String) input) {
         name: _attr(m.group(0)!, 'name'),
         ayaCount: int.parse(_attr(m.group(0)!, 'ayas')),
         isMeccan: _attr(m.group(0)!, 'type') == 'Meccan',
+        tName: _attr(m.group(0)!, 'tname'),
       ),
   ];
 

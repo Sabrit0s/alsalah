@@ -5,9 +5,10 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/explained_hadith_repository.dart';
+import '../../../core/i18n/tr.dart';
 
-const String kHadeethEncCredit =
-    'الحديث وشرحه من موسوعة الأحاديث النبوية المترجمة (HadeethEnc.com)، زي ما هم من غير تعديل.';
+String get kHadeethEncCredit =>
+    tr('الحديث وشرحه من موسوعة الأحاديث النبوية المترجمة (HadeethEnc.com)، زي ما هم من غير تعديل.');
 
 /// قايمة الأحاديث المشروحة، مع بحث.
 class ExplainedHadithTab extends StatefulWidget {
@@ -33,7 +34,7 @@ class _ExplainedHadithTabState extends State<ExplainedHadithTab>
       future: _future,
       builder: (context, snap) {
         if (snap.hasError) {
-          return const Center(child: Text('الأحاديث المشروحة مش موجودة في النسخة دي.'));
+          return Center(child: Text(tr('الأحاديث المشروحة مش موجودة في النسخة دي.')));
         }
         final book = snap.data;
         if (book == null) return const Center(child: CircularProgressIndicator());
@@ -54,13 +55,13 @@ class _ExplainedHadithTabState extends State<ExplainedHadithTab>
                 child: Column(
                   children: [
                     Text(
-                      '${toArabicDigits(book.hadiths.length)} حديث، كل واحد معاه شرحه ودرجته.',
+                      trf('{0} حديث، كل واحد معاه شرحه ودرجته.', [toArabicDigits(book.hadiths.length)]),
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
                     TextField(
-                      decoration: const InputDecoration(
-                        hintText: 'دوّر في الأحاديث',
+                      decoration: InputDecoration(
+                        hintText: tr('دوّر في الأحاديث'),
                         prefixIcon: Icon(Icons.search),
                         border: OutlineInputBorder(),
                       ),
@@ -74,7 +75,7 @@ class _ExplainedHadithTabState extends State<ExplainedHadithTab>
               return Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  list.isEmpty ? 'مفيش حديث فيه الكلمة دي' : kHadeethEncCredit,
+                  list.isEmpty ? tr('مفيش حديث فيه الكلمة دي') : kHadeethEncCredit,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),
@@ -115,12 +116,12 @@ class ExplainedHadithById extends StatelessWidget {
         final h = snap.data?.byId(id);
         if (h != null) return ExplainedHadithScreen(hadith: h);
         return Scaffold(
-          appBar: AppBar(title: const Text('حديث')),
-          body: Center(
+          appBar: AppBar(title: Text(tr('حديث'))),
+          body: Directionality(textDirection: TextDirection.rtl, child: Center(
             child: snap.connectionState == ConnectionState.done
-                ? const Text('الحديث ده مش موجود في النسخة دي.')
+                ? Text(tr('الحديث ده مش موجود في النسخة دي.'))
                 : const CircularProgressIndicator(),
-          ),
+          )),
         );
       },
     );
@@ -142,27 +143,27 @@ class ExplainedHadithScreen extends StatelessWidget {
         );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حديث وشرحه'),
+        title: Text(tr('حديث وشرحه')),
         actions: [
           IconButton(
-            tooltip: 'نسخ الحديث',
+            tooltip: tr('نسخ الحديث'),
             icon: const Icon(Icons.copy),
             onPressed: () {
               Clipboard.setData(ClipboardData(
                 text: [
                   h.text,
                   if (h.attribution.isNotEmpty) '[${h.attribution}]',
-                  if (h.grade.isNotEmpty) 'الدرجة: ${h.grade}',
+                  if (h.grade.isNotEmpty) trf('الدرجة: {0}', [h.grade]),
                 ].join('\n'),
               ));
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text('اتنسخ الحديث')));
+                ..showSnackBar(SnackBar(content: Text(tr('اتنسخ الحديث'))));
             },
           ),
         ],
       ),
-      body: SelectionArea(
+      body: Directionality(textDirection: TextDirection.rtl, child: SelectionArea(
         child: ListView(
           padding: readableInsets(context, const EdgeInsets.all(20)),
           children: [
@@ -176,16 +177,16 @@ class ExplainedHadithScreen extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (h.grade.isNotEmpty) Chip(label: Text('الدرجة: ${h.grade}')),
+                if (h.grade.isNotEmpty) Chip(label: Text(trf('الدرجة: {0}', [h.grade]))),
                 if (h.attribution.isNotEmpty) Chip(label: Text(h.attribution)),
               ],
             ),
             if (h.explanation.isNotEmpty) ...[
-              heading('الشرح'),
+              heading(tr('الشرح')),
               Text(h.explanation, textAlign: TextAlign.justify, style: const TextStyle(height: 1.8)),
             ],
             if (h.hints.isNotEmpty) ...[
-              heading('من فوائد الحديث'),
+              heading(tr('من فوائد الحديث')),
               for (final t in h.hints)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -203,14 +204,14 @@ class ExplainedHadithScreen extends StatelessWidget {
                 ),
             ],
             if (h.reference.isNotEmpty) ...[
-              heading('المراجع'),
+              heading(tr('المراجع')),
               Text(h.reference, style: theme.textTheme.bodySmall?.copyWith(height: 1.7)),
             ],
             const SizedBox(height: 24),
             Text(kHadeethEncCredit, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
           ],
         ),
-      ),
+      )),
     );
   }
 }

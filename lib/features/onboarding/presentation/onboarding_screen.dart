@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../home/presentation/home_screen.dart';
 import 'location_picker.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// صفحة الترحيب: تظهر مرة واحدة في أول تشغيل.
 /// الاسم ← النوع ← الموقع ← الإشعارات.
@@ -70,6 +71,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            if (_index == 0)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.translate),
+                  label: Text(AppLang.isEnglish ? 'العربية' : 'English'),
+                  onPressed: () => SettingsService.instance
+                      .setLanguage(AppLang.isEnglish ? 'ar' : 'en'),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Row(
@@ -99,14 +110,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   _Step(
                     icon: Icons.waving_hand_outlined,
-                    title: 'أهلًا بيك في الصلاح',
-                    subtitle: 'نحب نناديك بإيه؟',
+                    title: tr('أهلًا بيك في الصلاح'),
+                    subtitle: tr('نحب نناديك بإيه؟'),
                     child: TextField(
                       controller: _nameCtrl,
                       textInputAction: TextInputAction.next,
                       maxLength: 30,
-                      decoration: const InputDecoration(
-                        hintText: 'اكتب اسمك (اختياري)',
+                      decoration: InputDecoration(
+                        hintText: tr('اكتب اسمك (اختياري)'),
                         prefixIcon: Icon(Icons.person_outline),
                       ),
                       onSubmitted: (_) => _next(),
@@ -114,13 +125,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   _Step(
                     icon: Icons.people_outline,
-                    title: 'عشان نكلمك صح',
-                    subtitle: 'بنستخدمها في صيغة الإشعارات بس (اقرأ / اقرئي)',
+                    title: tr('عشان نكلمك صح'),
+                    subtitle: tr('بنستخدمها في صيغة الإشعارات بس (اقرأ / اقرئي)'),
                     child: Row(
                       children: [
                         Expanded(
                           child: _ChoiceCard(
-                            label: 'ذكر',
+                            label: tr('ذكر'),
                             icon: Icons.man_outlined,
                             selected: _gender == Gender.male,
                             onTap: () => setState(() => _gender = Gender.male),
@@ -129,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _ChoiceCard(
-                            label: 'أنثى',
+                            label: tr('أنثى'),
                             icon: Icons.woman_outlined,
                             selected: _gender == Gender.female,
                             onTap: () =>
@@ -141,19 +152,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   _Step(
                     icon: Icons.location_on_outlined,
-                    title: 'مكانك فين؟',
-                    subtitle: 'عشان نحسب مواقيت الصلاة بدقة',
+                    title: tr('مكانك فين؟'),
+                    subtitle: tr('عشان نحسب مواقيت الصلاة بدقة'),
                     child: LocationPicker(onSaved: () => setState(() {})),
                   ),
                   _Step(
                     icon: Icons.notifications_active_outlined,
-                    title: 'التنبيهات',
-                    subtitle: 'هنفكّرك بالأذان وبأذكار الصباح والمساء'
-                        '${_s.userName != null ? ' باسمك' : ''}',
+                    title: tr('التنبيهات'),
+                    subtitle: trf('هنفكّرك بالأذان وبأذكار الصباح والمساء{0}', [_s.userName != null ? tr(' باسمك') : '']),
                     child: FilledButton.icon(
                       onPressed: _enableNotifications,
                       icon: const Icon(Icons.notifications_outlined),
-                      label: const Text('فعّل التنبيهات'),
+                      label: Text(tr('فعّل التنبيهات')),
                     ),
                   ),
                 ],
@@ -169,16 +179,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeOut,
                       ),
-                      child: const Text('رجوع'),
+                      child: Text(tr('رجوع')),
                     ),
                   const Spacer(),
                   if (_index == 2 && !_s.hasLocation)
-                    TextButton(onPressed: _next, child: const Text('تخطي'))
+                    TextButton(onPressed: _next, child: Text(tr('تخطي')))
                   else
                     TextButton(
                       onPressed: _next,
                       child: Text(
-                        _index == _count - 1 ? 'مش دلوقتي' : 'التالي',
+                        _index == _count - 1 ? tr('مش دلوقتي') : tr('التالي'),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/adhkar_repository.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// قراءة قسم من الأذكار: اضغط على الذكر عشان تعدّ، ولما يخلص بيتعلّم عليه.
 class AdhkarReaderScreen extends StatefulWidget {
@@ -45,29 +46,29 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         title: Text(widget.section.title),
         actions: [
           IconButton(
-            tooltip: 'تصغير الخط',
+            tooltip: tr('تصغير الخط'),
             icon: const Icon(Icons.text_decrease),
             onPressed: () =>
                 setState(() => _fontSize = (_fontSize - 2).clamp(16, 34)),
           ),
           IconButton(
-            tooltip: 'تكبير الخط',
+            tooltip: tr('تكبير الخط'),
             icon: const Icon(Icons.text_increase),
             onPressed: () =>
                 setState(() => _fontSize = (_fontSize + 2).clamp(16, 34)),
           ),
           IconButton(
-            tooltip: 'إعادة',
+            tooltip: tr('إعادة'),
             icon: const Icon(Icons.refresh),
             onPressed: _reset,
           ),
         ],
       ),
-      body: FutureBuilder<AdhkarCategory>(
+      body: Directionality(textDirection: TextDirection.rtl, child: FutureBuilder<AdhkarCategory>(
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) {
-            return const Center(child: Text('حصل خطأ في تحميل الأذكار'));
+            return Center(child: Text(tr('حصل خطأ في تحميل الأذكار')));
           }
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -87,8 +88,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   done == items.length
-                      ? 'تقبّل الله منك 🤍'
-                      : 'خلصت $done من ${items.length}',
+                      ? tr('تقبّل الله منك 🤍')
+                      : trf('خلصت {0} من {1}', [done, items.length]),
                 ),
               ),
               Expanded(
@@ -109,7 +110,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }
@@ -142,12 +143,12 @@ class _DhikrCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (dhikr.virtue != null) ...[
-                Text('الفضل', style: Theme.of(ctx).textTheme.titleMedium),
+                Text(tr('الفضل'), style: Theme.of(ctx).textTheme.titleMedium),
                 const SizedBox(height: 6),
                 Text(dhikr.virtue!, style: const TextStyle(height: 1.7)),
                 const SizedBox(height: 16),
               ],
-              Text('المصدر', style: Theme.of(ctx).textTheme.titleMedium),
+              Text(tr('المصدر'), style: Theme.of(ctx).textTheme.titleMedium),
               const SizedBox(height: 6),
               Text(dhikr.source, style: const TextStyle(height: 1.7)),
             ],
@@ -208,7 +209,7 @@ class _DhikrCard extends StatelessWidget {
                     TextButton.icon(
                       onPressed: () => _showSource(context),
                       icon: const Icon(Icons.menu_book_outlined, size: 18),
-                      label: const Text('المصدر'),
+                      label: Text(tr('المصدر')),
                     ),
                     const Spacer(),
                     _Counter(left: left, total: dhikr.count),
@@ -242,7 +243,7 @@ class _Counter extends StatelessWidget {
       child: finished
           ? const Icon(Icons.check, color: Colors.white, size: 20)
           : Text(
-              total == 1 ? 'مرة' : '$left / $total',
+              total == 1 ? tr('مرة') : '$left / $total',
               style: const TextStyle(
                 color: AppColors.green,
                 fontWeight: FontWeight.w700,

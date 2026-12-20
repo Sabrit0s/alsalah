@@ -5,6 +5,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart' show toArabicDigits;
 import '../domain/hijri_date.dart';
+import '../../../core/i18n/tr.dart';
 
 /// التقويم الهجري: شهر هجري كامل وجنب كل يوم التاريخ الميلادي،
 /// ومعلّم عليه رمضان والعيدين ويوم عرفة.
@@ -79,11 +80,11 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('التقويم الهجري'),
+        title: Text(tr('التقويم الهجري')),
         actions: [
           if (!showingToday)
             IconButton(
-              tooltip: 'الشهر الحالي',
+              tooltip: tr('الشهر الحالي'),
               icon: const Icon(Icons.today_outlined),
               onPressed: () => setState(_goToToday),
             ),
@@ -97,7 +98,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
           Row(
             children: [
               IconButton(
-                tooltip: 'الشهر اللي قبله',
+                tooltip: tr('الشهر اللي قبله'),
                 icon: const Icon(Icons.chevron_right),
                 onPressed: atStart ? null : () => _shift(-1),
               ),
@@ -105,7 +106,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                 child: Column(
                   children: [
                     Text(
-                      '${hijriMonthNames[_month - 1]} ${toArabicDigits(_year)} هـ',
+                      trf('{0} {1} هـ', [hijriMonthNames[_month - 1], toArabicDigits(_year)]),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -120,7 +121,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'الشهر اللي بعده',
+                tooltip: tr('الشهر اللي بعده'),
                 icon: const Icon(Icons.chevron_left),
                 onPressed: atEnd ? null : () => _shift(1),
               ),
@@ -167,13 +168,13 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.nights_stay_outlined,
                     color: AppColors.gold),
-                title: const Text('شهر رمضان'),
+                title: Text(tr('شهر رمضان')),
                 subtitle: Text(
-                  '${toArabicDigits(length)} يوم بالحساب، من ${formatGregorian(first)}',
+                  trf('{0} يوم بالحساب، من {1}', [toArabicDigits(length), formatGregorian(first)]),
                 ),
               ),
             for (final (name, date) in occasions)
-              if (name != 'أول رمضان')
+              if (name != tr('أول رمضان'))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.star_outline,
@@ -185,8 +186,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
           ],
           const SizedBox(height: 12),
           Text(
-            'الحساب بتقويم أم القرى، وممكن يفرق يوم عن الرؤية المعلنة في بلدك. '
-            'تقدر تظبطه من الإعدادات، والتظبيط دلوقتي: ${hijriAdjustLabel(adjust)}.',
+            trf('الحساب بتقويم أم القرى، وممكن يفرق يوم عن الرؤية المعلنة في بلدك. تقدر تظبطه من الإعدادات، والتظبيط دلوقتي: {0}.', [hijriAdjustLabel(adjust)]),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.secondary,
             ),
@@ -231,7 +231,7 @@ class _TodayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'النهارده ${weekdayName(today)}',
+            trf('النهارده {0}', [weekdayName(today)]),
             style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
           ),
           const SizedBox(height: 6),
@@ -293,9 +293,9 @@ class _DayCell extends StatelessWidget {
       foreground = scheme.onSurface;
     }
     final label = '${toArabicDigits(hijri.day)} ${hijri.monthName}'
-        '${occasion == null ? '' : '، $occasion'}';
+        '${occasion == null ? '' : '${tr('، ')}$occasion'}';
     return Semantics(
-      label: '$label، ${formatGregorian(gregorian)}',
+      label: trf('{0}، {1}', [label, formatGregorian(gregorian)]),
       excludeSemantics: true,
       child: Tooltip(
         message: occasion ?? formatGregorian(gregorian),

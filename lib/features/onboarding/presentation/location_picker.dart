@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../../prayer_times/data/egypt_cities.dart';
+import '../../../core/i18n/tr.dart';
 
 /// اختيار الموقع: GPS أو محافظة من القائمة.
 /// يُستخدم في صفحة الترحيب وفي الإعدادات.
@@ -28,7 +29,7 @@ class _LocationPickerState extends State<LocationPicker> {
     });
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        throw 'خدمة الموقع مقفولة. افتحها من إعدادات الموبايل، أو اختار محافظتك من القائمة.';
+        throw tr('خدمة الموقع مقفولة. افتحها من إعدادات الموبايل، أو اختار محافظتك من القائمة.');
       }
       var perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied) {
@@ -36,7 +37,7 @@ class _LocationPickerState extends State<LocationPicker> {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        throw 'مفيش إذن للموقع. تقدر تختار محافظتك من القائمة.';
+        throw tr('مفيش إذن للموقع. تقدر تختار محافظتك من القائمة.');
       }
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -47,13 +48,13 @@ class _LocationPickerState extends State<LocationPicker> {
       await _s.setLocation(
         latitude: pos.latitude,
         longitude: pos.longitude,
-        cityName: 'موقعي الحالي',
+        cityName: tr('موقعي الحالي'),
       );
       widget.onSaved?.call();
     } catch (e) {
       setState(() => _error = e is String
           ? e
-          : 'معرفناش نحدد الموقع. اختار محافظتك من القائمة.');
+          : tr('معرفناش نحدد الموقع. اختار محافظتك من القائمة.'));
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -88,15 +89,15 @@ class _LocationPickerState extends State<LocationPicker> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.my_location),
-          label: Text(_locating ? 'جاري تحديد الموقع...' : 'حدد موقعي تلقائيًا'),
+          label: Text(_locating ? tr('جاري تحديد الموقع...') : tr('حدد موقعي تلقائيًا')),
         ),
         const SizedBox(height: 16),
-        Text('أو اختار محافظتك:', style: theme.textTheme.bodyMedium),
+        Text(tr('أو اختار محافظتك:'), style: theme.textTheme.bodyMedium),
         const SizedBox(height: 8),
         DropdownButtonFormField<City>(
           initialValue: selected,
           isExpanded: true,
-          hint: const Text('اختار المحافظة'),
+          hint: Text(tr('اختار المحافظة')),
           items: [
             for (final c in egyptCities)
               DropdownMenuItem(value: c, child: Text(c.name)),
@@ -115,13 +116,13 @@ class _LocationPickerState extends State<LocationPicker> {
             children: [
               Icon(Icons.check_circle, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Expanded(child: Text('تم: ${_s.cityName ?? 'موقعك'}')),
+              Expanded(child: Text(trf('تم: {0}', [_s.cityName ?? tr('موقعك')]))),
             ],
           ),
         ],
         const SizedBox(height: 12),
         Text(
-          '🔒 موقعك بيُستخدم لحساب المواقيت على الموبايل بس، ومش بيتبعت لأي مكان.',
+          tr('🔒 موقعك بيُستخدم لحساب المواقيت على الموبايل بس، ومش بيتبعت لأي مكان.'),
           style: theme.textTheme.bodySmall,
         ),
       ],

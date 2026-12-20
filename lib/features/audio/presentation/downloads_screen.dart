@@ -7,6 +7,7 @@ import '../data/audio_repository.dart';
 import '../data/download_manager.dart';
 import '../domain/audio_models.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// اختيار القارئ وإدارة التلاوات المتحمّلة.
 class DownloadsScreen extends StatefulWidget {
@@ -58,15 +59,13 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('تحميل المصحف كامل — ${r.name}'),
+        title: Text(trf('تحميل المصحف كامل — {0}', [r.name])),
         content: Text(
-          'الحجم حوالي ${formatMegabytes(m.totalBytes)}.\n'
-          'بيتحمّل مرة واحدة بس، وبعدها تسمع من غير إنترنت.\n'
-          'خلّي التطبيق مفتوح لحد ما يخلص، ولو اتقطع بيكمّل من مكان ما وقف.',
+          trf('الحجم حوالي {0}.\nبيتحمّل مرة واحدة بس، وبعدها تسمع من غير إنترنت.\nخلّي التطبيق مفتوح لحد ما يخلص، ولو اتقطع بيكمّل من مكان ما وقف.', [formatMegabytes(m.totalBytes)]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تحميل')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('تحميل'))),
         ],
       ),
     );
@@ -83,11 +82,11 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف التلاوات'),
-        content: Text('هتتمسح كل تلاوات ${r.name} من الموبايل، وتقدر تحمّلها تاني بعدين.'),
+        title: Text(tr('حذف التلاوات')),
+        content: Text(trf('هتتمسح كل تلاوات {0} من الموبايل، وتقدر تحمّلها تاني بعدين.', [r.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('حذف'))),
         ],
       ),
     );
@@ -100,7 +99,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
   Future<void> _verify(Reciter r) async {
     final m = await AudioRepository.manifest(r.id);
     if (!mounted) return;
-    final progress = ValueNotifier<String>('جاري الفحص...');
+    final progress = ValueNotifier<String>(tr('جاري الفحص...'));
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -119,22 +118,22 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     );
     final bad = await AudioRepository.verifyAll(
       m,
-      onProgress: (d, t) => progress.value = 'فحص $d من $t',
+      onProgress: (d, t) => progress.value = trf('فحص {0} من {1}', [d, t]),
     );
     if (!mounted) return;
     Navigator.pop(context);
     _used.remove(r.id);
     setState(() {});
     _toast(bad == 0
-        ? 'كل الملفات سليمة ✅'
-        : 'اتمسح $bad ملف تالف. حمّلهم تاني من زرار التحميل.');
+        ? tr('كل الملفات سليمة ✅')
+        : trf('اتمسح {0} ملف تالف. حمّلهم تاني من زرار التحميل.', [bad]));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('التلاوات والتحميل')),
+      appBar: AppBar(title: Text(tr('التلاوات والتحميل'))),
       body: FutureBuilder<List<Reciter>>(
         future: _reciters,
         builder: (context, snap) {
@@ -142,7 +141,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             return Center(
               child: TextButton(
                 onPressed: () => setState(() => _reciters = AudioRepository.reciters()),
-                child: const Text('حصل خطأ — حاول تاني'),
+                child: Text(tr('حصل خطأ — حاول تاني')),
               ),
             );
           }
@@ -152,8 +151,8 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
             children: [
               SwitchListTile(
                 secondary: const Icon(Icons.wifi),
-                title: const Text('التحميل على الواي فاي بس'),
-                subtitle: const Text('عشان باقة الموبايل متخلصش'),
+                title: Text(tr('التحميل على الواي فاي بس')),
+                subtitle: Text(tr('عشان باقة الموبايل متخلصش')),
                 value: _s.wifiOnly,
                 onChanged: (v) async {
                   await _s.setWifiOnly(v);
@@ -164,7 +163,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Text(
-                  'اختار القارئ',
+                  tr('اختار القارئ'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.secondary,
                     fontWeight: FontWeight.w700,
@@ -185,8 +184,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'التلاوات من EveryAyah.com، ملف لكل آية. كل ملف بيتأكد من بصمته '
-                  '(SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.',
+                  tr('التلاوات من EveryAyah.com، ملف لكل آية. كل ملف بيتأكد من بصمته (SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.'),
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -224,7 +222,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 future: _usedFor(r.id),
                 builder: (_, s) => Text(
                   '${r.style} • ${r.kbps} kbps'
-                  '${s.hasData && s.data! > 0 ? ' • متحمّل: ${formatMegabytes(s.data!)}' : ''}',
+                  '${s.hasData && s.data! > 0 ? trf(' • متحمّل: {0}', [formatMegabytes(s.data!)]) : ''}',
                 ),
               ),
             ),
@@ -243,11 +241,10 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${job.label}: ${(job.progress * 100).toStringAsFixed(0)}% '
-                        '(${formatMegabytes(job.doneBytes)} من ${formatMegabytes(job.totalBytes)})',
+                        trf('{0}: {1}% ({2} من {3})', [job.label, (job.progress * 100).toStringAsFixed(0), formatMegabytes(job.doneBytes), formatMegabytes(job.totalBytes)]),
                       ),
                     ),
-                    TextButton(onPressed: () => _dm.cancel(job), child: const Text('إيقاف')),
+                    TextButton(onPressed: () => _dm.cancel(job), child: Text(tr('إيقاف'))),
                   ],
                 ),
               ),
@@ -264,15 +261,15 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   FilledButton.tonalIcon(
                     onPressed: () => _downloadAll(r),
                     icon: const Icon(Icons.download),
-                    label: const Text('تحميل المصحف كامل'),
+                    label: Text(tr('تحميل المصحف كامل')),
                   ),
                   IconButton(
-                    tooltip: 'فحص الملفات',
+                    tooltip: tr('فحص الملفات'),
                     onPressed: () => _verify(r),
                     icon: const Icon(Icons.verified_outlined),
                   ),
                   IconButton(
-                    tooltip: 'حذف',
+                    tooltip: tr('حذف'),
                     onPressed: () => _delete(r),
                     icon: const Icon(Icons.delete_outline),
                   ),

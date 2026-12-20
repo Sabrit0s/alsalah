@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../../../core/utils/time_format.dart';
 import '../data/quran_player.dart';
+import '../../../core/i18n/tr.dart';
 
 /// شريط التحكم في التلاوة (تحت شاشة السورة).
 class PlayerBar extends StatelessWidget {
@@ -42,8 +43,8 @@ class PlayerBar extends StatelessWidget {
                       if (p.currentAya != null)
                         Text(
                           [
-                            if (p.suraName != null) 'سورة ${p.suraName}',
-                            'آية ${toArabicDigits(p.currentAya!)}',
+                            if (p.suraName != null) trf('سورة {0}', [p.suraName]),
+                            trf('آية {0}', [toArabicDigits(p.currentAya!)]),
                           ].join(' — '),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.8),
@@ -63,7 +64,7 @@ class PlayerBar extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'التكرار ومؤقّت النوم',
+                  tooltip: tr('التكرار ومؤقّت النوم'),
                   icon: Icon(
                     p.repeatAya
                         ? Icons.repeat_one_on
@@ -84,13 +85,13 @@ class PlayerBar extends StatelessWidget {
                     CheckedPopupMenuItem(
                       value: 'aya',
                       checked: p.repeatAya,
-                      child: const Text('تكرار الآية'),
+                      child: Text(tr('تكرار الآية')),
                     ),
                     CheckedPopupMenuItem(
                       value: 'all',
                       checked: p.repeatAll,
                       child: Text(
-                        p.queueTitle == null ? 'تكرار السورة' : 'تكرار القايمة',
+                        p.queueTitle == null ? tr('تكرار السورة') : tr('تكرار القايمة'),
                       ),
                     ),
                     const PopupMenuDivider(),
@@ -98,21 +99,21 @@ class PlayerBar extends StatelessWidget {
                       value: 'sleep',
                       child: Text(
                         p.sleepMode == SleepMode.off
-                            ? 'مؤقّت النوم'
-                            : 'مؤقّت النوم (شغّال)',
+                            ? tr('مؤقّت النوم')
+                            : tr('مؤقّت النوم (شغّال)'),
                       ),
                     ),
                   ],
                 ),
                 // الأسهم معكوسة لأن الواجهة من اليمين للشمال.
                 IconButton(
-                  tooltip: 'الآية السابقة',
+                  tooltip: tr('الآية السابقة'),
                   onPressed: p.previous,
                   icon: const Icon(Icons.skip_next, color: Colors.white),
                 ),
                 IconButton.filled(
                   style: IconButton.styleFrom(backgroundColor: AppColors.gold),
-                  tooltip: p.isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
+                  tooltip: p.isPlaying ? tr('إيقاف مؤقت') : tr('تشغيل'),
                   onPressed: p.toggle,
                   icon: Icon(
                     p.isPlaying ? Icons.pause : Icons.play_arrow,
@@ -120,12 +121,12 @@ class PlayerBar extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'الآية التالية',
+                  tooltip: tr('الآية التالية'),
                   onPressed: p.next,
                   icon: const Icon(Icons.skip_previous, color: Colors.white),
                 ),
                 IconButton(
-                  tooltip: 'إيقاف',
+                  tooltip: tr('إيقاف'),
                   onPressed: p.stop,
                   icon: const Icon(Icons.close, color: Colors.white),
                 ),
@@ -142,9 +143,9 @@ class PlayerBar extends StatelessWidget {
 String? _status(QuranPlayer p) {
   final parts = <String>[
     if (p.queueTitle != null) p.queueTitle!,
-    if (p.sleepMode == SleepMode.suraEnd) 'هيقف آخر السورة',
+    if (p.sleepMode == SleepMode.suraEnd) tr('هيقف آخر السورة'),
     if (p.sleepMode == SleepMode.minutes && p.sleepAt != null)
-      'هيقف الساعة ${formatTime(p.sleepAt!)}',
+      trf('هيقف الساعة {0}', [formatTime(p.sleepAt!)]),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -164,24 +165,24 @@ Future<void> _onMenu(BuildContext context, QuranPlayer p, String v) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'وقّف التلاوة بعد',
+                tr('وقّف التلاوة بعد'),
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
               for (final m in const [15, 30, 45, 60])
                 ListTile(
                   leading: const Icon(Icons.timer_outlined),
-                  title: Text('${toArabicDigits(m)} دقيقة'),
+                  title: Text(trf('{0} دقيقة', [toArabicDigits(m)])),
                   onTap: () => Navigator.pop(ctx, m),
                 ),
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: const Text('آخر السورة'),
+                title: Text(tr('آخر السورة')),
                 onTap: () => Navigator.pop(ctx, 0),
               ),
               if (p.sleepMode != SleepMode.off)
                 ListTile(
                   leading: const Icon(Icons.close),
-                  title: const Text('إلغاء المؤقّت'),
+                  title: Text(tr('إلغاء المؤقّت')),
                   onTap: () => Navigator.pop(ctx, -1),
                 ),
             ],

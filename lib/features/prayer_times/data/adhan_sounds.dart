@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+import '../../../core/i18n/tr.dart';
 
 /// نوع صوت تنبيه الأذان.
 enum AdhanSoundKind { system, silent, recording }
@@ -47,9 +48,9 @@ class AdhanSound {
         changes: j['changes'] as String?,
       );
 
-  static const fallback = AdhanSound(
+  static AdhanSound get fallback => AdhanSound(
     id: 'default',
-    name: 'صوت الإشعار العادي',
+    name: tr('صوت الإشعار العادي'),
     kind: AdhanSoundKind.system,
   );
 }
@@ -73,7 +74,7 @@ class AdhanSoundsRepository {
             await rootBundle.loadString('content/adhan/sounds.json'),
           );
         } catch (_) {
-          return const [AdhanSound.fallback];
+          return [AdhanSound.fallback];
         }
       }();
 

@@ -10,6 +10,7 @@ import 'page_reader_screen.dart';
 import 'quran_search_screen.dart';
 import 'sura_reader_screen.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// فهرس المصحف: السور / الأجزاء / العلامات.
 class QuranIndexScreen extends StatelessWidget {
@@ -25,10 +26,10 @@ class QuranIndexScreen extends StatelessWidget {
           length: 3,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('المصحف'),
+              title: Text(tr('المصحف')),
               actions: [
                 IconButton(
-                  tooltip: 'الختمة',
+                  tooltip: tr('الختمة'),
                   icon: const Icon(Icons.flag_outlined),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -38,7 +39,7 @@ class QuranIndexScreen extends StatelessWidget {
                 ),
                 if (data != null)
                   IconButton(
-                    tooltip: 'المصحف بالصفحات',
+                    tooltip: tr('المصحف بالصفحات'),
                     icon: const Icon(Icons.auto_stories_outlined),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -47,7 +48,7 @@ class QuranIndexScreen extends StatelessWidget {
                     ),
                   ),
                 IconButton(
-                  tooltip: 'التلاوات والتحميل',
+                  tooltip: tr('التلاوات والتحميل'),
                   icon: const Icon(Icons.headphones_outlined),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -57,7 +58,7 @@ class QuranIndexScreen extends StatelessWidget {
                 ),
                 if (data != null)
                   IconButton(
-                    tooltip: 'بحث',
+                    tooltip: tr('بحث'),
                     icon: const Icon(Icons.search),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -66,16 +67,16 @@ class QuranIndexScreen extends StatelessWidget {
                     ),
                   ),
               ],
-              bottom: const TabBar(
+              bottom: TabBar(
                 tabs: [
-                  Tab(text: 'السور'),
-                  Tab(text: 'الأجزاء'),
-                  Tab(text: 'العلامات'),
+                  Tab(text: tr('السور')),
+                  Tab(text: tr('الأجزاء')),
+                  Tab(text: tr('العلامات')),
                 ],
               ),
             ),
             body: snap.hasError
-                ? const Center(child: Text('حصل خطأ في تحميل المصحف'))
+                ? Center(child: Text(tr('حصل خطأ في تحميل المصحف')))
                 : data == null
                 ? const Center(child: CircularProgressIndicator())
                 : TabBarView(
@@ -121,15 +122,15 @@ class _SurasTab extends StatelessWidget {
             color: AppColors.green,
             child: ListTile(
               leading: const Icon(Icons.bookmark, color: AppColors.gold),
-              title: const Text(
-                'متابعة القراءة',
+              title: Text(
+                tr('متابعة القراءة'),
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               subtitle: Text(
-                'سورة ${data.sura(lastSura).name} — آية ${toArabicDigits(lastAya)}',
+                trf('سورة {0} — آية {1}', [data.sura(lastSura).name, toArabicDigits(lastAya)]),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
               ),
               trailing: const Icon(Icons.chevron_left, color: Colors.white),
@@ -141,13 +142,13 @@ class _SurasTab extends StatelessWidget {
           ListTile(
             leading: _NumberBadge(sura.index),
             title: Text(
-              'سورة ${sura.name}',
+              trf('سورة {0}', [sura.name]),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             subtitle: Text(
-              '${sura.isMeccan ? 'مكية' : 'مدنية'} • ${toArabicDigits(sura.ayaCount)} آية',
+              trf('{0} • {1} آية', [sura.isMeccan ? tr('مكية') : tr('مدنية'), toArabicDigits(sura.ayaCount)]),
             ),
             onTap: () =>
                 openReader(context, data, QuranPosition(sura.index, 1)),
@@ -170,9 +171,9 @@ class _JuzTab extends StatelessWidget {
         final p = data.juzStarts[i];
         return ListTile(
           leading: _NumberBadge(i + 1),
-          title: Text('الجزء ${toArabicDigits(i + 1)}'),
+          title: Text(trf('الجزء {0}', [toArabicDigits(i + 1)])),
           subtitle: Text(
-            'يبدأ من سورة ${data.sura(p.sura).name} — آية ${toArabicDigits(p.aya)}',
+            trf('يبدأ من سورة {0} — آية {1}', [data.sura(p.sura).name, toArabicDigits(p.aya)]),
           ),
           onTap: () => openReader(context, data, p),
         );
@@ -197,11 +198,11 @@ class _BookmarksTabState extends State<_BookmarksTab> {
         .whereType<QuranPosition>()
         .toList();
     if (marks.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
-            'مفيش علامات لسه.\nاضغط على أي آية وأنت بتقرأ عشان تحفظها هنا.',
+            tr('مفيش علامات لسه.\nاضغط على أي آية وأنت بتقرأ عشان تحفظها هنا.'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -214,7 +215,7 @@ class _BookmarksTabState extends State<_BookmarksTab> {
           ListTile(
             leading: const Icon(Icons.bookmark, color: AppColors.gold),
             title: Text(
-              'سورة ${widget.data.sura(p.sura).name} — آية ${toArabicDigits(p.aya)}',
+              trf('سورة {0} — آية {1}', [widget.data.sura(p.sura).name, toArabicDigits(p.aya)]),
             ),
             subtitle: Text(
               widget.data.displayVerse(p.sura, p.aya),
@@ -226,7 +227,7 @@ class _BookmarksTabState extends State<_BookmarksTab> {
               openReader(context, widget.data, p);
             },
             trailing: IconButton(
-              tooltip: 'حذف',
+              tooltip: tr('حذف'),
               icon: const Icon(Icons.close),
               onPressed: () async {
                 await SettingsService.instance.toggleBookmark(p.sura, p.aya);

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import '../../../core/i18n/tr.dart';
 
 /// مسجد من بيانات OpenStreetMap.
 class Mosque {
@@ -71,6 +72,6 @@ List<Mosque> parseOverpass(String body, double fromLat, double fromLng) {
 
 /// "350 متر" أو "1.2 كم".
 String formatDistance(double m) {
-  if (m < 1000) return '${(m / 10).round() * 10} متر';
-  return '${(m / 1000).toStringAsFixed(1)} كم';
+  if (m < 1000) return trf('{0} متر', [(m / 10).round() * 10]);
+  return trf('{0} كم', [(m / 1000).toStringAsFixed(1)]);
 }

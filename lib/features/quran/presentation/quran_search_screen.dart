@@ -5,6 +5,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import 'quran_index_screen.dart' show openReader;
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// البحث في القرآن (بدون تشكيل).
 class QuranSearchScreen extends StatefulWidget {
@@ -34,8 +35,8 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
         title: TextField(
           autofocus: true,
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(
-            hintText: 'اكتب كلمة من آية...',
+          decoration: InputDecoration(
+            hintText: tr('اكتب كلمة من آية...'),
             border: InputBorder.none,
             filled: false,
           ),
@@ -46,17 +47,17 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
         ),
       ),
       body: _query.trim().length < 2
-          ? const Center(child: Text('اكتب كلمتين على الأقل من الآية'))
+          ? Center(child: Text(tr('اكتب كلمتين على الأقل من الآية')))
           : _hits.isEmpty
-          ? const Center(child: Text('مفيش نتايج'))
+          ? Center(child: Text(tr('مفيش نتايج')))
           : Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: Text(
                     _hits.length >= 200
-                        ? 'أكتر من ٢٠٠ نتيجة — حدد البحث أكتر'
-                        : '${toArabicDigits(_hits.length)} نتيجة',
+                        ? tr('أكتر من ٢٠٠ نتيجة — حدد البحث أكتر')
+                        : trf('{0} نتيجة', [toArabicDigits(_hits.length)]),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -77,8 +78,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          'سورة ${widget.data.sura(h.position.sura).name} — '
-                          'آية ${toArabicDigits(h.position.aya)}',
+                          trf('سورة {0} — آية {1}', [widget.data.sura(h.position.sura).name, toArabicDigits(h.position.aya)]),
                         ),
                         onTap: () =>
                             openReader(context, widget.data, h.position),

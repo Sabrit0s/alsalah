@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../i18n/tr.dart';
 
 /// بيعرض معاينة لكارت، ولما المستخدم يضغط "شارك" بيحوّله صورة ويفتح المشاركة.
 /// الصورة بتتعمل على الموبايل نفسه ومفيش حاجة بتطلع غير اللي المستخدم يختاره.
@@ -23,10 +24,10 @@ Future<void> showShareImageDialog(
         child: RepaintBoundary(key: key, child: card),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('إلغاء'))),
         FilledButton.icon(
           icon: const Icon(Icons.share),
-          label: const Text('شارك'),
+          label: Text(tr('شارك')),
           onPressed: () async {
             final boundary =
                 key.currentContext?.findRenderObject() as RenderRepaintBoundary?;

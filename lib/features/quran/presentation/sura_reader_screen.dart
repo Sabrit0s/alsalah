@@ -13,6 +13,7 @@ import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 /// قراءة سورة. كل آية بلوك منفصل عشان نقدر نروح لآية معيّنة ونعلّم عليها.
 class SuraReaderScreen extends StatefulWidget {
@@ -152,13 +153,13 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'سورة $suraName — آية ${toArabicDigits(aya)}',
+              trf('سورة {0} — آية {1}', [suraName, toArabicDigits(aya)]),
               style: Theme.of(ctx).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: const Text('التفسير والترجمة'),
+              title: Text(tr('التفسير والترجمة')),
               onTap: () {
                 Navigator.pop(ctx);
                 showTafsirSheet(
@@ -172,7 +173,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.record_voice_over_outlined),
-              title: const Text('احفظ من هنا'),
+              title: Text(tr('احفظ من هنا')),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(
@@ -184,7 +185,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.play_circle_outline),
-              title: const Text('استمع من هنا'),
+              title: Text(tr('استمع من هنا')),
               onTap: () {
                 Navigator.pop(ctx);
                 _listen(fromAya: aya);
@@ -192,52 +193,52 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.bookmark_add_outlined),
-              title: const Text('حفظ موضع القراءة هنا'),
+              title: Text(tr('حفظ موضع القراءة هنا')),
               onTap: () {
                 _s.setQuranLastRead(_sura, aya);
                 Navigator.pop(ctx);
-                _toast('تم حفظ موضعك');
+                _toast(tr('تم حفظ موضعك'));
               },
             ),
             ListTile(
               leading: Icon(
                 marked ? Icons.bookmark_remove : Icons.bookmark_border,
               ),
-              title: Text(marked ? 'إزالة العلامة' : 'إضافة علامة'),
+              title: Text(marked ? tr('إزالة العلامة') : tr('إضافة علامة')),
               onTap: () {
                 _s.toggleBookmark(_sura, aya);
                 Navigator.pop(ctx);
-                _toast(marked ? 'اتشالت العلامة' : 'اتضافت للعلامات');
+                _toast(marked ? tr('اتشالت العلامة') : tr('اتضافت للعلامات'));
               },
             ),
             ListTile(
               leading: const Icon(Icons.image_outlined),
-              title: const Text('شارك الآية كصورة'),
+              title: Text(tr('شارك الآية كصورة')),
               onTap: () {
                 Navigator.pop(ctx);
                 showShareImageDialog(
                   context,
                   fileName: 'ayah-$_sura-$aya',
-                  text: '[سورة $suraName: ${toArabicDigits(aya)}]',
+                  text: trf('[سورة {0}: {1}]', [suraName, toArabicDigits(aya)]),
                   card: AyahShareCard(
                     text: text,
                     aya: aya,
-                    reference: 'سورة $suraName — آية ${toArabicDigits(aya)}',
+                    reference: trf('سورة {0} — آية {1}', [suraName, toArabicDigits(aya)]),
                   ),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.copy),
-              title: const Text('نسخ الآية'),
+              title: Text(tr('نسخ الآية')),
               onTap: () {
                 Clipboard.setData(
                   ClipboardData(
-                    text: '$text ﴿${toArabicDigits(aya)}﴾\n[سورة $suraName]',
+                    text: trf('{0} ﴿{1}﴾\n[سورة {2}]', [text, quranDigits(aya), suraName]),
                   ),
                 );
                 Navigator.pop(ctx);
-                _toast('اتنسخت الآية');
+                _toast(tr('اتنسخت الآية'));
               },
             ),
           ],
@@ -263,25 +264,25 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('سورة ${sura.name}'),
+        title: Text(trf('سورة {0}', [sura.name])),
         actions: [
           IconButton(
-            tooltip: 'استمع للسورة',
+            tooltip: tr('استمع للسورة'),
             icon: const Icon(Icons.headphones_outlined),
             onPressed: () => _listen(),
           ),
           IconButton(
-            tooltip: 'تصغير الخط',
+            tooltip: tr('تصغير الخط'),
             icon: const Icon(Icons.text_decrease),
             onPressed: () => _setFont(-2),
           ),
           IconButton(
-            tooltip: 'تكبير الخط',
+            tooltip: tr('تكبير الخط'),
             icon: const Icon(Icons.text_increase),
             onPressed: () => _setFont(2),
           ),
           PopupMenuButton<String>(
-            tooltip: 'التفسير والترجمة',
+            tooltip: tr('التفسير والترجمة'),
             icon: const Icon(Icons.menu_book_outlined),
             onSelected: (v) => v == 'tafsir'
                 ? _toggleInline(tafsir: !_showTafsir)
@@ -290,19 +291,19 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               CheckedPopupMenuItem(
                 value: 'tafsir',
                 checked: _showTafsir,
-                child: const Text('التفسير الميسر تحت كل آية'),
+                child: Text(tr('التفسير الميسر تحت كل آية')),
               ),
               CheckedPopupMenuItem(
                 value: 'translation',
                 checked: _showTranslation,
-                child: const Text('الترجمة الإنجليزية تحت كل آية'),
+                child: Text(tr('الترجمة الإنجليزية تحت كل آية')),
               ),
             ],
           ),
         ],
       ),
       bottomNavigationBar: const PlayerBar(),
-      body: SingleChildScrollView(
+      body: Directionality(textDirection: TextDirection.rtl, child: SingleChildScrollView(
         controller: _scroll,
         padding: readableInsets(
           context,
@@ -315,8 +316,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             _SuraHeader(
               name: sura.name,
               info:
-                  '${sura.isMeccan ? 'مكية' : 'مدنية'} • '
-                  '${toArabicDigits(sura.ayaCount)} آية • الجزء ${toArabicDigits(juz)}',
+                  trf('{0} • {1} آية • الجزء {2}', [sura.isMeccan ? tr('مكية') : tr('مدنية'), toArabicDigits(sura.ayaCount), toArabicDigits(juz)]),
             ),
             if (widget.data.showsBasmalaHeader(_sura))
               Padding(
@@ -357,7 +357,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                     child: OutlinedButton(
                       onPressed: () => _changeSura(-1),
                       child: Text(
-                        'السابقة: ${widget.data.sura(_sura - 1).name}',
+                        trf('السابقة: {0}', [widget.data.sura(_sura - 1).name]),
                       ),
                     ),
                   ),
@@ -367,7 +367,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                     child: FilledButton(
                       onPressed: () => _changeSura(1),
                       child: Text(
-                        'التالية: ${widget.data.sura(_sura + 1).name}',
+                        trf('التالية: {0}', [widget.data.sura(_sura + 1).name]),
                       ),
                     ),
                   ),
@@ -375,7 +375,7 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }
@@ -398,7 +398,7 @@ class _SuraHeader extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'سورة $name',
+            trf('سورة {0}', [name]),
             style: const TextStyle(
               fontFamily: AppFonts.scripture,
               color: AppColors.gold,
@@ -458,7 +458,7 @@ class _AyaBlock extends StatelessWidget {
                 children: [
                   TextSpan(text: '$text '),
                   TextSpan(
-                    text: '﴿${toArabicDigits(number)}﴾',
+                    text: '﴿${quranDigits(number)}﴾',
                     style: TextStyle(
                       color: bookmarked
                           ? AppColors.gold
@@ -535,7 +535,7 @@ class AyahShareCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '$text ﴿${toArabicDigits(aya)}﴾',
+            '$text ﴿${quranDigits(aya)}﴾',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: const TextStyle(
@@ -557,7 +557,7 @@ class AyahShareCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'تطبيق الصلاح',
+            tr('تطبيق الصلاح'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 11,

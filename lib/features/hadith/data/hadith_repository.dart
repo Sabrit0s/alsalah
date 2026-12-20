@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+import '../../../core/i18n/tr.dart';
 
 /// كتاب أحاديث مدمج في التطبيق (من غير إنترنت).
 enum HadithBook {
@@ -15,10 +16,12 @@ enum HadithBook {
     'أحاديث قدسية مختارة',
   );
 
-  const HadithBook(this.asset, this.title, this.subtitle);
+  const HadithBook(this.asset, this._title, this._subtitle);
   final String asset;
-  final String title;
-  final String subtitle;
+  final String _title;
+  String get title => tr(_title);
+  final String _subtitle;
+  String get subtitle => tr(_subtitle);
 }
 
 class Hadith {

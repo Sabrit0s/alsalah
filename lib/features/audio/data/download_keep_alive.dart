@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import '../../../core/i18n/tr.dart';
 
 /// بيخلّي التحميل شغال لما التطبيق يتقفل من الشاشة أو يروح في الخلفية
 /// (أندرويد بس): إشعار ثابت "جاري التحميل" بيمنع النظام يوقف التطبيق.
@@ -21,8 +22,8 @@ class DownloadKeepAlive {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'audio_downloads',
-        channelName: 'تحميل التلاوات',
-        channelDescription: 'بيظهر وقت تحميل التلاوة عشان التحميل يكمّل',
+        channelName: tr('تحميل التلاوات'),
+        channelDescription: tr('بيظهر وقت تحميل التلاوة عشان التحميل يكمّل'),
         onlyAlertOnce: true,
       ),
       iosNotificationOptions: const IOSNotificationOptions(
@@ -48,7 +49,7 @@ class DownloadKeepAlive {
       if (!_running) {
         await FlutterForegroundTask.startService(
           serviceTypes: const [ForegroundServiceTypes.dataSync],
-          notificationTitle: 'جاري تحميل التلاوة',
+          notificationTitle: tr('جاري تحميل التلاوة'),
           notificationText: text,
         );
         _running = true;

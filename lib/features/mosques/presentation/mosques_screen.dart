@@ -8,6 +8,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/mosque_finder.dart';
 import '../domain/mosque.dart';
+import '../../../core/i18n/tr.dart';
 
 /// أقرب مسجد: خريطة OpenStreetMap وقايمة بالمسافة وزرار للاتجاهات.
 /// الشاشة الوحيدة اللي بتبعت الموقع برا الموبايل، وده بعد موافقة المستخدم.
@@ -60,8 +61,8 @@ class _MosquesScreenState extends State<MosquesScreen> {
       _usingSaved = true;
       return LatLng(_s.latitude!, _s.longitude!);
     }
-    throw const MosqueFinderException(
-      'محتاجين موقعك. افتح خدمة الموقع واسمح للتطبيق بيها، أو حدّد مدينتك من الإعدادات.',
+    throw MosqueFinderException(
+      tr('محتاجين موقعك. افتح خدمة الموقع واسمح للتطبيق بيها، أو حدّد مدينتك من الإعدادات.'),
     );
   }
 
@@ -117,7 +118,7 @@ class _MosquesScreenState extends State<MosquesScreen> {
     final ok = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مفيش تطبيق خرائط يفتح الاتجاهات.')),
+        SnackBar(content: Text(tr('مفيش تطبيق خرائط يفتح الاتجاهات.'))),
       );
     }
   }
@@ -131,11 +132,11 @@ class _MosquesScreenState extends State<MosquesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('أقرب مسجد'),
+        title: Text(tr('أقرب مسجد')),
         actions: [
           if (_s.mosquesConsent)
             IconButton(
-              tooltip: 'تحديث',
+              tooltip: tr('تحديث'),
               onPressed: _loading ? null : _load,
               icon: const Icon(Icons.refresh),
             ),
@@ -157,19 +158,17 @@ class _MosquesScreenState extends State<MosquesScreen> {
             children: [
               const Icon(Icons.mosque_outlined, size: 64, color: AppColors.gold),
               const SizedBox(height: 16),
-              Text('أقرب مسجد ليك', style: theme.textTheme.titleLarge),
+              Text(tr('أقرب مسجد ليك'), style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
-              const Text(
-                'عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لخدمة OpenStreetMap '
-                'مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\n'
-                'بعض المساجد ممكن ماتكونش متسجّلة على الخريطة.',
+              Text(
+                tr('عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لخدمة OpenStreetMap مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: _agree,
                 icon: const Icon(Icons.near_me),
-                label: const Text('اعرض المساجد القريبة'),
+                label: Text(tr('اعرض المساجد القريبة')),
               ),
             ],
           ),
@@ -261,17 +260,17 @@ class _MosquesScreenState extends State<MosquesScreen> {
             children: [
               Text(_error!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('جرّب تاني')),
+              OutlinedButton(onPressed: _load, child: Text(tr('جرّب تاني'))),
             ],
           ),
         ),
       );
     } else if (list.isEmpty) {
-      listPart = const Center(
+      listPart = Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'ملقيناش مساجد متسجّلة على الخريطة في حدود 6 كم منك.',
+            tr('ملقيناش مساجد متسجّلة على الخريطة في حدود 6 كم منك.'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -287,8 +286,8 @@ class _MosquesScreenState extends State<MosquesScreen> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Text(
                 _usingSaved
-                    ? 'المسافات من موقعك المحفوظ في الإعدادات، مش من مكانك دلوقتي.'
-                    : 'المسافات في خط مستقيم من مكانك.',
+                    ? tr('المسافات من موقعك المحفوظ في الإعدادات، مش من مكانك دلوقتي.')
+                    : tr('المسافات في خط مستقيم من مكانك.'),
                 style: theme.textTheme.bodySmall,
               ),
             );
@@ -297,11 +296,11 @@ class _MosquesScreenState extends State<MosquesScreen> {
           return ListTile(
             selected: _selected == i - 1,
             leading: const Icon(Icons.mosque_outlined, color: AppColors.gold),
-            title: Text(m.name.isEmpty ? 'مسجد (من غير اسم على الخريطة)' : m.name),
+            title: Text(m.name.isEmpty ? tr('مسجد (من غير اسم على الخريطة)') : m.name),
             subtitle: Text(formatDistance(m.distanceMeters)),
             onTap: () => _select(i - 1),
             trailing: IconButton(
-              tooltip: 'الاتجاهات',
+              tooltip: tr('الاتجاهات'),
               icon: const Icon(Icons.directions_walk),
               onPressed: () => _directions(m),
             ),

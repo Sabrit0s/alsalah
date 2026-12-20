@@ -1,3 +1,4 @@
+import '../../../core/i18n/tr.dart';
 /// قارئ.
 class Reciter {
   const Reciter({
@@ -79,7 +80,7 @@ class ReciterManifest {
 /// "12.5 ميجا"
 String formatMegabytes(int bytes) {
   final mb = bytes / (1024 * 1024);
-  if (mb >= 1024) return '${(mb / 1024).toStringAsFixed(1)} جيجا';
-  if (mb >= 10) return '${mb.toStringAsFixed(0)} ميجا';
-  return '${mb.toStringAsFixed(1)} ميجا';
+  if (mb >= 1024) return trf('{0} جيجا', [(mb / 1024).toStringAsFixed(1)]);
+  if (mb >= 10) return trf('{0} ميجا', [mb.toStringAsFixed(0)]);
+  return trf('{0} ميجا', [mb.toStringAsFixed(1)]);
 }

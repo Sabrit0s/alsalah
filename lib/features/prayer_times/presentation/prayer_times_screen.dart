@@ -9,6 +9,7 @@ import '../../../core/utils/time_format.dart';
 import '../domain/prayer_times_service.dart';
 import '../../../core/layout/responsive.dart';
 import '../../ramadan/presentation/imsakiya_screen.dart';
+import '../../../core/i18n/tr.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
   const PrayerTimesScreen({super.key});
@@ -20,8 +21,8 @@ class PrayerTimesScreen extends StatelessWidget {
 
     if (!s.hasLocation) {
       return Scaffold(
-        appBar: AppBar(title: const Text('مواقيت الصلاة')),
-        body: const Center(child: Text('حدد موقعك من الإعدادات الأول')),
+        appBar: AppBar(title: Text(tr('مواقيت الصلاة'))),
+        body: Center(child: Text(tr('حدد موقعك من الإعدادات الأول'))),
       );
     }
 
@@ -33,10 +34,10 @@ class PrayerTimesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مواقيت الصلاة'),
+        title: Text(tr('مواقيت الصلاة')),
         actions: [
           IconButton(
-            tooltip: 'إمساكية رمضان',
+            tooltip: tr('إمساكية رمضان'),
             icon: const Icon(Icons.nightlight_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const ImsakiyaScreen()),
@@ -51,7 +52,7 @@ class PrayerTimesScreen extends StatelessWidget {
             children: [
               Icon(Icons.location_on_outlined, color: theme.colorScheme.secondary),
               const SizedBox(width: 6),
-              Text(s.cityName ?? 'موقعك', style: theme.textTheme.titleMedium),
+              Text(s.cityName ?? tr('موقعك'), style: theme.textTheme.titleMedium),
             ],
           ),
           const SizedBox(height: 16),
@@ -65,9 +66,9 @@ class PrayerTimesScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.explore_outlined),
-              title: const Text('اتجاه القبلة'),
+              title: Text(tr('اتجاه القبلة')),
               subtitle: Text(
-                '${qibla.toStringAsFixed(1)}° من الشمال باتجاه عقارب الساعة',
+                trf('{0}° من الشمال باتجاه عقارب الساعة', [qibla.toStringAsFixed(1)]),
               ),
               trailing: const Icon(Icons.chevron_left),
               onTap: () => Navigator.of(context).push(
@@ -77,7 +78,7 @@ class PrayerTimesScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'طريقة الحساب: الهيئة المصرية العامة للمساحة',
+            tr('طريقة الحساب: الهيئة المصرية العامة للمساحة'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),

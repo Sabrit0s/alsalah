@@ -4,6 +4,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -12,7 +13,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('عن الصلاح')),
+      appBar: AppBar(title: Text(tr('عن الصلاح'))),
       body: FutureBuilder(
         future: (
           ContentRepository.dedication(),
@@ -82,70 +83,66 @@ class AboutScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.volunteer_activism_outlined),
-                title: Text('مجاني بالكامل'),
-                subtitle: Text('بدون إعلانات، بدون اشتراكات، بدون تتبع'),
+                title: Text(tr('مجاني بالكامل')),
+                subtitle: Text(tr('بدون إعلانات، بدون اشتراكات، بدون تتبع')),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.lock_outline),
-                title: Text('خصوصيتك محفوظة'),
+                title: Text(tr('خصوصيتك محفوظة')),
                 subtitle: Text(
-                  'بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان. '
-                  'الاستثناء الوحيد شاشة "أقرب مسجد" لو وافقت: موقعك بيتبعت '
-                  'مقرّب لحوالي 100 متر لـ OpenStreetMap عشان تجيب المساجد.',
+                  tr('بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان. الاستثناء الوحيد شاشة "أقرب مسجد" لو وافقت: موقعك بيتبعت مقرّب لحوالي 100 متر لـ OpenStreetMap عشان تجيب المساجد.'),
                 ),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.menu_book_outlined),
-                title: Text('نص القرآن الكريم'),
-                subtitle: Text('مصحف Tanzil (الرسم العثماني) من tanzil.net، منقول كما هو'),
+                title: Text(tr('نص القرآن الكريم')),
+                subtitle: Text(tr('مصحف Tanzil (الرسم العثماني) من tanzil.net، منقول كما هو')),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.auto_stories_outlined),
-                title: Text('التفسير والترجمة'),
+                title: Text(tr('التفسير والترجمة')),
                 subtitle: Text(
-                  'التفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف، '
-                  'والترجمة الإنجليزية Saheeh International، الاتنين عن tanzil.net',
+                  tr('التفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف، والترجمة الإنجليزية Saheeh International، الاتنين عن tanzil.net'),
                 ),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.format_quote_outlined),
-                title: Text('الأحاديث وشرحها'),
+                title: Text(tr('الأحاديث وشرحها')),
                 subtitle: Text(
-                  'الأحاديث المشروحة من موسوعة الأحاديث النبوية المترجمة (HadeethEnc.com)، '
-                  'والأربعين النووية والقدسية عن مشروع hadith-api، كلها منقولة كما هي',
+                  tr('الأحاديث المشروحة من موسوعة الأحاديث النبوية المترجمة (HadeethEnc.com)، والأربعين النووية والقدسية عن مشروع hadith-api، كلها منقولة كما هي'),
                 ),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.map_outlined),
-                title: Text('خريطة المساجد'),
-                subtitle: Text('© OpenStreetMap contributors (بيانات ODbL)'),
+                title: Text(tr('خريطة المساجد')),
+                subtitle: Text(tr('© OpenStreetMap contributors (بيانات ODbL)')),
               ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.calculate_outlined),
-                title: Text('المواقيت'),
-                subtitle: Text('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة'),
+                title: Text(tr('المواقيت')),
+                subtitle: Text(tr('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة')),
               ),
               for (final c in credits)
                 ListTile(
                   leading: const Icon(Icons.record_voice_over_outlined),
-                  title: Text('صوت الأذان: ${c.muezzin}'),
+                  title: Text(trf('صوت الأذان: {0}', [c.muezzin])),
                   subtitle: Text([c.license, c.source, ?c.changes].join('\n')),
                 ),
-              const ListTile(
+              ListTile(
                 leading: Icon(Icons.calendar_month_outlined),
-                title: Text('التقويم الهجري'),
+                title: Text(tr('التقويم الهجري')),
                 subtitle: Text(
-                    'محسوب على الجهاز بتقويم أم القرى (مكتبة hijri، رخصة BSD)'),
+                    tr('محسوب على الجهاز بتقويم أم القرى (مكتبة hijri، رخصة BSD)')),
               ),
               ListTile(
                 leading: const Icon(Icons.description_outlined),
-                title: const Text('تراخيص المكتبات'),
+                title: Text(tr('تراخيص المكتبات')),
                 trailing: const Icon(Icons.chevron_left),
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: 'الصلاح',
+                  applicationName: tr('الصلاح'),
                   applicationVersion: info.version,
                 ),
               ),
@@ -156,7 +153,7 @@ class AboutScreen extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               Text(
-                'الإصدار ${info.version}',
+                trf('الإصدار {0}', [info.version]),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),

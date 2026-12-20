@@ -8,6 +8,7 @@ import '../../quran/data/quran_repository.dart';
 import '../../quran/domain/quran_models.dart';
 import '../../quran/presentation/page_reader_screen.dart';
 import '../domain/khatma_plan.dart';
+import '../../../core/i18n/tr.dart';
 
 /// الختمة والورد اليومي.
 class KhatmaScreen extends StatefulWidget {
@@ -51,14 +52,14 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: Text('تختم في قد إيه؟', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(tr('تختم في قد إيه؟'), style: TextStyle(fontWeight: FontWeight.w700)),
               ),
               for (final d in KhatmaPlan.options)
                 ListTile(
                   title: Text(KhatmaPlan.label(d)),
-                  subtitle: Text('حوالي ${(KhatmaPlan.totalPages / d).ceil()} صفحة في اليوم'),
+                  subtitle: Text(trf('حوالي {0} صفحة في اليوم', [(KhatmaPlan.totalPages / d).ceil()])),
                   trailing: d == 30 ? const Icon(Icons.star_outline) : null,
                   onTap: () => Navigator.pop(ctx, d),
                 ),
@@ -76,11 +77,11 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('توقف الختمة؟'),
-        content: const Text('هيتمسح التقدم في الختمة دي، وتقدر تبدأ واحدة جديدة.'),
+        title: Text(tr('توقف الختمة؟')),
+        content: Text(tr('هيتمسح التقدم في الختمة دي، وتقدر تبدأ واحدة جديدة.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لأ')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('وقّفها')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('لأ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('وقّفها'))),
         ],
       ),
     );
@@ -113,7 +114,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
   Widget build(BuildContext context) {
     final plan = _s.khatma;
     return Scaffold(
-      appBar: AppBar(title: const Text('الختمة')),
+      appBar: AppBar(title: Text(tr('الختمة'))),
       body: ListView(
         padding: readableInsets(context, const EdgeInsets.all(16)),
         children: plan == null ? _empty(context) : _active(context, plan),
@@ -128,15 +129,14 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       const Icon(Icons.flag_outlined, size: 64, color: AppColors.gold),
       const SizedBox(height: 12),
       Text(
-        'اختار تختم القرآن في قد إيه، وكل يوم هيطلعلك وردك بالصفحات، '
-        'ولو اتأخرت يوم بيتحسب في ورد اليوم اللي بعده.',
+        tr('اختار تختم القرآن في قد إيه، وكل يوم هيطلعلك وردك بالصفحات، ولو اتأخرت يوم بيتحسب في ورد اليوم اللي بعده.'),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyLarge,
       ),
       if (_s.khatmaCompleted > 0) ...[
         const SizedBox(height: 8),
         Text(
-          'ختمت ${toArabicDigits(_s.khatmaCompleted)} مرة الحمد لله',
+          trf('ختمت {0} مرة الحمد لله', [toArabicDigits(_s.khatmaCompleted)]),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium,
         ),
@@ -144,7 +144,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       const SizedBox(height: 24),
       FilledButton.icon(
         icon: const Icon(Icons.play_arrow),
-        label: const Text('ابدأ ختمة'),
+        label: Text(tr('ابدأ ختمة')),
         onPressed: _start,
       ),
     ];
@@ -163,18 +163,18 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('ورد النهارده', style: theme.textTheme.titleMedium),
+              Text(tr('ورد النهارده'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               if (plan.finished)
-                Text('مبروك، ختمت القرآن الكريم 🎉', style: theme.textTheme.headlineSmall)
+                Text(tr('مبروك، ختمت القرآن الكريم 🎉'), style: theme.textTheme.headlineSmall)
               else if (wird == null)
-                Text('خلصت ورد النهارده، بارك الله فيك ✅', style: theme.textTheme.titleLarge)
+                Text(tr('خلصت ورد النهارده، بارك الله فيك ✅'), style: theme.textTheme.titleLarge)
               else ...[
                 Text(
-                  'من صفحة ${toArabicDigits(wird.$1)} لـ ${toArabicDigits(wird.$2)}',
+                  trf('من صفحة {0} لـ {1}', [toArabicDigits(wird.$1), toArabicDigits(wird.$2)]),
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                Text('${toArabicDigits(wird.$2 - wird.$1 + 1)} صفحة'),
+                Text(trf('{0} صفحة', [toArabicDigits(wird.$2 - wird.$1 + 1)])),
               ],
               const SizedBox(height: 12),
               if (!plan.finished)
@@ -183,7 +183,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                     Expanded(
                       child: FilledButton.icon(
                         icon: const Icon(Icons.menu_book_outlined),
-                        label: const Text('اقرأ'),
+                        label: Text(tr('اقرأ')),
                         onPressed: () => _read(wird?.$1 ?? (plan.lastPage + 1).clamp(1, 604)),
                       ),
                     ),
@@ -192,7 +192,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                       Expanded(
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.check),
-                          label: const Text('خلصته'),
+                          label: Text(tr('خلصته')),
                           onPressed: () => _markToday(wird),
                         ),
                       ),
@@ -211,7 +211,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'قريت ${toArabicDigits(plan.lastPage)} من ${toArabicDigits(KhatmaPlan.totalPages)} صفحة',
+                trf('قريت {0} من {1} صفحة', [toArabicDigits(plan.lastPage), toArabicDigits(KhatmaPlan.totalPages)]),
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -219,15 +219,15 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
               const SizedBox(height: 8),
               Text(
                 plan.finished
-                    ? 'الختمة خلصت'
+                    ? tr('الختمة خلصت')
                     : behind > 0
-                        ? 'متأخر ${toArabicDigits(behind)} صفحة عن الخطة'
+                        ? trf('متأخر {0} صفحة عن الخطة', [toArabicDigits(behind)])
                         : behind < 0
-                            ? 'متقدم ${toArabicDigits(-behind)} صفحة عن الخطة'
-                            : 'ماشي على الخطة بالظبط',
+                            ? trf('متقدم {0} صفحة عن الخطة', [toArabicDigits(-behind)])
+                            : tr('ماشي على الخطة بالظبط'),
               ),
               Text(
-                '${KhatmaPlan.label(plan.days)} • حوالي ${toArabicDigits(plan.pagesPerDay)} صفحة في اليوم',
+                trf('{0} • حوالي {1} صفحة في اليوم', [KhatmaPlan.label(plan.days), toArabicDigits(plan.pagesPerDay)]),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -237,11 +237,11 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       const SizedBox(height: 12),
       ListTile(
         leading: const Icon(Icons.notifications_outlined),
-        title: const Text('تذكير بالورد'),
+        title: Text(tr('تذكير بالورد')),
         trailing: DropdownButton<int>(
           value: _s.khatmaReminderHour,
           items: [
-            const DropdownMenuItem(value: -1, child: Text('مقفول')),
+            DropdownMenuItem(value: -1, child: Text(tr('مقفول'))),
             for (final h in [6, 8, 10, 13, 16, 18, 20, 21, 22])
               DropdownMenuItem(value: h, child: Text(_hourLabel(h))),
           ],
@@ -256,22 +256,22 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       if (plan.finished)
         FilledButton.icon(
           icon: const Icon(Icons.replay),
-          label: const Text('ابدأ ختمة جديدة'),
+          label: Text(tr('ابدأ ختمة جديدة')),
           onPressed: _start,
         ),
-      TextButton(onPressed: _stop, child: const Text('وقّف الختمة')),
+      TextButton(onPressed: _stop, child: Text(tr('وقّف الختمة'))),
     ];
   }
 
   static String _hourLabel(int h) {
     final h12 = h % 12 == 0 ? 12 : h % 12;
     final part = h < 12
-        ? 'الصبح'
+        ? tr('الصبح')
         : h < 15
-            ? 'الضهر'
+            ? tr('الضهر')
             : h < 18
-                ? 'العصر'
-                : 'بالليل';
+                ? tr('العصر')
+                : tr('بالليل');
     return '$h12 $part';
   }
 }

@@ -1,3 +1,4 @@
+import '../../../core/i18n/tr.dart';
 /// مواعيد تذكير الآيات.
 ///
 /// التذكير بيشتغل بالنهار بس، من [dayStartHour] لحد [dayEndHour]،
@@ -16,13 +17,13 @@ class AyahReminderPlan {
   static const int maxPerDay = (dayEndHour - dayStartHour) * 2 + 1;
 
   static String label(int minutes) => switch (minutes) {
-        0 => 'مقفول',
-        30 => 'كل نص ساعة',
-        60 => 'كل ساعة',
-        120 => 'كل ساعتين',
-        1440 => 'مرة في اليوم',
-        _ when minutes ~/ 60 <= 10 => 'كل ${minutes ~/ 60} ساعات',
-        _ => 'كل ${minutes ~/ 60} ساعة',
+        0 => tr('مقفول'),
+        30 => tr('كل نص ساعة'),
+        60 => tr('كل ساعة'),
+        120 => tr('كل ساعتين'),
+        1440 => tr('مرة في اليوم'),
+        _ when minutes ~/ 60 <= 10 => trf('كل {0} ساعات', [minutes ~/ 60]),
+        _ => trf('كل {0} ساعة', [minutes ~/ 60]),
       };
 
   /// مواعيد التذكير في اليوم الواحد، بالدقايق من نص الليل.

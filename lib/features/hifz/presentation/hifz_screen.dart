@@ -9,6 +9,7 @@ import '../../audio/data/quran_player.dart';
 import '../../audio/presentation/player_bar.dart';
 import '../../quran/data/quran_repository.dart';
 import '../../quran/domain/quran_models.dart';
+import '../../../core/i18n/tr.dart';
 
 /// أدوات الحفظ: تكرار مقطع بالصوت، و"سمّع لنفسك" بإخفاء الآيات.
 class HifzScreen extends StatefulWidget {
@@ -82,7 +83,7 @@ class _HifzScreenState extends State<HifzScreen> {
         sura.ayaCount,
         sura.name,
       );
-      _toast('بنحمّل سورة ${sura.name} بصوت ${reciter.name}. اضغط تشغيل تاني لما تخلص.');
+      _toast(trf('بنحمّل سورة {0} بصوت {1}. اضغط تشغيل تاني لما تخلص.', [sura.name, reciter.name]));
     } on DownloadException catch (e) {
       _toast(e.message);
     }
@@ -92,9 +93,9 @@ class _HifzScreenState extends State<HifzScreen> {
   Widget build(BuildContext context) {
     final data = _data;
     return Scaffold(
-      appBar: AppBar(title: const Text('الحفظ')),
+      appBar: AppBar(title: Text(tr('الحفظ'))),
       bottomNavigationBar: const PlayerBar(),
-      body: data == null
+      body: Directionality(textDirection: TextDirection.rtl, child: data == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: readableInsets(context, const EdgeInsets.all(16)),
@@ -105,7 +106,7 @@ class _HifzScreenState extends State<HifzScreen> {
                 const SizedBox(height: 12),
                 _testCard(context, data),
               ],
-            ),
+            )),
     );
   }
 
@@ -120,7 +121,7 @@ class _HifzScreenState extends State<HifzScreen> {
             DropdownButtonFormField<int>(
               initialValue: _sura,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'السورة'),
+              decoration: InputDecoration(labelText: tr('السورة')),
               items: [
                 for (final s in data.suras)
                   DropdownMenuItem(
@@ -137,7 +138,7 @@ class _HifzScreenState extends State<HifzScreen> {
               children: [
                 Expanded(
                   child: _NumberField(
-                    label: 'من آية',
+                    label: tr('من آية'),
                     value: _from,
                     max: count,
                     onChanged: (v) => setState(() {
@@ -150,7 +151,7 @@ class _HifzScreenState extends State<HifzScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _NumberField(
-                    label: 'لحد آية',
+                    label: tr('لحد آية'),
                     value: _to,
                     max: count,
                     onChanged: (v) => setState(() {
@@ -175,35 +176,35 @@ class _HifzScreenState extends State<HifzScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('التكرار بالصوت', style: theme.textTheme.titleMedium),
+            Text(tr('التكرار بالصوت'), style: theme.textTheme.titleMedium),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('كل آية تتكرر'),
+              title: Text(tr('كل آية تتكرر')),
               trailing: DropdownButton<int>(
                 value: _verseRepeat,
                 items: [
                   for (final n in [1, 2, 3, 5, 7, 10])
-                    DropdownMenuItem(value: n, child: Text('$n مرة')),
+                    DropdownMenuItem(value: n, child: Text(trf('{0} مرة', [n]))),
                 ],
                 onChanged: (v) => setState(() => _verseRepeat = v ?? 1),
               ),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('المقطع كله يتكرر'),
+              title: Text(tr('المقطع كله يتكرر')),
               trailing: DropdownButton<int>(
                 value: _rangeRepeat,
                 items: [
                   for (final n in [1, 2, 3, 5, 10])
-                    DropdownMenuItem(value: n, child: Text('$n مرة')),
-                  const DropdownMenuItem(value: 0, child: Text('من غير ما يقف')),
+                    DropdownMenuItem(value: n, child: Text(trf('{0} مرة', [n]))),
+                  DropdownMenuItem(value: 0, child: Text(tr('من غير ما يقف'))),
                 ],
                 onChanged: (v) => setState(() => _rangeRepeat = v ?? 1),
               ),
             ),
             FilledButton.icon(
               icon: const Icon(Icons.repeat),
-              label: const Text('شغّل التكرار'),
+              label: Text(tr('شغّل التكرار')),
               onPressed: _play,
             ),
           ],
@@ -222,8 +223,8 @@ class _HifzScreenState extends State<HifzScreen> {
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('سمّع لنفسك'),
-              subtitle: const Text('الآيات بتستخبى، واضغط على أي آية عشان تشوفها'),
+              title: Text(tr('سمّع لنفسك')),
+              subtitle: Text(tr('الآيات بتستخبى، واضغط على أي آية عشان تشوفها')),
               value: _test,
               onChanged: (v) => setState(() {
                 _test = v;
@@ -249,7 +250,7 @@ class _HifzScreenState extends State<HifzScreen> {
                   }
                 }),
                 child: Text(
-                  _revealed.length == _to - _from + 1 ? 'خبّي الكل' : 'اكشف الكل',
+                  _revealed.length == _to - _from + 1 ? tr('خبّي الكل') : tr('اكشف الكل'),
                   style: theme.textTheme.labelLarge,
                 ),
               ),
@@ -328,13 +329,13 @@ class _NumberField extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'أقل',
+            tooltip: tr('أقل'),
             icon: const Icon(Icons.remove),
             onPressed: value > 1 ? () => onChanged(value - 1) : null,
           ),
           Expanded(child: Text(toArabicDigits(value), textAlign: TextAlign.center)),
           IconButton(
-            tooltip: 'أكتر',
+            tooltip: tr('أكتر'),
             icon: const Icon(Icons.add),
             onPressed: value < max ? () => onChanged(value + 1) : null,
           ),

@@ -10,6 +10,7 @@ import '../data/download_manager.dart';
 import '../data/quran_player.dart';
 import '../domain/audio_models.dart';
 import 'downloads_screen.dart';
+import '../../../core/i18n/tr.dart';
 
 /// "استمع": لو السورة متحمّلة تشتغل على طول، ولو لأ نعرض التحميل.
 /// القارئ: [reciter] لو اتبعت، وإلا القارئ المختار في الإعدادات.
@@ -57,30 +58,28 @@ Future<void> _listen(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'سورة ${sura.name} بصوت ${reciter.name}',
+              trf('سورة {0} بصوت {1}', [sura.name, reciter.name]),
               style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               ready == 0
-                  ? 'السورة مش متحمّلة لسه. بتتحمّل مرة واحدة '
-                      '(${formatMegabytes(m.suraBytes(sura.index, sura.ayaCount))}) '
-                      'وبعدها تسمعها من غير إنترنت.'
-                  : 'متحمّل $ready من ${sura.ayaCount} آية. كمّل التحميل عشان تسمع السورة كاملة.',
+                  ? trf('السورة مش متحمّلة لسه. بتتحمّل مرة واحدة ({0}) وبعدها تسمعها من غير إنترنت.', [formatMegabytes(m.suraBytes(sura.index, sura.ayaCount))])
+                  : trf('متحمّل {0} من {1} آية. كمّل التحميل عشان تسمع السورة كاملة.', [ready, sura.ayaCount]),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, 'download'),
               icon: const Icon(Icons.download),
-              label: Text(ready == 0 ? 'تحميل السورة' : 'كمّل التحميل'),
+              label: Text(ready == 0 ? tr('تحميل السورة') : tr('كمّل التحميل')),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => Navigator.pop(ctx, 'reciter'),
               icon: const Icon(Icons.person_outline),
-              label: const Text('تغيير القارئ / التحميلات'),
+              label: Text(tr('تغيير القارئ / التحميلات')),
             ),
           ],
         ),
@@ -166,7 +165,7 @@ class _DownloadDialogState extends State<_DownloadDialog> {
     final job = widget.job;
     final failed = job.status == DownloadStatus.failed;
     return AlertDialog(
-      title: Text('تحميل ${job.label}'),
+      title: Text(trf('تحميل {0}', [job.label])),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -174,9 +173,8 @@ class _DownloadDialogState extends State<_DownloadDialog> {
           const SizedBox(height: 12),
           Text(
             failed
-                ? (job.error ?? 'حصل خطأ')
-                : '${(job.progress * 100).toStringAsFixed(0)}% — '
-                    '${formatMegabytes(job.doneBytes)} من ${formatMegabytes(job.totalBytes)}',
+                ? (job.error ?? tr('حصل خطأ'))
+                : trf('{0}% — {1} من {2}', [(job.progress * 100).toStringAsFixed(0), formatMegabytes(job.doneBytes), formatMegabytes(job.totalBytes)]),
           ),
         ],
       ),
@@ -186,7 +184,7 @@ class _DownloadDialogState extends State<_DownloadDialog> {
             if (!failed) _dm.cancel(job);
             Navigator.pop(context, false);
           },
-          child: Text(failed ? 'إغلاق' : 'إلغاء'),
+          child: Text(failed ? tr('إغلاق') : tr('إلغاء')),
         ),
       ],
     );

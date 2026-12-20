@@ -10,6 +10,7 @@ import '../data/quran_player.dart';
 import '../domain/audio_models.dart';
 import '../domain/playlist.dart';
 import 'player_bar.dart';
+import '../../../core/i18n/tr.dart';
 
 /// قوايم التشغيل: "تنزيلاتي" (لوحدها من السور المتحمّلة) وقوايم المستخدم.
 class PlaylistsScreen extends StatefulWidget {
@@ -40,12 +41,12 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('قوايم التشغيل')),
+      appBar: AppBar(title: Text(tr('قوايم التشغيل'))),
       bottomNavigationBar: const PlayerBar(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.playlist_add),
-        label: const Text('قايمة جديدة'),
+        label: Text(tr('قايمة جديدة')),
       ),
       body: ListenableBuilder(
         listenable: _store,
@@ -61,13 +62,13 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
             ),
             children: [
               const ResumeCard(),
-              Text('قوايمي', style: theme.textTheme.titleMedium),
+              Text(tr('قوايمي'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               if (_store.lists.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    'اعمل قايمة، وبعدين اضغط مطوّل على أي سورة في صفحة الشيخ عشان تضيفها.',
+                    tr('اعمل قايمة، وبعدين اضغط مطوّل على أي سورة في صفحة الشيخ عشان تضيفها.'),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -79,7 +80,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                       color: AppColors.gold,
                     ),
                     title: Text(p.name),
-                    subtitle: Text('${toArabicDigits(p.items.length)} سورة'),
+                    subtitle: Text(trf('{0} سورة', [toArabicDigits(p.items.length)])),
                     trailing: const Icon(Icons.chevron_left),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -89,7 +90,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text('تنزيلاتي', style: theme.textTheme.titleMedium),
+              Text(tr('تنزيلاتي'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               FutureBuilder<_Downloads>(
                 future: _downloads,
@@ -103,7 +104,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                   }
                   if (d.byReciter.isEmpty) {
                     return Text(
-                      'أي سورة تنزّلها هتظهر هنا لوحدها.',
+                      tr('أي سورة تنزّلها هتظهر هنا لوحدها.'),
                       style: theme.textTheme.bodySmall,
                     );
                   }
@@ -118,14 +119,14 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                             ),
                             title: Text(d.reciters[e.key]?.name ?? e.key),
                             subtitle: Text(
-                              '${toArabicDigits(e.value.length)} سورة متحمّلة',
+                              trf('{0} سورة متحمّلة', [toArabicDigits(e.value.length)]),
                             ),
                             trailing: const Icon(Icons.chevron_left),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => PlaylistItemsScreen(
                                   title:
-                                      'تنزيلات ${d.reciters[e.key]?.name ?? ''}',
+                                      trf('تنزيلات {0}', [d.reciters[e.key]?.name ?? '']),
                                   fixedItems: e.value,
                                 ),
                               ),
@@ -179,12 +180,12 @@ class ResumeCard extends StatelessWidget {
                   color: AppColors.gold,
                   size: 36,
                 ),
-                title: const Text(
-                  'كمّل الاستماع',
+                title: Text(
+                  tr('كمّل الاستماع'),
                   style: TextStyle(color: AppColors.gold),
                 ),
                 subtitle: Text(
-                  '${r.title} — سورة ${s.name}، آية ${toArabicDigits(r.aya)}',
+                  trf('{0} — سورة {1}، آية {2}', [r.title, s.name, toArabicDigits(r.aya)]),
                   style: const TextStyle(color: Colors.white),
                 ),
                 onTap: () async {
@@ -192,7 +193,7 @@ class ResumeCard extends StatelessWidget {
                   if (n == 0 && context.mounted) {
                     showToast(
                       context,
-                      'السور دي مش متحمّلة على الموبايل دلوقتي.',
+                      tr('السور دي مش متحمّلة على الموبايل دلوقتي.'),
                     );
                   }
                 },
@@ -250,7 +251,7 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
     if (n == 0) {
       showToast(
         context,
-        'مفيش ولا سورة متحمّلة في القايمة دي. نزّلها من صفحة الشيخ الأول.',
+        tr('مفيش ولا سورة متحمّلة في القايمة دي. نزّلها من صفحة الشيخ الأول.'),
       );
     }
   }
@@ -268,18 +269,18 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف "${p.name}"'),
-        content: const Text(
-          'القايمة بس هي اللي هتتمسح، والتلاوات المتحمّلة هتفضل.',
+        title: Text(trf('حذف "{0}"', [p.name])),
+        content: Text(
+          tr('القايمة بس هي اللي هتتمسح، والتلاوات المتحمّلة هتفضل.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(tr('إلغاء')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(tr('حذف')),
           ),
         ],
       ),
@@ -303,9 +304,9 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
               if (editable)
                 PopupMenuButton<String>(
                   onSelected: (v) => v == 'rename' ? _rename() : _delete(),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'rename', child: Text('تغيير الاسم')),
-                    PopupMenuItem(value: 'delete', child: Text('حذف القايمة')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'rename', child: Text(tr('تغيير الاسم'))),
+                    PopupMenuItem(value: 'delete', child: Text(tr('حذف القايمة'))),
                   ],
                 ),
             ],
@@ -316,7 +317,7 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
               : FloatingActionButton.extended(
                   onPressed: () => _play(0),
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('تشغيل الكل'),
+                  label: Text(tr('تشغيل الكل')),
                 ),
           body: FutureBuilder<(QuranData, Map<String, Reciter>)>(
             future: _info,
@@ -327,11 +328,11 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
               }
               final (data, reciters) = info;
               if (items.isEmpty) {
-                return const Center(
+                return Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Text(
-                      'القايمة فاضية. افتح صفحة أي شيخ واضغط مطوّل على السورة عشان تضيفها هنا.',
+                      tr('القايمة فاضية. افتح صفحة أي شيخ واضغط مطوّل على السورة عشان تضيفها هنا.'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -343,7 +344,7 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
                 return ListTile(
                   key: ValueKey('${it.reciterId}:${it.sura}'),
                   leading: CircleAvatar(child: Text(toArabicDigits(s.index))),
-                  title: Text('سورة ${s.name}'),
+                  title: Text(trf('سورة {0}', [s.name])),
                   subtitle: Text(reciters[it.reciterId]?.name ?? it.reciterId),
                   onTap: () => _play(i),
                   trailing: editable
@@ -351,7 +352,7 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: 'شيلها من القايمة',
+                              tooltip: tr('شيلها من القايمة'),
                               icon: const Icon(Icons.remove_circle_outline),
                               onPressed: () =>
                                   _store.removeAt(widget.playlistId!, i),
@@ -366,7 +367,7 @@ class _PlaylistItemsScreenState extends State<PlaylistItemsScreen> {
                           ],
                         )
                       : IconButton(
-                          tooltip: 'ضيفها لقايمة',
+                          tooltip: tr('ضيفها لقايمة'),
                           icon: const Icon(Icons.playlist_add),
                           onPressed: () =>
                               showAddToPlaylist(context, it, suraName: s.name),
@@ -416,22 +417,22 @@ Future<String?> askPlaylistName(
   final name = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(initial.isEmpty ? 'قايمة جديدة' : 'اسم القايمة'),
+      title: Text(initial.isEmpty ? tr('قايمة جديدة') : tr('اسم القايمة')),
       content: TextField(
         controller: c,
         autofocus: true,
         maxLength: 40,
-        decoration: const InputDecoration(hintText: 'مثلًا: سور قبل النوم'),
+        decoration: InputDecoration(hintText: tr('مثلًا: سور قبل النوم')),
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('إلغاء'),
+          child: Text(tr('إلغاء')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, c.text),
-          child: const Text('حفظ'),
+          child: Text(tr('حفظ')),
         ),
       ],
     ),
@@ -458,7 +459,7 @@ Future<void> showAddToPlaylist(
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              'ضيف سورة $suraName لـ',
+              trf('ضيف سورة {0} لـ', [suraName]),
               style: Theme.of(ctx).textTheme.titleMedium,
             ),
           ),
@@ -466,12 +467,12 @@ Future<void> showAddToPlaylist(
             ListTile(
               leading: const Icon(Icons.queue_music),
               title: Text(p.name),
-              subtitle: Text('${toArabicDigits(p.items.length)} سورة'),
+              subtitle: Text(trf('{0} سورة', [toArabicDigits(p.items.length)])),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
           ListTile(
             leading: const Icon(Icons.playlist_add),
-            title: const Text('قايمة جديدة'),
+            title: Text(tr('قايمة جديدة')),
             onTap: () => Navigator.pop(ctx, ''),
           ),
         ],
@@ -491,7 +492,7 @@ Future<void> showAddToPlaylist(
   showToast(
     context,
     added
-        ? 'اتضافت سورة $suraName لـ "$listName"'
-        : 'سورة $suraName موجودة في "$listName" قبل كده',
+        ? trf('اتضافت سورة {0} لـ "{1}"', [suraName, listName])
+        : trf('سورة {0} موجودة في "{1}" قبل كده', [suraName, listName]),
   );
 }

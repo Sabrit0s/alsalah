@@ -5,8 +5,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/prayer_log_store.dart';
 import '../domain/prayer_log.dart';
+import '../../../core/i18n/tr.dart';
 
-const _weekdays = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
+List<String> get _weekdays => [tr('الاتنين'), tr('التلات'), tr('الأربع'), tr('الخميس'), tr('الجمعة'), tr('السبت'), tr('الحد')];
 
 Color markColor(PrayerMark m, ColorScheme c) => switch (m) {
       PrayerMark.mosque => AppColors.gold,
@@ -36,7 +37,7 @@ Future<void> pickMark(BuildContext context, DateTime day, int prayer) async {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'صلاة ${kFivePrayers[prayer]} — ${_weekdays[day.weekday - 1]} ${toArabicDigits(day.day)}/${toArabicDigits(day.month)}',
+            trf('صلاة {0} — {1} {2}/{3}', [kFivePrayers[prayer], _weekdays[day.weekday - 1], toArabicDigits(day.day), toArabicDigits(day.month)]),
             style: Theme.of(ctx).textTheme.titleMedium,
           ),
           for (final m in [
@@ -48,7 +49,7 @@ Future<void> pickMark(BuildContext context, DateTime day, int prayer) async {
           ])
             ListTile(
               leading: Icon(markIcon(m), color: m == PrayerMark.none ? null : markColor(m, Theme.of(ctx).colorScheme)),
-              title: Text(m == PrayerMark.none ? 'امسح العلامة' : m.label),
+              title: Text(m == PrayerMark.none ? tr('امسح العلامة') : m.label),
               trailing: m == current ? const Icon(Icons.radio_button_checked) : null,
               onTap: () => Navigator.pop(ctx, m),
             ),
@@ -120,7 +121,7 @@ class PrayerTrackerScreen extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final days = [for (var i = 6; i >= 0; i--) DateTime(today.year, today.month, today.day - i)];
     return Scaffold(
-      appBar: AppBar(title: const Text('متابعة الصلوات')),
+      appBar: AppBar(title: Text(tr('متابعة الصلوات'))),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
@@ -131,7 +132,7 @@ class PrayerTrackerScreen extends StatelessWidget {
           return ListView(
             padding: readableInsets(context, const EdgeInsets.all(16)),
             children: [
-              Text('النهارده', style: theme.textTheme.titleMedium),
+              Text(tr('النهارده'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               Card(
                 child: Padding(
@@ -142,15 +143,15 @@ class PrayerTrackerScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  _Stat(label: 'صلوات الأسبوع', value: '${toArabicDigits(week.done)} من ${toArabicDigits(week.total)}'),
-                  _Stat(label: 'في المسجد', value: toArabicDigits(week.mosque)),
-                  _Stat(label: 'أيام كاملة ورا بعض', value: toArabicDigits(streak)),
+                  _Stat(label: tr('صلوات الأسبوع'), value: trf('{0} من {1}', [toArabicDigits(week.done), toArabicDigits(week.total)])),
+                  _Stat(label: tr('في المسجد'), value: toArabicDigits(week.mosque)),
+                  _Stat(label: tr('أيام كاملة ورا بعض'), value: toArabicDigits(streak)),
                 ],
               ),
               const SizedBox(height: 16),
-              Text('آخر 7 أيام', style: theme.textTheme.titleMedium),
+              Text(tr('آخر 7 أيام'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
-              Text('اضغط على أي صلاة عشان تغيّر علامتها.', style: theme.textTheme.bodySmall),
+              Text(tr('اضغط على أي صلاة عشان تغيّر علامتها.'), style: theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               for (final d in days.reversed)
                 Padding(
@@ -160,7 +161,7 @@ class PrayerTrackerScreen extends StatelessWidget {
                       SizedBox(
                         width: 72,
                         child: Text(
-                          d == today ? 'النهارده' : '${_weekdays[d.weekday - 1]} ${toArabicDigits(d.day)}',
+                          d == today ? tr('النهارده') : '${_weekdays[d.weekday - 1]} ${toArabicDigits(d.day)}',
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
@@ -169,12 +170,12 @@ class PrayerTrackerScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text('الصلوات اللي فاتتك', style: theme.textTheme.titleMedium),
+              Text(tr('الصلوات اللي فاتتك'), style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               if (owed.isEmpty)
-                Text('مفيش صلوات عليك من اللي متعلّم عليها "فاتتني".', style: theme.textTheme.bodySmall)
+                Text(tr('مفيش صلوات عليك من اللي متعلّم عليها "فاتتني".'), style: theme.textTheme.bodySmall)
               else ...[
-                Text('${toArabicDigits(owed.length)} صلاة. لما تقضي واحدة دوس "قضيتها".',
+                Text(trf('{0} صلاة. لما تقضي واحدة دوس "قضيتها".', [toArabicDigits(owed.length)]),
                     style: theme.textTheme.bodySmall),
                 for (final (d, i) in owed.take(30))
                   ListTile(
@@ -183,13 +184,13 @@ class PrayerTrackerScreen extends StatelessWidget {
                     title: Text('${kFivePrayers[i]} — ${_weekdays[d.weekday - 1]} ${toArabicDigits(d.day)}/${toArabicDigits(d.month)}'),
                     trailing: TextButton(
                       onPressed: () => store.set(d, i, PrayerMark.madeUp),
-                      child: const Text('قضيتها'),
+                      child: Text(tr('قضيتها')),
                     ),
                   ),
               ],
               const SizedBox(height: 16),
               Text(
-                'السجل ده على موبايلك بس، ومحدش بيشوفه غيرك.',
+                tr('السجل ده على موبايلك بس، ومحدش بيشوفه غيرك.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),

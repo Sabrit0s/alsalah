@@ -9,6 +9,7 @@ import '../../quran/data/quran_repository.dart';
 import '../domain/audio_models.dart';
 import '../domain/playlist.dart';
 import 'audio_repository.dart';
+import '../../../core/i18n/tr.dart';
 
 /// ملف آية واحدة جوه قايمة التشغيل.
 class _Track {
@@ -121,8 +122,8 @@ class QuranPlayer extends ChangeNotifier {
           f.path,
           tag: MediaItem(
             id: '${reciter.id}:$sura:$a',
-            title: 'سورة $suraName — آية $a',
-            album: 'الصلاح',
+            title: trf('سورة {0} — آية {1}', [suraName, a]),
+            album: tr('الصلاح'),
             artist: reciter.name,
           ),
         ),
@@ -176,8 +177,8 @@ class QuranPlayer extends ChangeNotifier {
           f.path,
           tag: MediaItem(
             id: '${reciter.id}:$sura:$a:$i',
-            title: 'حفظ: سورة $suraName — آية $a',
-            album: 'الصلاح',
+            title: trf('حفظ: سورة {0} — آية {1}', [suraName, a]),
+            album: tr('الصلاح'),
             artist: reciter.name,
           ),
         ),
@@ -228,7 +229,7 @@ class QuranPlayer extends ChangeNotifier {
             f.path,
             tag: MediaItem(
               id: '${reciter.id}:${item.sura}:$a:$n',
-              title: 'سورة ${s.name} — آية $a',
+              title: trf('سورة {0} — آية {1}', [s.name, a]),
               album: title,
               artist: reciter.name,
             ),

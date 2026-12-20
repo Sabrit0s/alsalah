@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../i18n/tr.dart';
+
 import '../../features/hijri/domain/hijri_date.dart' show clampHijriAdjust;
 import '../../features/adhkar/domain/short_dhikr.dart';
 import '../../features/khatma/domain/khatma_plan.dart';
@@ -15,6 +17,7 @@ class SettingsService extends ChangeNotifier {
 
   static Future<void> init() async {
     instance = SettingsService._(await SharedPreferences.getInstance());
+    AppLang.english.value = instance._prefs.getString(_kLanguage) == 'en';
   }
 
   final SharedPreferences _prefs;
@@ -38,6 +41,7 @@ class SettingsService extends ChangeNotifier {
   static const _kAyahEveryMinutes = 'notif_ayah_every_minutes';
   static const _kAdhanSound = 'notif_adhan_sound';
   static const _kThemeMode = 'app_theme_mode';
+  static const _kLanguage = 'app_language';
   static const _kHijriAdjust = 'hijri_adjust_days';
   static const _kQuranLastSura = 'quran_last_sura';
   static const _kQuranLastAya = 'quran_last_aya';
@@ -191,6 +195,15 @@ class SettingsService extends ChangeNotifier {
   /// منفصل عن باقي الإعدادات عشان التطبيق كله يتبني تاني لما الوضع يتغير بس.
   late final ValueNotifier<String> themeModeListenable =
       ValueNotifier(_prefs.getString(_kThemeMode) ?? 'system');
+
+  /// لغة الواجهة: 'ar' أو 'en'. المحتوى الديني بيفضل بالعربي في الحالتين.
+  String get language => AppLang.isEnglish ? 'en' : 'ar';
+
+  Future<void> setLanguage(String lang) async {
+    await _prefs.setString(_kLanguage, lang);
+    AppLang.english.value = lang == 'en';
+    notifyListeners();
+  }
 
   Future<void> setThemeMode(String mode) async {
     await _prefs.setString(_kThemeMode, mode);

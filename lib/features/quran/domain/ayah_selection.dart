@@ -1,4 +1,5 @@
 import 'quran_models.dart';
+import '../../../core/i18n/tr.dart';
 
 /// مقطع من المصحف: سورة + من آية لحد آية (ممكن آية واحدة).
 ///
@@ -15,12 +16,12 @@ class AyahRef {
 
   static AyahRef parse(String s) {
     final parts = s.trim().split(':');
-    if (parts.length != 2) throw FormatException('مرجع غلط: $s');
+    if (parts.length != 2) throw FormatException(trf('مرجع غلط: {0}', [s]));
     final sura = int.parse(parts[0]);
     final range = parts[1].split('-');
     final from = int.parse(range[0]);
     final to = range.length > 1 ? int.parse(range[1]) : from;
-    if (range.length > 2 || to < from) throw FormatException('مرجع غلط: $s');
+    if (range.length > 2 || to < from) throw FormatException(trf('مرجع غلط: {0}', [s]));
     return AyahRef(sura, from, to);
   }
 
@@ -60,5 +61,5 @@ int _step(int n, int count) => (n * 37) % count;
 
 /// "سورة البقرة — آية ٢٥٥" أو "سورة الشرح — الآيات ٥–٦".
 String ayahRefLabel(AyahRef r, String suraName) => r.from == r.to
-    ? 'سورة $suraName — آية ${toArabicDigits(r.from)}'
-    : 'سورة $suraName — الآيات ${toArabicDigits(r.from)}–${toArabicDigits(r.to)}';
+    ? trf('سورة {0} — آية {1}', [suraName, toArabicDigits(r.from)])
+    : trf('سورة {0} — الآيات {1}–{2}', [suraName, toArabicDigits(r.from), toArabicDigits(r.to)]);

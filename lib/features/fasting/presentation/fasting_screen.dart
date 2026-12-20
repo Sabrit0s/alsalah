@@ -6,6 +6,7 @@ import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../domain/fasting_plan.dart';
+import '../../../core/i18n/tr.dart';
 
 /// صيام التطوع: الأيام الجاية، والتذكير بالليل قبلها.
 class FastingScreen extends StatefulWidget {
@@ -39,15 +40,15 @@ class _FastingScreenState extends State<FastingScreen> {
     final now = DateTime.now();
     final upcoming = upcomingFasts(now, 60, kinds, adjust: _s.hijriAdjust);
     return Scaffold(
-      appBar: AppBar(title: const Text('صيام التطوع')),
+      appBar: AppBar(title: Text(tr('صيام التطوع'))),
       body: ListView(
         padding: readableInsets(context, const EdgeInsets.all(16)),
         children: [
           Card(
             child: SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined),
-              title: const Text('ذكّرني بالليل قبل يوم الصيام'),
-              subtitle: Text('الساعة ${kFastReminderHour - 12} بالليل'),
+              title: Text(tr('ذكّرني بالليل قبل يوم الصيام')),
+              subtitle: Text(trf('الساعة {0} بالليل', [kFastReminderHour - 12])),
               value: _s.fastingReminder,
               onChanged: (v) => _apply(() => _s.setFastingReminder(v)),
             ),
@@ -61,10 +62,10 @@ class _FastingScreenState extends State<FastingScreen> {
               subtitle: Text(k.when),
             ),
           const SizedBox(height: 16),
-          Text('الأيام الجاية', style: theme.textTheme.titleMedium),
+          Text(tr('الأيام الجاية'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           if (upcoming.isEmpty)
-            Text('مفيش أيام في الشهرين الجايين من اللي اخترتهم.', style: theme.textTheme.bodySmall),
+            Text(tr('مفيش أيام في الشهرين الجايين من اللي اخترتهم.'), style: theme.textTheme.bodySmall),
           for (final (d, k) in upcoming.take(20))
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -77,9 +78,7 @@ class _FastingScreenState extends State<FastingScreen> {
             ),
           const SizedBox(height: 16),
           Text(
-            'رمضان والعيدين وأيام التشريق مش بيتذكّر فيهم بصيام تطوع. '
-            'التواريخ الهجرية بالحساب (أم القرى) وممكن تفرق يوم عن الرؤية، '
-            'وتقدر تظبطها من الإعدادات.',
+            tr('رمضان والعيدين وأيام التشريق مش بيتذكّر فيهم بصيام تطوع. التواريخ الهجرية بالحساب (أم القرى) وممكن تفرق يوم عن الرؤية، وتقدر تظبطها من الإعدادات.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),

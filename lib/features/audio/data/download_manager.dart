@@ -10,6 +10,7 @@ import '../domain/audio_models.dart';
 import '../../quran/data/quran_repository.dart';
 import 'audio_repository.dart';
 import 'download_keep_alive.dart';
+import '../../../core/i18n/tr.dart';
 
 enum DownloadStatus { running, done, failed, cancelled }
 
@@ -76,13 +77,13 @@ class DownloadManager extends ChangeNotifier {
   Future<bool> _networkAllowed() async {
     final results = await Connectivity().checkConnectivity();
     if (results.contains(ConnectivityResult.none) || results.isEmpty) {
-      throw const DownloadException('مفيش اتصال بالإنترنت');
+      throw DownloadException(tr('مفيش اتصال بالإنترنت'));
     }
     if (SettingsService.instance.wifiOnly &&
         !results.contains(ConnectivityResult.wifi) &&
         !results.contains(ConnectivityResult.ethernet)) {
-      throw const DownloadException(
-        'التحميل على الواي فاي بس. اتصل بواي فاي أو غيّر الإعداد من شاشة التحميلات.',
+      throw DownloadException(
+        tr('التحميل على الواي فاي بس. اتصل بواي فاي أو غيّر الإعداد من شاشة التحميلات.'),
       );
     }
     return true;
@@ -100,7 +101,7 @@ class DownloadManager extends ChangeNotifier {
     return _start(
       DownloadJob(
         reciterId: reciterId,
-        label: 'سورة $suraName',
+        label: trf('سورة {0}', [suraName]),
         items: items,
         sura: sura,
         totalBytes: m.suraBytes(sura, ayaCount),
@@ -119,7 +120,7 @@ class DownloadManager extends ChangeNotifier {
     return _start(
       DownloadJob(
         reciterId: reciterId,
-        label: 'المصحف كامل',
+        label: tr('المصحف كامل'),
         items: items,
         totalBytes: m.totalBytes,
       ),
@@ -198,7 +199,7 @@ class DownloadManager extends ChangeNotifier {
     final done = active.fold<int>(0, (a, j) => a + j.doneBytes);
     final total = active.fold<int>(0, (a, j) => a + j.totalBytes);
     final pct = total == 0 ? 0 : (done * 100 ~/ total);
-    final what = active.length == 1 ? active.first.label : '${active.length} تحميلات';
+    final what = active.length == 1 ? active.first.label : trf('{0} تحميلات', [active.length]);
     unawaited(DownloadKeepAlive.show('$what — $pct%', force: force));
   }
 
@@ -246,7 +247,7 @@ class DownloadManager extends ChangeNotifier {
         job.status = DownloadStatus.failed;
         job.error = e is DownloadException
             ? e.message
-            : 'التحميل وقف. اضغط تحميل تاني وهيكمّل من مكان ما وقف.';
+            : tr('التحميل وقف. اضغط تحميل تاني وهيكمّل من مكان ما وقف.');
         job.cancelToken.cancel();
       }
     }
@@ -284,7 +285,7 @@ class DownloadManager extends ChangeNotifier {
       await Future<void>.delayed(Duration(seconds: attempt * 2));
     }
     throw DownloadException(
-      'ملف الآية $a من السورة $s مش مطابق للبصمة المسجّلة، فاتحذف للأمان.',
+      trf('ملف الآية {0} من السورة {1} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.', [a, s]),
     );
   }
 }

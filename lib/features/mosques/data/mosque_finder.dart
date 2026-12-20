@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 
 import '../domain/mosque.dart';
+import '../../../core/i18n/tr.dart';
 
 class MosqueFinderException implements Exception {
   const MosqueFinderException(this.message);
@@ -30,13 +31,13 @@ class MosqueFinder {
           )
           .timeout(const Duration(seconds: 30));
     } catch (_) {
-      throw const MosqueFinderException('مفيش إنترنت، أو السيرفر مش بيرد. جرّب تاني بعد شوية.');
+      throw MosqueFinderException(tr('مفيش إنترنت، أو السيرفر مش بيرد. جرّب تاني بعد شوية.'));
     }
     if (res.statusCode == 429 || res.statusCode == 504) {
-      throw const MosqueFinderException('السيرفر عليه ضغط دلوقتي. جرّب تاني بعد دقيقة.');
+      throw MosqueFinderException(tr('السيرفر عليه ضغط دلوقتي. جرّب تاني بعد دقيقة.'));
     }
     if (res.statusCode != 200) {
-      throw MosqueFinderException('حصلت مشكلة في السيرفر (${res.statusCode}). جرّب تاني بعد شوية.');
+      throw MosqueFinderException(trf('حصلت مشكلة في السيرفر ({0}). جرّب تاني بعد شوية.', [res.statusCode]));
     }
     return parseOverpass(res.body, lat, lng);
   }

@@ -15,6 +15,7 @@ import '../../reminders/domain/ayah_reminder_plan.dart';
 import '../../../core/layout/responsive.dart';
 import '../../adhkar/domain/short_dhikr.dart';
 import '../../reminders/domain/dhikr_reminder_plan.dart';
+import '../../../core/i18n/tr.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -38,21 +39,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('الاسم'),
+        title: Text(tr('الاسم')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           maxLength: 30,
-          decoration: const InputDecoration(hintText: 'اكتب اسمك (اختياري)'),
+          decoration: InputDecoration(hintText: tr('اكتب اسمك (اختياري)')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(tr('إلغاء')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('حفظ'),
+            child: Text(tr('حفظ')),
           ),
         ],
       ),
@@ -115,37 +116,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final genderLabel = switch (_s.gender) {
-      Gender.male => 'ذكر',
-      Gender.female => 'أنثى',
-      null => 'غير محدد',
+      Gender.male => tr('ذكر'),
+      Gender.female => tr('أنثى'),
+      null => tr('غير محدد'),
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
+      appBar: AppBar(title: Text(tr('الإعدادات'))),
       body: ListView(
         padding: readableInsets(context, EdgeInsets.zero),
         children: [
-          const _Header('بياناتك'),
+          _Header(tr('بياناتك')),
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: const Text('الاسم'),
-            subtitle: Text(_s.userName ?? 'غير محدد'),
+            title: Text(tr('الاسم')),
+            subtitle: Text(_s.userName ?? tr('غير محدد')),
             onTap: _editName,
           ),
           ListTile(
             leading: const Icon(Icons.people_outline),
-            title: const Text('النوع'),
+            title: Text(tr('النوع')),
             subtitle: Text(genderLabel),
             trailing: Wrap(
               spacing: 6,
               children: [
                 ChoiceChip(
-                  label: const Text('ذكر'),
+                  label: Text(tr('ذكر')),
                   selected: _s.gender == Gender.male,
                   onSelected: (_) => _apply(() => _s.setGender(Gender.male)),
                 ),
                 ChoiceChip(
-                  label: const Text('أنثى'),
+                  label: Text(tr('أنثى')),
                   selected: _s.gender == Gender.female,
                   onSelected: (_) => _apply(() => _s.setGender(Gender.female)),
                 ),
@@ -154,14 +155,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.location_on_outlined),
-            title: const Text('الموقع'),
-            subtitle: Text(_s.cityName ?? 'غير محدد'),
+            title: Text(tr('الموقع')),
+            subtitle: Text(_s.cityName ?? tr('غير محدد')),
             onTap: _editLocation,
           ),
-          const _Header('الشكل'),
+          _Header(tr('الشكل')),
+          ListTile(
+            leading: const Icon(Icons.translate),
+            title: const Text('اللغة / Language'),
+            trailing: DropdownButton<String>(
+              value: _s.language,
+              items: const [
+                DropdownMenuItem(value: 'ar', child: Text('العربية')),
+                DropdownMenuItem(value: 'en', child: Text('English')),
+              ],
+              onChanged: (v) async {
+                if (v == null || v == _s.language) return;
+                await _s.setLanguage(v);
+              },
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.dark_mode_outlined),
-            title: const Text('الوضع'),
+            title: Text(tr('الوضع')),
             trailing: DropdownButton<String>(
               value: themeModeOptions.any((o) => o.$1 == _s.themeMode)
                   ? _s.themeMode
@@ -177,12 +193,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const _Header('التقويم الهجري'),
+          _Header(tr('التقويم الهجري')),
           ListTile(
             leading: const Icon(Icons.calendar_month_outlined),
-            title: const Text('تظبيط التاريخ'),
+            title: Text(tr('تظبيط التاريخ')),
             subtitle: Text(
-              'النهارده: ${formatHijri(hijriFromGregorian(DateTime.now(), adjust: _s.hijriAdjust))}',
+              trf('النهارده: {0}', [formatHijri(hijriFromGregorian(DateTime.now(), adjust: _s.hijriAdjust))]),
             ),
             trailing: DropdownButton<int>(
               value: _s.hijriAdjust,
@@ -197,36 +213,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const _Header('التلاوة'),
+          _Header(tr('التلاوة')),
           ListTile(
             leading: const Icon(Icons.headphones_outlined),
-            title: const Text('القارئ والتحميلات'),
-            subtitle: const Text('اختار القارئ وحمّل التلاوات للاستماع بدون إنترنت'),
+            title: Text(tr('القارئ والتحميلات')),
+            subtitle: Text(tr('اختار القارئ وحمّل التلاوات للاستماع بدون إنترنت')),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
             ),
           ),
-          const _Header('التنبيهات'),
+          _Header(tr('التنبيهات')),
           SwitchListTile(
             secondary: const Icon(Icons.mosque_outlined),
-            title: const Text('تنبيهات الأذان'),
-            subtitle: Text('قبل الأذان بـ ${_s.preAdhanMinutes} دقايق وعند دخول الوقت'),
+            title: Text(tr('تنبيهات الأذان')),
+            subtitle: Text(trf('قبل الأذان بـ {0} دقايق وعند دخول الوقت', [_s.preAdhanMinutes])),
             value: _s.prayerAlerts,
             onChanged: (v) => _apply(() => _s.setPrayerAlerts(v)),
           ),
           if (_s.prayerAlerts)
             ListTile(
               leading: const SizedBox(width: 24),
-              title: const Text('التنبيه قبل الأذان بـ'),
+              title: Text(tr('التنبيه قبل الأذان بـ')),
               trailing: DropdownButton<int>(
                 value: _s.preAdhanMinutes,
-                items: const [
-                  DropdownMenuItem(value: 0, child: Text('بدون')),
-                  DropdownMenuItem(value: 5, child: Text('5 دقايق')),
-                  DropdownMenuItem(value: 10, child: Text('10 دقايق')),
-                  DropdownMenuItem(value: 15, child: Text('15 دقيقة')),
-                  DropdownMenuItem(value: 20, child: Text('20 دقيقة')),
+                items: [
+                  DropdownMenuItem(value: 0, child: Text(tr('بدون'))),
+                  DropdownMenuItem(value: 5, child: Text(tr('5 دقايق'))),
+                  DropdownMenuItem(value: 10, child: Text(tr('10 دقايق'))),
+                  DropdownMenuItem(value: 15, child: Text(tr('15 دقيقة'))),
+                  DropdownMenuItem(value: 20, child: Text(tr('20 دقيقة'))),
                 ],
                 onChanged: (v) {
                   if (v != null) _apply(() => _s.setPreAdhanMinutes(v));
@@ -236,29 +252,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (_s.prayerAlerts) _AdhanSoundTile(onChanged: _apply),
           SwitchListTile(
             secondary: const Icon(Icons.wb_sunny_outlined),
-            title: const Text('أذكار الصباح'),
+            title: Text(tr('أذكار الصباح')),
             subtitle: Text(_s.hasLocation
-                ? 'بعد الفجر بنص ساعة'
-                : 'الساعة $kMorningAdhkarHour الصبح (حدّد موقعك عشان تيجي بعد الفجر)'),
+                ? tr('بعد الفجر بنص ساعة')
+                : trf('الساعة {0} الصبح (حدّد موقعك عشان تيجي بعد الفجر)', [kMorningAdhkarHour])),
             value: _s.morningAdhkar,
             onChanged: (v) => _apply(() => _s.setMorningAdhkar(v)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.nights_stay_outlined),
-            title: const Text('أذكار المساء'),
+            title: Text(tr('أذكار المساء')),
             subtitle: Text(_s.hasLocation
-                ? 'بعد العصر بنص ساعة'
-                : 'الساعة ${kEveningAdhkarHour - 12} العصر (حدّد موقعك عشان تيجي بعد العصر)'),
+                ? tr('بعد العصر بنص ساعة')
+                : trf('الساعة {0} العصر (حدّد موقعك عشان تيجي بعد العصر)', [kEveningAdhkarHour - 12])),
             value: _s.eveningAdhkar,
             onChanged: (v) => _apply(() => _s.setEveningAdhkar(v)),
           ),
           ListTile(
             leading: const Icon(Icons.favorite_border),
-            title: const Text('تذكير بالذكر'),
+            title: Text(tr('تذكير بالذكر')),
             subtitle: Text(
               _s.dhikrReminderMinutes == 0
-                  ? 'سبحان الله، الله أكبر… كل فترة تختارها'
-                  : 'من 9 الصبح لـ 9 بالليل',
+                  ? tr('سبحان الله، الله أكبر… كل فترة تختارها')
+                  : tr('من 9 الصبح لـ 9 بالليل'),
             ),
             trailing: DropdownButton<int>(
               value: DhikrReminderPlan.options.contains(_s.dhikrReminderMinutes)
@@ -279,23 +295,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (_s.dhikrReminderMinutes > 0)
             ListTile(
               leading: const SizedBox(width: 24),
-              title: const Text('الأذكار اللي تتبعتلك'),
+              title: Text(tr('الأذكار اللي تتبعتلك')),
               subtitle: Text(
                 _s.dhikrPhrases.length == kShortDhikr.length
-                    ? 'كلهم (${kShortDhikr.length})'
-                    : '${_s.dhikrPhrases.length} من ${kShortDhikr.length}',
+                    ? trf('كلهم ({0})', [kShortDhikr.length])
+                    : trf('{0} من {1}', [_s.dhikrPhrases.length, kShortDhikr.length]),
               ),
               trailing: const Icon(Icons.chevron_left),
               onTap: _pickDhikrPhrases,
             ),
           ListTile(
             leading: const Icon(Icons.auto_stories_outlined),
-            title: const Text('تذكير بآية'),
+            title: Text(tr('تذكير بآية')),
             subtitle: Text(
               _s.ayahReminderMinutes == 0
-                  ? 'آية من القرآن كل فترة تختارها'
-                  : 'من ${AyahReminderPlan.dayStartHour} الصبح لـ '
-                      '${AyahReminderPlan.dayEndHour - 12} بالليل',
+                  ? tr('آية من القرآن كل فترة تختارها')
+                  : trf('من {0} الصبح لـ {1} بالليل', [AyahReminderPlan.dayStartHour, AyahReminderPlan.dayEndHour - 12]),
             ),
             trailing: DropdownButton<int>(
               value: AyahReminderPlan.options.contains(_s.ayahReminderMinutes)
@@ -315,11 +330,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           SwitchListTile(
             secondary: const Icon(Icons.format_quote_outlined),
-            title: const Text('حديث وشرحه'),
+            title: Text(tr('حديث وشرحه')),
             subtitle: Text(
               _s.hadithReminder
-                  ? 'كل يوم: ${_s.hadithTimes.map(_clock).join('، ')}'
-                  : 'حديث في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح',
+                  ? trf('كل يوم: {0}', [_s.hadithTimes.map(_clock).join(tr('، '))])
+                  : tr('حديث في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح'),
             ),
             value: _s.hadithReminder,
             onChanged: (v) => _apply(() => _s.setHadithReminder(v)),
@@ -343,7 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   if (_s.hadithTimes.length < kMaxHadithTimes)
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 18),
-                      label: const Text('معاد تاني'),
+                      label: Text(tr('معاد تاني')),
                       onPressed: () => _editHadithTime(null),
                     ),
                 ],
@@ -351,8 +366,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ListTile(
             leading: const Icon(Icons.nights_stay_outlined),
-            title: const Text('تذكير صيام التطوع'),
-            subtitle: Text(_s.fastingReminder ? 'شغّال' : 'الاتنين والخميس، الأيام البيض، عرفة، عاشوراء'),
+            title: Text(tr('تذكير صيام التطوع')),
+            subtitle: Text(_s.fastingReminder ? tr('شغّال') : tr('الاتنين والخميس، الأيام البيض، عرفة، عاشوراء')),
             trailing: const Icon(Icons.chevron_left),
             onTap: () async {
               await Navigator.of(context).push(
@@ -363,22 +378,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           SwitchListTile(
             secondary: const Icon(Icons.nightlight_outlined),
-            title: const Text('تذكير السحور والفطار'),
-            subtitle: const Text('في رمضان بس: قبل الفجر بـ 45 دقيقة، وقبل المغرب بـ 10'),
+            title: Text(tr('تذكير السحور والفطار')),
+            subtitle: Text(tr('في رمضان بس: قبل الفجر بـ 45 دقيقة، وقبل المغرب بـ 10')),
             value: _s.ramadanReminders,
             onChanged: (v) => _apply(() => _s.setRamadanReminders(v)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.volunteer_activism_outlined),
-            title: const Text('تذكير الجمعة بالدعاء'),
-            subtitle: const Text('للمهندس صلاح سالم منصور ولجميع موتى المسلمين'),
+            title: Text(tr('تذكير الجمعة بالدعاء')),
+            subtitle: Text(tr('للمهندس صلاح سالم منصور ولجميع موتى المسلمين')),
             value: _s.fridayReminder,
             onChanged: (v) => _apply(() => _s.setFridayReminder(v)),
           ),
           ListTile(
             leading: const Icon(Icons.notifications_outlined),
-            title: const Text('السماح بالإشعارات'),
-            subtitle: const Text('لو الإشعارات مش بتوصل'),
+            title: Text(tr('السماح بالإشعارات')),
+            subtitle: Text(tr('لو الإشعارات مش بتوصل')),
             onTap: () async {
               await NotificationService.instance.requestPermissions();
               await NotificationService.instance.rescheduleAll();
@@ -386,15 +401,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.science_outlined),
-            title: const Text('جرّب إشعار'),
+            title: Text(tr('جرّب إشعار')),
             onTap: () => NotificationService.instance.showTest(
-              'الإشعارات شغالة الحمد لله ✅',
+              tr('الإشعارات شغالة الحمد لله ✅'),
             ),
           ),
-          const _Header('عن التطبيق'),
+          _Header(tr('عن التطبيق')),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: const Text('عن الصلاح'),
+            title: Text(tr('عن الصلاح')),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
             ),
@@ -438,14 +453,14 @@ class _AdhanSoundTile extends StatelessWidget {
     return FutureBuilder<List<AdhanSound>>(
       future: AdhanSoundsRepository.load(),
       builder: (context, snap) {
-        final sounds = snap.data ?? const [AdhanSound.fallback];
+        final sounds = snap.data ?? [AdhanSound.fallback];
         final current = sounds.firstWhere(
           (x) => x.id == s.adhanSound,
           orElse: () => sounds.first,
         );
         return ListTile(
           leading: const SizedBox(width: 24),
-          title: const Text('صوت الأذان'),
+          title: Text(tr('صوت الأذان')),
           subtitle: DropdownButton<String>(
             isExpanded: true,
             value: current.id,
@@ -458,7 +473,7 @@ class _AdhanSoundTile extends StatelessWidget {
             },
           ),
           trailing: IconButton(
-            tooltip: 'جرّب الصوت',
+            tooltip: tr('جرّب الصوت'),
             icon: const Icon(Icons.play_circle_outline),
             onPressed: () => NotificationService.instance.showAdhanTest(current),
           ),
@@ -488,10 +503,10 @@ class _DhikrPickerState extends State<_DhikrPicker> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
-                'اختار الأذكار اللي تتبعتلك، وهتيجي بالدور',
+                tr('اختار الأذكار اللي تتبعتلك، وهتيجي بالدور'),
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -512,7 +527,7 @@ class _DhikrPickerState extends State<_DhikrPicker> {
               child: FilledButton(
                 onPressed: () =>
                     Navigator.pop(context, _picked.toList()..sort()),
-                child: const Text('حفظ'),
+                child: Text(tr('حفظ')),
               ),
             ),
           ],

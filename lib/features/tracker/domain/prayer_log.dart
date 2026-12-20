@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/i18n/tr.dart';
 
 /// حالة صلاة في يوم.
 enum PrayerMark {
@@ -8,9 +9,10 @@ enum PrayerMark {
   missed('x', 'فاتتني'),
   madeUp('q', 'قضيتها');
 
-  const PrayerMark(this.code, this.label);
+  const PrayerMark(this.code, this._label);
   final String code;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 
   static PrayerMark fromCode(String c) =>
       values.firstWhere((m) => m.code == c, orElse: () => none);
@@ -19,7 +21,7 @@ enum PrayerMark {
 }
 
 /// أسماء الصلوات الخمس بالترتيب.
-const List<String> kFivePrayers = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+List<String> get kFivePrayers => [tr('الفجر'), tr('الظهر'), tr('العصر'), tr('المغرب'), tr('العشاء')];
 
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

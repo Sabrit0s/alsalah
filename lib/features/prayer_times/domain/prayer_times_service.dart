@@ -1,4 +1,5 @@
 import 'package:adhan/adhan.dart';
+import '../../../core/i18n/tr.dart';
 
 /// صلاة واحدة بوقتها.
 class PrayerSlot {
@@ -11,12 +12,12 @@ class PrayerSlot {
 }
 
 String prayerNameAr(Prayer p) => switch (p) {
-      Prayer.fajr => 'الفجر',
-      Prayer.sunrise => 'الشروق',
-      Prayer.dhuhr => 'الظهر',
-      Prayer.asr => 'العصر',
-      Prayer.maghrib => 'المغرب',
-      Prayer.isha => 'العشاء',
+      Prayer.fajr => tr('الفجر'),
+      Prayer.sunrise => tr('الشروق'),
+      Prayer.dhuhr => tr('الظهر'),
+      Prayer.asr => tr('العصر'),
+      Prayer.maghrib => tr('المغرب'),
+      Prayer.isha => tr('العشاء'),
       Prayer.none => '',
     };
 

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../i18n/tr.dart';
 
 /// ألوان الهوية: أخضر داكن + ذهبي.
 class AppColors {
@@ -28,10 +29,10 @@ class AppFonts {
 }
 
 /// اختيارات شكل التطبيق في الإعدادات، بالترتيب.
-const themeModeOptions = <(String, String)>[
-  ('system', 'تلقائي (حسب الموبايل)'),
-  ('light', 'نهاري'),
-  ('dark', 'ليلي'),
+List<(String, String)> get themeModeOptions => <(String, String)>[
+  ('system', tr('تلقائي (حسب الموبايل)')),
+  ('light', tr('نهاري')),
+  ('dark', tr('ليلي')),
 ];
 
 /// يحوّل الإعداد المحفوظ لـ [ThemeMode]؛ أي قيمة مش معروفة = حسب الموبايل.

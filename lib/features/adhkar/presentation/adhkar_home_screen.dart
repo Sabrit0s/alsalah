@@ -5,6 +5,7 @@ import '../data/adhkar_repository.dart';
 import 'adhkar_reader_screen.dart';
 import 'tasbih_screen.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/i18n/tr.dart';
 
 class AdhkarHomeScreen extends StatelessWidget {
   const AdhkarHomeScreen({super.key});
@@ -23,7 +24,7 @@ class AdhkarHomeScreen extends StatelessWidget {
     final suggested = _suggested;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الأذكار')),
+      appBar: AppBar(title: Text(tr('الأذكار'))),
       body: ListView(
         padding: readableInsets(context, const EdgeInsets.all(20)),
         children: [
@@ -51,7 +52,7 @@ class AdhkarHomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'وقتها دلوقتي',
+                          tr('وقتها دلوقتي'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.75),
                           ),
@@ -96,7 +97,7 @@ class AdhkarHomeScreen extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
               leading: const Text('📿', style: TextStyle(fontSize: 28)),
               title: Text(
-                'السبحة',
+                tr('السبحة'),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
@@ -106,8 +107,7 @@ class AdhkarHomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'الأذكار من كتاب "حصن المسلم" للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، '
-            'ومع كل ذكر مصدره.',
+            tr('الأذكار من كتاب "حصن المسلم" للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، ومع كل ذكر مصدره.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),

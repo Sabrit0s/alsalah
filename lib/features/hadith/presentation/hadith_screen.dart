@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../quran/domain/quran_models.dart';
 import '../data/hadith_repository.dart';
 import 'explained_hadith_screen.dart';
+import '../../../core/i18n/tr.dart';
 
 /// الأحاديث: الأربعين النووية والأربعين القدسية، وأحاديث بشرحها.
 class HadithScreen extends StatelessWidget {
@@ -17,20 +18,20 @@ class HadithScreen extends StatelessWidget {
       length: HadithBook.values.length + 1,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('الأحاديث'),
+          title: Text(tr('الأحاديث')),
           bottom: TabBar(
             tabs: [
               for (final b in HadithBook.values) Tab(text: b.title),
-              const Tab(text: 'بشرحها'),
+              Tab(text: tr('بشرحها')),
             ],
           ),
         ),
-        body: TabBarView(
+        body: Directionality(textDirection: TextDirection.rtl, child: TabBarView(
           children: [
             for (final b in HadithBook.values) _BookTab(book: b),
             const ExplainedHadithTab(),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -70,8 +71,8 @@ class _BookTabState extends State<_BookTab> with AutomaticKeepAliveClientMixin {
             Text(widget.book.subtitle, style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'دوّر في الأحاديث',
+              decoration: InputDecoration(
+                hintText: tr('دوّر في الأحاديث'),
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
@@ -100,14 +101,13 @@ class _BookTabState extends State<_BookTab> with AutomaticKeepAliveClientMixin {
                 ),
               ),
             if (list.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('مفيش حديث فيه الكلمة دي', textAlign: TextAlign.center),
+                child: Text(tr('مفيش حديث فيه الكلمة دي'), textAlign: TextAlign.center),
               ),
             const SizedBox(height: 8),
             Text(
-              'النص والتخريج زي ما هم في الكتاب، عن مشروع hadith-api المفتوح. '
-              'درجة كل حديث وتخريجه مكتوبين في آخره.',
+              tr('النص والتخريج زي ما هم في الكتاب، عن مشروع hadith-api المفتوح. درجة كل حديث وتخريجه مكتوبين في آخره.'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
@@ -130,27 +130,27 @@ class HadithDetailScreen extends StatelessWidget {
         title: Text('${book.title} — ${toArabicDigits(hadith.number)}'),
         actions: [
           IconButton(
-            tooltip: 'نسخ الحديث',
+            tooltip: tr('نسخ الحديث'),
             icon: const Icon(Icons.copy),
             onPressed: () {
               Clipboard.setData(ClipboardData(
-                text: '${hadith.text}\n[${book.title}، ${hadith.number}]',
+                text: trf('{0}\n[{1}، {2}]', [hadith.text, book.title, hadith.number]),
               ));
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text('اتنسخ الحديث')));
+                ..showSnackBar(SnackBar(content: Text(tr('اتنسخ الحديث'))));
             },
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: Directionality(textDirection: TextDirection.rtl, child: SingleChildScrollView(
         padding: readableInsets(context, const EdgeInsets.all(20)),
         child: SelectableText(
           hadith.text,
           textAlign: TextAlign.justify,
           style: const TextStyle(fontFamily: AppFonts.scripture, fontSize: 21, height: 2),
         ),
-      ),
+      )),
     );
   }
 }

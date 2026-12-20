@@ -10,6 +10,7 @@ import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/mushaf_layout.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
+import '../../../core/i18n/tr.dart';
 
 /// المصحف بالصفحات زي المطبوع: مصحف المدينة (طبعة 1441)، 604 صفحة،
 /// 15 سطر، وكل سطر فيه نفس كلمات السطر في المطبوع ومتوزعة على عرضه.
@@ -117,24 +118,24 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
     final page = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('روح لصفحة'),
+        title: Text(tr('روح لصفحة')),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            hintText: 'من 1 لـ ${widget.data.pageCount}',
+            hintText: trf('من 1 لـ {0}', [widget.data.pageCount]),
           ),
           onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(tr('إلغاء')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(controller.text)),
-            child: const Text('روح'),
+            child: Text(tr('روح')),
           ),
         ],
       ),
@@ -153,10 +154,10 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
     final mark = widget.onMarkRead;
     return Scaffold(
       appBar: AppBar(
-        title: Text('سورة ${data.sura(firstSura).name}'),
+        title: Text(trf('سورة {0}', [data.sura(firstSura).name])),
         actions: [
           IconButton(
-            tooltip: 'استمع من أول الصفحة',
+            tooltip: tr('استمع من أول الصفحة'),
             icon: const Icon(Icons.play_circle_outline),
             onPressed: () {
               final w = _firstWord(_page);
@@ -164,7 +165,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
             },
           ),
           IconButton(
-            tooltip: 'روح لصفحة',
+            tooltip: tr('روح لصفحة'),
             icon: const Icon(Icons.find_in_page_outlined),
             onPressed: _goTo,
           ),
@@ -179,7 +180,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
                   icon: const Icon(Icons.check),
                   label: Text(
                     widget.markLabel?.call(_page) ??
-                        'قريت لحد صفحة ${toArabicDigits(_page)}',
+                        trf('قريت لحد صفحة {0}', [toArabicDigits(_page)]),
                   ),
                   onPressed: () async {
                     await mark(_page);
@@ -189,7 +190,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
                       ..showSnackBar(
                         SnackBar(
                           content: Text(
-                            'اتسجّل لحد صفحة ${toArabicDigits(_page)}',
+                            trf('اتسجّل لحد صفحة {0}', [toArabicDigits(_page)]),
                           ),
                         ),
                       );
@@ -197,7 +198,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
                 ),
               ),
             ),
-      body: layout == null
+      body: Directionality(textDirection: TextDirection.rtl, child: layout == null
           ? const Center(child: CircularProgressIndicator())
           : PageView.builder(
               controller: _controller,
@@ -210,7 +211,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
                 playing: _playing,
                 onListen: _listenFrom,
               ),
-            ),
+            )),
     );
   }
 }
@@ -259,11 +260,11 @@ class _MushafPage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'الجزء ${toArabicDigits(juz)}',
+                        trf('الجزء {0}', [toArabicDigits(juz)]),
                         style: theme.textTheme.bodySmall,
                       ),
                       Text(
-                        'سورة ${data.sura(firstWord.sura).name}',
+                        trf('سورة {0}', [data.sura(firstWord.sura).name]),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -334,7 +335,7 @@ class _MushafLine extends StatelessWidget {
     final theme = Theme.of(context);
     final first = tokens.first;
     if (first is SuraHeaderToken) {
-      return _SuraBanner(name: data.sura(first.sura).name);
+      return _SuraBanner(name: data.sura(first.sura).arName);
     }
 
     final base = TextStyle(
@@ -366,14 +367,14 @@ class _MushafLine extends StatelessWidget {
           }
         case AyahEndToken(:final sura, :final aya):
           pieces.add((
-            '﴿${toArabicDigits(aya)}﴾',
+            '﴿${quranDigits(aya)}﴾',
             base.copyWith(color: theme.colorScheme.secondary),
             sura,
             aya,
           ));
         case QuarterToken():
           pieces.add((
-            '۞',
+            tr('۞'),
             base.copyWith(color: theme.colorScheme.secondary),
             null,
             null,
@@ -459,7 +460,7 @@ class _SuraBanner extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          'سورة $name',
+          trf('سورة {0}', [name]),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontFamily: AppFonts.scripture,

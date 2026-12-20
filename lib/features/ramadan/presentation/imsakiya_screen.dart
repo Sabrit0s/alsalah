@@ -8,6 +8,7 @@ import '../../hijri/domain/hijri_date.dart';
 import '../../prayer_times/domain/prayer_times_service.dart';
 import '../../quran/domain/quran_models.dart';
 import '../domain/ramadan_plan.dart';
+import '../../../core/i18n/tr.dart';
 
 /// إمساكية رمضان: الإمساك والفجر والمغرب لكل يوم، حسب موقعك.
 class ImsakiyaScreen extends StatelessWidget {
@@ -24,9 +25,9 @@ class ImsakiyaScreen extends StatelessWidget {
     final until = daysUntilRamadan(now, first);
 
     return Scaffold(
-      appBar: AppBar(title: Text('إمساكية رمضان ${toArabicDigits(year)} هـ')),
+      appBar: AppBar(title: Text(trf('إمساكية رمضان {0} هـ', [toArabicDigits(year)]))),
       body: !s.hasLocation
-          ? const Center(child: Text('حدد موقعك من الإعدادات عشان نحسب الإمساكية'))
+          ? Center(child: Text(tr('حدد موقعك من الإعدادات عشان نحسب الإمساكية')))
           : ListView(
               padding: readableInsets(context, const EdgeInsets.all(12)),
               children: [
@@ -36,9 +37,8 @@ class ImsakiyaScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(14),
                     child: Text(
                       until > 0
-                          ? 'باقي ${toArabicDigits(until)} يوم على رمضان، '
-                              'أوله يوم ${weekdayName(first)} ${formatGregorian(first)}'
-                          : 'رمضان كريم 🌙',
+                          ? trf('باقي {0} يوم على رمضان، أوله يوم {1} {2}', [toArabicDigits(until), weekdayName(first), formatGregorian(first)])
+                          : tr('رمضان كريم 🌙'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.gold, fontSize: 17, fontWeight: FontWeight.w700),
                     ),
@@ -47,15 +47,12 @@ class ImsakiyaScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                   child: Text(
-                    'المواعيد لـ ${s.cityName ?? 'موقعك'}، والإمساك قبل الفجر بـ '
-                    '${toArabicDigits(kImsakMinutesBeforeFajr)} دقايق احتياطًا. '
-                    'أول الشهر بالحساب (أم القرى)، وممكن يتغير يوم حسب رؤية الهلال، '
-                    'وتقدر تظبطه من إعدادات التقويم الهجري.',
+                    trf('المواعيد لـ {0}، والإمساك قبل الفجر بـ {1} دقايق احتياطًا. أول الشهر بالحساب (أم القرى)، وممكن يتغير يوم حسب رؤية الهلال، وتقدر تظبطه من إعدادات التقويم الهجري.', [s.cityName ?? tr('موقعك'), toArabicDigits(kImsakMinutesBeforeFajr)]),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
                 _Row(
-                  cells: const ['اليوم', 'التاريخ', 'الإمساك', 'الفجر', 'المغرب'],
+                  cells: [tr('اليوم'), tr('التاريخ'), tr('الإمساك'), tr('الفجر'), tr('المغرب')],
                   header: true,
                 ),
                 for (final d in imsakiya(PrayerTimesService(s.latitude!, s.longitude!), first, length))
