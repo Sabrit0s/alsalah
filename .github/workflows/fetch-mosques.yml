@@ -27,6 +27,7 @@ jobs:
           DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/egypt.osm.pbf | cut -c1-10 || true)
           osmium tags-filter /tmp/egypt.osm.pbf nwr/amenity=place_of_worship -o /tmp/pow.osm.pbf
           osmium export /tmp/pow.osm.pbf -f geojsonseq -o /tmp/pow.geojsonseq --overwrite
+          mkdir -p content/mosques
           python3 tool/build_mosques.py /tmp/pow.geojsonseq content/mosques/egypt.json "$DATE"
           ls -la content/mosques/egypt.json
           gzip -c content/mosques/egypt.json | wc -c
