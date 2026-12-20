@@ -611,6 +611,8 @@ const Map<String, String> kEn = {
   'مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.': 'No internet connection. Check your connection and try again.',
   'سيرفرات خريطة المساجد مضغوطة دلوقتي ({0}). جرّب تاني بعد شوية.': 'The mosque map servers are busy right now ({0}). Try again in a bit.',
   'سيرفرات خريطة المساجد مش بترد دلوقتي. جرّب تاني بعد شوية.': 'The mosque map servers aren\'t responding right now. Try again in a bit.',
+  'الجهاز ده مفيهوش حساس بوصلة شغال، فالتطبيق مايقدرش يعرف إنت متجه فين.': "This device has no working compass sensor, so the app can't tell which way you're facing.",
+  'القبلة من الشمال بالدرجة دي، فاستخدمها مع بوصلة موبايل تاني أو بوصلة عادية.': 'Use this bearing from north with another phone\'s compass or a regular compass.',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

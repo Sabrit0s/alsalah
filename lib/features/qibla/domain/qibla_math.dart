@@ -27,6 +27,9 @@ double turnAngle(double qibla, double heading) {
   return d > 180 ? d - 360 : d;
 }
 
+/// لو البوصلة فضلت مثبّتة على نفس القراية المدة دي، يبقى مفيش حساس شغال.
+const Duration kCompassCheckDuration = Duration(seconds: 4);
+
 /// السماحية اللي بنعتبر فيها إنك متجه للقبلة.
 const double kFacingTolerance = 5;
 

@@ -31,6 +31,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   StreamSubscription<CompassEvent>? _sub;
   bool _noSensor = false;
   double? _heading; // من الشمال الجغرافي، بعد التنعيم.
+
+  // أجهزة كتير (خصوصًا التابلت) مفيهاش حساس مغناطيسي، والمكتبة ساعتها
+  // بتبعت نفس القراية كل مرة، فالسهم بيقف في اتجاه غلط. لو القراية ما
+  // اتغيرتش خالص لمدة كام ثانية، أو مفيش قرايات أصلًا، بنعتبر إن مفيش بوصلة.
+  Timer? _sensorCheck;
+  double? _firstRaw;
+  bool _rawVaried = false;
   bool _wasFacing = false;
 
   CameraController? _camera;
@@ -57,6 +64,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sub?.cancel();
+    _sensorCheck?.cancel();
     _camera?.dispose();
     super.dispose();
   }
@@ -81,16 +89,37 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
       setState(() => _noSensor = true);
       return;
     }
+    _sensorCheck = Timer(kCompassCheckDuration, () {
+      if (!_rawVaried && mounted) {
+        _sub?.cancel();
+        setState(() {
+          _noSensor = true;
+          _heading = null;
+        });
+      }
+    });
     _sub = events.listen((e) {
       final raw = _trueHeading(e);
       if (raw == null) return;
+      if (_firstRaw == null) {
+        _firstRaw = raw;
+      } else if (!_rawVaried && turnAngle(raw, _firstRaw!).abs() > 0.01) {
+        _rawVaried = true;
+      }
+      // لحد ما نتأكد إن الحساس بيتحرك، مانعرضش اتجاه ممكن يكون غلط.
+      if (!_rawVaried) return;
       final h = smoothHeading(_heading, raw);
       final facing = isFacingQibla(turnAngle(_qibla, h));
       if (facing && !_wasFacing) HapticFeedback.mediumImpact();
       _wasFacing = facing;
       if (mounted) setState(() => _heading = h);
     }, onError: (_) {
-      if (mounted) setState(() => _noSensor = true);
+      if (mounted) {
+        setState(() {
+          _noSensor = true;
+          _heading = null;
+        });
+      }
     });
   }
 
@@ -234,11 +263,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     facing: facing,
                     onUseCompass: () => _setMode(_Mode.compass),
                   )
-                : _CompassView(
-                    heading: heading,
-                    qibla: _qibla,
-                    facing: facing,
-                  ),
+                : heading == null
+                    ? _NoHeading(noSensor: _noSensor)
+                    : _CompassView(
+                        heading: heading,
+                        qibla: _qibla,
+                        facing: facing,
+                      ),
           ),
           _InfoPanel(
             qibla: _qibla,
@@ -355,6 +386,35 @@ class _Arrow extends StatelessWidget {
             color: Colors.white,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// مكان البوصلة لما مفيش قراية: يا إما لسه بنقرا، يا إما مفيش حساس.
+class _NoHeading extends StatelessWidget {
+  const _NoHeading({required this.noSensor});
+
+  final bool noSensor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: noSensor
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.explore_off_outlined, size: 64),
+                  const SizedBox(height: 12),
+                  Text(
+                    tr('الجهاز ده مفيهوش حساس بوصلة شغال، فالتطبيق مايقدرش يعرف إنت متجه فين.'),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              )
+            : const CircularProgressIndicator(),
       ),
     );
   }
@@ -482,7 +542,7 @@ class _InfoPanel extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               noSensor
-                  ? tr('استخدم الدرجة دي مع أي بوصلة.')
+                  ? tr('القبلة من الشمال بالدرجة دي، فاستخدمها مع بوصلة موبايل تاني أو بوصلة عادية.')
                   : trf('{0} لو الاتجاه مش ثابت، حرّك الموبايل في الهوا على شكل رقم 8.', [hint]),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
