@@ -1,3 +1,4 @@
+import '../../features/prayer_times/domain/prayer_calc_config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +19,7 @@ class SettingsService extends ChangeNotifier {
   static Future<void> init() async {
     instance = SettingsService._(await SharedPreferences.getInstance());
     AppLang.english.value = instance._prefs.getString(_kLanguage) == 'en';
+    PrayerCalcConfig.active = instance.prayerCalc;
   }
 
   final SharedPreferences _prefs;
@@ -28,6 +30,7 @@ class SettingsService extends ChangeNotifier {
   static const _kLat = 'location_lat';
   static const _kLng = 'location_lng';
   static const _kCity = 'location_city';
+  static const _kPrayerCalc = 'prayer_calc';
   static const _kPrayerAlerts = 'notif_prayer';
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
   static const _kAdhkar = 'notif_adhkar'; // قديم: مفتاح واحد للصباح والمساء
@@ -154,6 +157,15 @@ class SettingsService extends ChangeNotifier {
 
   /// تذكير بذكر قصير في نص اليوم كل كام دقيقة (0 = مقفول).
   int get dhikrReminderMinutes => _prefs.getInt(_kDhikrEveryMinutes) ?? 0;
+
+  /// طريقة حساب المواقيت ومذهب العصر والتعديلات.
+  PrayerCalcConfig get prayerCalc => PrayerCalcConfig.decode(_prefs.getString(_kPrayerCalc));
+
+  Future<void> setPrayerCalc(PrayerCalcConfig c) async {
+    await _prefs.setString(_kPrayerCalc, c.encode());
+    PrayerCalcConfig.active = c;
+    notifyListeners();
+  }
 
   /// تذكير الآية والذكر والحديث بينزل كشريط من فوق الشاشة (أولوية عالية).
   bool get reminderBanner => _prefs.getBool(_kReminderBanner) ?? true;

@@ -1,5 +1,8 @@
 import 'package:adhan/adhan.dart';
 import '../../../core/i18n/tr.dart';
+import 'prayer_calc_config.dart';
+
+export 'prayer_calc_config.dart';
 
 /// صلاة واحدة بوقتها.
 class PrayerSlot {
@@ -21,12 +24,12 @@ String prayerNameAr(Prayer p) => switch (p) {
       Prayer.none => '',
     };
 
-/// حساب مواقيت الصلاة على الجهاز (بدون إنترنت) بطريقة الهيئة المصرية العامة للمساحة.
+/// حساب مواقيت الصلاة على الجهاز (بدون إنترنت). الطريقة ومذهب العصر والتعديلات
+/// من الإعدادات ([PrayerCalcConfig.active])، والافتراضي الهيئة المصرية العامة للمساحة.
 class PrayerTimesService {
-  PrayerTimesService(double latitude, double longitude)
+  PrayerTimesService(double latitude, double longitude, {PrayerCalcConfig? config})
       : _coordinates = Coordinates(latitude, longitude),
-        _params = CalculationMethod.egyptian.getParameters()
-          ..madhab = Madhab.shafi;
+        _params = (config ?? PrayerCalcConfig.active).parameters();
 
   final Coordinates _coordinates;
   final CalculationParameters _params;

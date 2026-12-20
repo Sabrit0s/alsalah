@@ -11,6 +11,8 @@ import '../../audio/presentation/downloads_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../../onboarding/presentation/location_picker.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
+import '../../prayer_times/domain/prayer_calc_config.dart';
+import '../../prayer_times/presentation/prayer_calc_screen.dart';
 import '../../reminders/domain/ayah_reminder_plan.dart';
 import '../../../core/layout/responsive.dart';
 import '../../adhkar/domain/short_dhikr.dart';
@@ -159,6 +161,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(tr('الموقع')),
             subtitle: Text(_s.cityName == null ? tr('غير محدد') : tr(_s.cityName!)),
             onTap: _editLocation,
+          ),
+          ListTile(
+            leading: const Icon(Icons.calculate_outlined),
+            title: Text(tr('طريقة حساب المواقيت')),
+            subtitle: Text(
+              '${PrayerCalcConfig.methodName(_s.prayerCalc.method)}'
+              '${_s.prayerCalc.hanafiAsr ? ' • ${tr('العصر الحنفي')}' : ''}',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PrayerCalcScreen()),
+              );
+              if (mounted) setState(() {});
+            },
           ),
           _Header(tr('الشكل')),
           ListTile(
