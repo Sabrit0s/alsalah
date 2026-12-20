@@ -9,7 +9,7 @@ import 'package:alsalah/features/audio/data/quran_player.dart';
 import 'package:alsalah/features/audio/data/sura_stream.dart';
 import 'package:just_audio/just_audio.dart' show ProcessingState;
 import 'package:just_audio_background/just_audio_background.dart' show MediaItem;
-import 'package:alsalah/features/quran/presentation/sura_reader_screen.dart';
+import 'package:alsalah/features/quran/presentation/page_reader_screen.dart';
 import 'package:alsalah/main.dart' as app;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -110,10 +110,10 @@ void main() {
       expect(find.byType(Scrollable), findsWidgets, reason: 'رجوع من $label');
     }
 
-    // الضغط على ويدجت "آية وذكر" بيفتح المصحف على الآية.
+    // الضغط على ويدجت "آية وذكر" بيفتح المصحف على الآية (بالصفحات، الطريقة الافتراضية).
     NotificationService.instance.openPayload('aya:2:255');
     await wait(tester, 4);
-    expect(find.byType(SuraReaderScreen), findsOneWidget);
+    expect(find.byType(PageReaderScreen), findsOneWidget);
     await tester.binding.handlePopRoute();
     await wait(tester);
 
