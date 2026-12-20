@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prayer_widget_description">الصلاة الجاية ومعادها، والتاريخ الهجري</string>
+    <string name="recitation_widget_description">تحكم في التلاوة من الشاشة الرئيسية: تشغيل وإيقاف وآية قبل وبعد</string>
 </resources>

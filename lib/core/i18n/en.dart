@@ -613,6 +613,12 @@ const Map<String, String> kEn = {
   'سيرفرات خريطة المساجد مش بترد دلوقتي. جرّب تاني بعد شوية.': 'The mosque map servers aren\'t responding right now. Try again in a bit.',
   'الجهاز ده مفيهوش حساس بوصلة شغال، فالتطبيق مايقدرش يعرف إنت متجه فين.': "This device has no working compass sensor, so the app can't tell which way you're facing.",
   'القبلة من الشمال بالدرجة دي، فاستخدمها مع بوصلة موبايل تاني أو بوصلة عادية.': 'Use this bearing from north with another phone\'s compass or a regular compass.',
+  'مفيش تلاوة شغالة دلوقتي. اختار شيخ وسورة من "الاستماع".': 'Nothing is playing right now. Pick a reciter and a surah from "Listen".',
+  'آية {0} من {1}': 'Ayah {0} of {1}',
+  'سورة {0} مش متحمّلة بصوت {1}. نزّلها من صفحة الشيخ الأول.': "Surah {0} isn't downloaded for {1}. Download it from the reciter's page first.",
+  'السورة السابقة': 'Previous surah',
+  'السورة التالية': 'Next surah',
+  'اضغط هنا واختار تلاوة': 'Tap here and pick a recitation',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

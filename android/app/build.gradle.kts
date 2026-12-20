@@ -73,4 +73,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // ويدجت التلاوة بيكلم جلسة الصوت (MediaBrowserCompat)، نفس نسخة audio_service.
+    implementation("androidx.media:media:1.7.0")
 }

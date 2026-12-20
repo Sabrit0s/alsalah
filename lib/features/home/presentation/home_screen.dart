@@ -34,6 +34,7 @@ import '../../tracker/presentation/prayer_tracker_screen.dart';
 import '../../zakat/presentation/zakat_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
+import '../../audio/presentation/player_launcher.dart';
 import '../../../core/i18n/tr.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -65,6 +66,13 @@ class _HomeScreenState extends State<HomeScreen> {
     // لو اتفتحنا من إشعار أذكار أو ذكر، نفتح الشاشة بتاعته.
     NotificationService.instance.pendingTap.addListener(_onNotificationTap);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onNotificationTap());
+    // إشعار التلاوة أو ويدجت التلاوة بيفتحوا شاشة التلاوة.
+    PlayerLauncher.requests.addListener(_onPlayerRequest);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPlayerRequest());
+  }
+
+  void _onPlayerRequest() {
+    if (mounted) PlayerLauncher.openIfPending(context);
   }
 
   @override
@@ -72,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _ticker?.cancel();
     _s.removeListener(_onSettings);
     NotificationService.instance.pendingTap.removeListener(_onNotificationTap);
+    PlayerLauncher.requests.removeListener(_onPlayerRequest);
     super.dispose();
   }
 

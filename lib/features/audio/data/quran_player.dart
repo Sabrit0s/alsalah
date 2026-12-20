@@ -19,12 +19,14 @@ class _Track {
     this.aya,
     this.suraName,
     this.reciterName,
+    this.ayaCount,
   );
   final PlaylistItem item;
   final int itemIndex;
   final int aya;
   final String suraName;
   final String reciterName;
+  final int ayaCount;
 }
 
 /// مؤقّت النوم: بعد كام دقيقة، أو آخر السورة.
@@ -51,6 +53,7 @@ class QuranPlayer extends ChangeNotifier {
         reciterName = t.reciterName;
         sura = t.item.sura;
         suraName = t.suraName;
+        ayaCount = t.ayaCount;
         currentAya = t.aya;
         _saveResume();
         notifyListeners();
@@ -102,6 +105,82 @@ class QuranPlayer extends ChangeNotifier {
 
   bool get hasSession => sura != null;
 
+  /// عدد آيات السورة الشغالة (للعرض: آية 5 من 286).
+  int? ayaCount;
+
+  /// وضع الحفظ: تكرار مقطع، فمفيش تنقّل بين السور.
+  bool isHifz = false;
+
+  /// مكان التشغيل جوه الآية الحالية ومدتها (لشريط التقدّم).
+  Stream<Duration> get positionStream => _player.positionStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
+  Duration get position => _player.position;
+  Duration? get duration => _player.duration;
+  Future<void> seek(Duration d) => _player.seek(d);
+
+  /// فيه سورة قبل/بعد الحالية يقدر يروح لها؟
+  bool get canPreviousSura {
+    if (isHifz || sura == null) return false;
+    final tracks = _tracks;
+    if (tracks != null) return (_lastTrack?.itemIndex ?? 0) > 0;
+    return sura! > 1;
+  }
+
+  bool get canNextSura {
+    if (isHifz || sura == null) return false;
+    final tracks = _tracks;
+    if (tracks != null) {
+      final cur = _lastTrack?.itemIndex ?? 0;
+      return tracks.any((t) => t.itemIndex > cur);
+    }
+    return sura! < 114;
+  }
+
+  /// يروح للسورة اللي بعدها (+1) أو اللي قبلها (-1). في القايمة بينقل جوه
+  /// القايمة، وفي السورة لوحدها بيشغّل السورة اللي جنبها بنفس الشيخ لو
+  /// متحمّلة. بيرجع رقم السورة اللي مش متحمّلة لو ماقدرش، أو null لو نجح.
+  Future<int?> skipSura(int step) async {
+    final tracks = _tracks;
+    if (tracks != null) {
+      final cur = _lastTrack?.itemIndex ?? 0;
+      final target = step > 0
+          ? tracks.indexWhere((t) => t.itemIndex > cur)
+          : tracks.indexWhere(
+              (t) => t.itemIndex == _previousItemIndex(tracks, cur),
+            );
+      if (target < 0) return null;
+      await _player.seek(Duration.zero, index: target);
+      if (!_player.playing) unawaited(_player.play());
+      return null;
+    }
+    final current = sura;
+    final id = reciterId;
+    if (current == null || id == null || isHifz) return null;
+    final next = current + step;
+    if (next < 1 || next > 114) return null;
+    final reciter = (await AudioRepository.reciters())
+        .where((r) => r.id == id)
+        .firstOrNull;
+    if (reciter == null) return next;
+    final data = await QuranRepository.load();
+    final s = data.sura(next);
+    final n = await playSura(
+      reciter: reciter,
+      sura: next,
+      suraName: s.name,
+      ayaCount: s.ayaCount,
+    );
+    return n == 0 ? next : null;
+  }
+
+  int _previousItemIndex(List<_Track> tracks, int cur) {
+    var best = -1;
+    for (final t in tracks) {
+      if (t.itemIndex < cur && t.itemIndex > best) best = t.itemIndex;
+    }
+    return best;
+  }
+
   /// يشغّل سورة من آية معيّنة. لازم تكون الآيات متحمّلة.
   /// بيرجع عدد الآيات المتحمّلة اللي اتشغّلت.
   Future<int> playSura({
@@ -133,6 +212,8 @@ class QuranPlayer extends ChangeNotifier {
     if (sources.isEmpty) return 0;
 
     _resetQueue();
+    isHifz = false;
+    this.ayaCount = ayaCount;
     reciterId = reciter.id;
     reciterName = reciter.name;
     this.sura = sura;
@@ -185,6 +266,8 @@ class QuranPlayer extends ChangeNotifier {
       );
     }
     _resetQueue();
+    isHifz = true;
+    ayaCount = null;
     reciterId = reciter.id;
     reciterName = reciter.name;
     this.sura = sura;
@@ -235,11 +318,12 @@ class QuranPlayer extends ChangeNotifier {
             ),
           ),
         );
-        tracks.add(_Track(item, n, a, s.name, reciter.name));
+        tracks.add(_Track(item, n, a, s.name, reciter.name, s.ayaCount));
       }
     }
     if (sources.isEmpty) return 0;
 
+    isHifz = false;
     queueTitle = title;
     _queueItems = List.unmodifiable(items);
     _tracks = tracks;
@@ -250,6 +334,7 @@ class QuranPlayer extends ChangeNotifier {
     reciterName = t.reciterName;
     sura = t.item.sura;
     suraName = t.suraName;
+    ayaCount = t.ayaCount;
     currentAya = t.aya;
     await _player.setAudioSources(sources, initialIndex: initial);
     await _applyLoop();
@@ -366,6 +451,8 @@ class QuranPlayer extends ChangeNotifier {
     sura = null;
     suraName = null;
     currentAya = null;
+    ayaCount = null;
+    isHifz = false;
     isPlaying = false;
     notifyListeners();
   }

@@ -37,6 +37,8 @@ dependencies:
   timezone: ^0.11.2
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17
+  # لـ AudioService.notificationClicked (الضغط على إشعار التلاوة يفتح شاشة التلاوة)
+  audio_service: ^0.18.19
   dio: ^5.11.1
   crypto: ^3.0.8
   path_provider: ^2.1.7

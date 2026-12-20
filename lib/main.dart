@@ -1,3 +1,5 @@
+import 'package:audio_service/audio_service.dart' show AudioService;
+import 'package:home_widget/home_widget.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,8 @@ import 'app.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/settings/settings_service.dart';
 import 'core/i18n/tr.dart';
+import 'features/audio/data/recitation_widget.dart';
+import 'features/audio/presentation/player_launcher.dart';
 
 /// الصلاح — صدقة جارية على روح المهندس صلاح سالم منصور.
 /// تطوير: م. أحمد محمد صبري
@@ -18,5 +22,14 @@ Future<void> main() async {
     androidNotificationChannelName: tr('تلاوة القرآن'),
     androidNotificationOngoing: true,
   );
+  // الضغط على إشعار التلاوة أو ويدجت التلاوة بيفتح شاشة التلاوة.
+  AudioService.notificationClicked.listen((clicked) {
+    if (clicked) PlayerLauncher.request();
+  });
+  HomeWidget.launches((uri) => uri.host == 'player' ? true : null).listen(
+    (_) => PlayerLauncher.request(),
+    onError: (_) {},
+  );
+  RecitationWidget.init();
   runApp(const AlSalahApp());
 }
