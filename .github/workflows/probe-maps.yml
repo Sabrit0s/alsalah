@@ -1,0 +1,26 @@
+# تجربة مؤقتة: هل سيرفرات المساجد وبلاطات الخريطة بترد دلوقتي؟
+name: Probe maps
+on:
+  workflow_dispatch:
+  push:
+    branches: [probe/maps-dec20]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          Q='[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:2000,30.044,31.236););out center 60;'
+          for u in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+            for try in 1 2 3; do
+              out=$(curl -s -o /tmp/r.json -w '%{http_code} %{time_total}' -m 25 -A 'AlSalah-app (com.ahmedsabry.alsalah)' --data-urlencode "data=$Q" "$u" || echo "fail")
+              n=$(python3 -c "import json;d=json.load(open('/tmp/r.json'));print(len(d.get('elements',[])), d.get('remark',''))" 2>/dev/null || echo "not-json")
+              echo "OVERPASS $u try$try -> $out elements=$n"
+              sleep 2
+            done
+          done
+          for z in "15/19556/13544" "16/39113/27088"; do
+            out=$(curl -s -o /tmp/t.png -w '%{http_code} %{size_download} %{content_type}' -m 20 -A 'flutter_map (com.ahmedsabry.alsalah)' "https://tile.openstreetmap.org/$z.png")
+            echo "TILE osm $z -> $out"
+            out=$(curl -s -o /tmp/t.png -w '%{http_code} %{size_download} %{content_type}' -m 20 -A 'flutter_map (com.ahmedsabry.alsalah)' "https://basemaps.cartocdn.com/rastertiles/voyager/$z.png")
+            echo "TILE carto $z -> $out"
+          done
