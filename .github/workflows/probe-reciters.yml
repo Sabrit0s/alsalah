@@ -1,8 +1,11 @@
-# يتأكد من وجود فولدرات القراء على EveryAyah ويعرض حجم الملفات لكل جودة.
+# يعرض كل قراء EveryAyah ويتأكد إن عند كل واحد أول آية وآية الكرسي وآخر آية.
 name: Probe reciters (EveryAyah)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/reciters-50]
+    paths: [".github/workflows/probe-reciters.yml"]
 
 jobs:
   probe:
@@ -10,15 +13,25 @@ jobs:
     steps:
       - name: Probe
         run: |
-          for f in \
-            Husary_64kbps Husary_128kbps \
-            Minshawy_Murattal_128kbps Minshawy_Murattal_64kbps Minshawy_Mujawwad_64kbps \
-            Abdul_Basit_Murattal_64kbps Abdul_Basit_Murattal_192kbps \
-            Alafasy_64kbps Alafasy_128kbps \
-            Abdurrahmaan_As-Sudais_64kbps Abdurrahmaan_As-Sudais_192kbps ; do
-            a=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/001001.mp3")
-            b=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/002255.mp3")
-            c=$(curl -s -o /dev/null -w "%{http_code}:%{size_download}" "https://everyayah.com/data/$f/114006.mp3")
-            echo "PROBE $f 1:1=$a 2:255=$b 114:6=$c"
-          done
-          curl -s "https://everyayah.com/data/recitations.js" | head -c 3000 || true
+          curl -s -A "AlSalah-App (open source)" "https://everyayah.com/data/recitations.js" -o /tmp/r.js
+          wc -c /tmp/r.js
+          python3 - <<'PY'
+          import re, json
+          s = open('/tmp/r.js', encoding='utf-8', errors='replace').read()
+          print("HEAD", s[:400].replace("\n", " "))
+          items = re.findall(r'"subfolder"\s*:\s*"([^"]+)"[^}]*?"name"\s*:\s*"([^"]+)"[^}]*?"bitrate"\s*:\s*"([^"]*)"', s)
+          if not items:
+              items = re.findall(r'"name"\s*:\s*"([^"]+)"[^}]*?"subfolder"\s*:\s*"([^"]+)"[^}]*?"bitrate"\s*:\s*"([^"]*)"', s)
+              items = [(b, a, c) for a, b, c in items]
+          with open('/tmp/folders.txt', 'w') as f:
+              for folder, name, br in items:
+                  print(f"ITEM {folder} | {name} | {br}")
+                  f.write(folder + "\n")
+          print("COUNT", len(items))
+          PY
+          while read f; do
+            a=$(curl -s -o /dev/null -w "%{http_code}" "https://everyayah.com/data/$f/001001.mp3")
+            b=$(curl -s -o /dev/null -w "%{http_code}" "https://everyayah.com/data/$f/002255.mp3")
+            c=$(curl -s -o /dev/null -w "%{http_code}" "https://everyayah.com/data/$f/114006.mp3")
+            echo "PROBE $f $a $b $c"
+          done < /tmp/folders.txt
