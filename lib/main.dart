@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart' show AudioService;
 import 'package:home_widget/home_widget.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -9,6 +11,8 @@ import 'core/settings/settings_service.dart';
 import 'core/i18n/tr.dart';
 import 'features/audio/data/recitation_widget.dart';
 import 'features/audio/presentation/player_launcher.dart';
+import 'features/home/data/app_links.dart';
+import 'features/home/data/app_shortcuts.dart';
 
 /// الصلاح — صدقة جارية على روح المهندس صلاح سالم منصور.
 /// تطوير: م. أحمد محمد صبري
@@ -30,10 +34,18 @@ Future<void> main() async {
   AudioService.notificationClicked.listen((clicked) {
     if (clicked) PlayerLauncher.request();
   });
-  HomeWidget.launches((uri) => uri.host == 'player' ? true : null).listen(
-    (_) => PlayerLauncher.request(),
+  // الضغط على أي ويدجت: التلاوة بتفتح شاشتها، والباقي بيفتح الشاشة اللي بيشاور عليها.
+  HomeWidget.launches<Uri>((uri) => uri).listen(
+    (uri) {
+      if (uri.host == 'player') {
+        PlayerLauncher.request();
+      } else if (payloadForLink(uri) case final payload?) {
+        NotificationService.instance.openPayload(payload);
+      }
+    },
     onError: (_) {},
   );
   RecitationWidget.init();
+  unawaited(AppShortcuts.init());
   runApp(const AlSalahApp());
 }

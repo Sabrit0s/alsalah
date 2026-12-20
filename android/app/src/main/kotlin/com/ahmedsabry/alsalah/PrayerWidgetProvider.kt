@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -49,6 +51,20 @@ class PrayerWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(R.id.widget_title, if (city.isEmpty()) "الصلاة الجاية" else "الصلاة الجاية • $city")
                 setTextViewText(R.id.widget_next, label)
                 setTextViewText(R.id.widget_hijri, hijri)
+                // عدّ تنازلي حي للصلاة الجاية، بيعدّ لوحده من غير ما التطبيق يشتغل.
+                if (nextAt > 0 && Build.VERSION.SDK_INT >= 24) {
+                    val format = widgetData.getString("countdown_format", null) ?: "باقي %s"
+                    setChronometer(
+                        R.id.widget_countdown,
+                        SystemClock.elapsedRealtime() + (nextAt - now),
+                        format,
+                        true,
+                    )
+                    setChronometerCountDown(R.id.widget_countdown, true)
+                    setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                } else {
+                    setViewVisibility(R.id.widget_countdown, View.GONE)
+                }
                 setOnClickPendingIntent(
                     R.id.widget_root,
                     HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java),
@@ -57,7 +73,7 @@ class PrayerWidgetProvider : HomeWidgetProvider() {
             appWidgetManager.updateAppWidget(id, views)
         }
 
-        if (nextAt > 0) scheduleRefresh(context, nextAt + 60_000)
+        if (nextAt > 0) scheduleRefresh(context, nextAt + 1_000)
     }
 
     /** يحدّث الويدجت بعد ما الصلاة الحالية تيجي، عشان يعرض اللي بعدها. */

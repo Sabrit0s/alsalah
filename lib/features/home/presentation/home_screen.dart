@@ -12,6 +12,7 @@ import '../../adhkar/presentation/notification_target.dart';
 import '../../audio/data/download_manager.dart';
 import '../../audio/presentation/listen_screen.dart';
 import '../../qibla/presentation/qibla_screen.dart';
+import '../data/app_shortcuts.dart';
 import '../data/home_widget_service.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../../duas/presentation/duas_screen.dart';
@@ -94,8 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSettings() {
     if (mounted) setState(() {});
-    // الموقع أو تظبيط الهجري ممكن يكونوا اتغيروا.
+    // الموقع أو تظبيط الهجري أو اللغة أو التذكيرات ممكن يكونوا اتغيروا.
     HomeWidgetService.update();
+    AppShortcuts.update();
   }
 
   String get _greeting {

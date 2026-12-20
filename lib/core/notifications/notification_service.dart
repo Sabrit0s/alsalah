@@ -116,6 +116,9 @@ class NotificationService {
     pendingTap.value = payload;
   }
 
+  /// بيفتح الشاشة اللي الـ payload بيشاور عليها (من الويدجت أو اختصارات الأيقونة).
+  void openPayload(String payload) => _onTap(payload);
+
   /// بياخد الإشعار المستني ويفضّيه.
   String? takePendingTap() {
     final v = pendingTap.value;

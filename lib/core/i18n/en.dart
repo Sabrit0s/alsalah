@@ -626,6 +626,8 @@ const Map<String, String> kEn = {
   'الصلاة': 'Prayer',
   'الذكر والحديث': 'Dhikr and hadith',
   'أدوات': 'Tools',
+  'ذكر تاني': 'Another dhikr',
+  'افتح التطبيق مرة عشان الآيات تظهر هنا': 'Open the app once to show the ayat here',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

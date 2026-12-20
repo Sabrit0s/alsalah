@@ -109,6 +109,30 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/recitation_widget_info" />
         </receiver>
+        <!-- ويدجت "آية وذكر": آية اليوم وذكر بيتغير على مدار اليوم -->
+        <receiver
+            android:name=".AyahDhikrWidgetProvider"
+            android:exported="true"
+            android:label="آية وذكر">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ayah_dhikr_widget_info" />
+        </receiver>
+        <!-- ويدجت الاختصارات: المصحف والتلاوة والأذكار والقبلة -->
+        <receiver
+            android:name=".ShortcutsWidgetProvider"
+            android:exported="true"
+            android:label="اختصارات الصلاح">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shortcuts_widget_info" />
+        </receiver>
 </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

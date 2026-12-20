@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ويدجت الاختصارات: 4 أيقونات، كل واحدة بتفتح شاشتها على طول. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sc_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:layoutDirection="rtl"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <LinearLayout android:id="@+id/sc_quran" style="@style/ShortcutCell">
+        <ImageView style="@style/ShortcutIcon" android:contentDescription="المصحف" android:src="@drawable/ic_w_quran" />
+        <TextView android:id="@+id/sc_quran_label" style="@style/ShortcutLabel" android:text="المصحف" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/sc_listen" style="@style/ShortcutCell">
+        <ImageView style="@style/ShortcutIcon" android:contentDescription="التلاوة" android:src="@drawable/ic_w_listen" />
+        <TextView android:id="@+id/sc_listen_label" style="@style/ShortcutLabel" android:text="التلاوة" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/sc_adhkar" style="@style/ShortcutCell">
+        <ImageView style="@style/ShortcutIcon" android:contentDescription="الأذكار" android:src="@drawable/ic_w_adhkar" />
+        <TextView android:id="@+id/sc_adhkar_label" style="@style/ShortcutLabel" android:text="الأذكار" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/sc_qibla" style="@style/ShortcutCell">
+        <ImageView style="@style/ShortcutIcon" android:contentDescription="القبلة" android:src="@drawable/ic_w_qibla" />
+        <TextView android:id="@+id/sc_qibla_label" style="@style/ShortcutLabel" android:text="القبلة" />
+    </LinearLayout>
+</LinearLayout>

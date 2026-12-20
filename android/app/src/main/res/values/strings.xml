@@ -2,4 +2,6 @@
 <resources>
     <string name="prayer_widget_description">الصلاة الجاية ومعادها، والتاريخ الهجري</string>
     <string name="recitation_widget_description">تحكم في التلاوة من الشاشة الرئيسية: تشغيل وإيقاف وآية قبل وبعد</string>
+    <string name="ayah_dhikr_widget_description">آية اليوم وآيات التذكير، وذكر بيتغير على مدار اليوم</string>
+    <string name="shortcuts_widget_description">اختصارات للمصحف والتلاوة والأذكار والقبلة</string>
 </resources>

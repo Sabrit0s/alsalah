@@ -27,6 +27,15 @@
         android:textSize="22sp"
         android:textStyle="bold" />
 
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#E6FFFFFF"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/widget_hijri"
         android:layout_width="wrap_content"
