@@ -156,7 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.location_on_outlined),
             title: Text(tr('الموقع')),
-            subtitle: Text(_s.cityName ?? tr('غير محدد')),
+            subtitle: Text(_s.cityName == null ? tr('غير محدد') : tr(_s.cityName!)),
             onTap: _editLocation,
           ),
           _Header(tr('الشكل')),

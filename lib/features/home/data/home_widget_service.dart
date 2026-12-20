@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/i18n/tr.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../../core/settings/settings_service.dart';
@@ -60,7 +61,7 @@ class HomeWidgetService {
           ? encodePrayers(PrayerTimesService(s.latitude!, s.longitude!), t)
           : '';
       await HomeWidget.saveWidgetData<String>('prayers', prayers);
-      await HomeWidget.saveWidgetData<String>('city', s.cityName ?? '');
+      await HomeWidget.saveWidgetData<String>('city', s.cityName == null ? '' : tr(s.cityName!));
       await HomeWidget.saveWidgetData<String>(
         'hijri',
         formatHijri(hijriFromGregorian(t, adjust: s.hijriAdjust)),

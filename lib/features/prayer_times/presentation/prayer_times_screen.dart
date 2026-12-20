@@ -52,7 +52,7 @@ class PrayerTimesScreen extends StatelessWidget {
             children: [
               Icon(Icons.location_on_outlined, color: theme.colorScheme.secondary),
               const SizedBox(width: 6),
-              Text(s.cityName ?? tr('موقعك'), style: theme.textTheme.titleMedium),
+              Text(s.cityName == null ? tr('موقعك') : tr(s.cityName!), style: theme.textTheme.titleMedium),
             ],
           ),
           const SizedBox(height: 16),

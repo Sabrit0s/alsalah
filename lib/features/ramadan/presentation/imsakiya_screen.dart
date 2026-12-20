@@ -47,7 +47,7 @@ class ImsakiyaScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                   child: Text(
-                    trf('المواعيد لـ {0}، والإمساك قبل الفجر بـ {1} دقايق احتياطًا. أول الشهر بالحساب (أم القرى)، وممكن يتغير يوم حسب رؤية الهلال، وتقدر تظبطه من إعدادات التقويم الهجري.', [s.cityName ?? tr('موقعك'), toArabicDigits(kImsakMinutesBeforeFajr)]),
+                    trf('المواعيد لـ {0}، والإمساك قبل الفجر بـ {1} دقايق احتياطًا. أول الشهر بالحساب (أم القرى)، وممكن يتغير يوم حسب رؤية الهلال، وتقدر تظبطه من إعدادات التقويم الهجري.', [s.cityName == null ? tr('موقعك') : tr(s.cityName!), toArabicDigits(kImsakMinutesBeforeFajr)]),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

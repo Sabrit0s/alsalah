@@ -48,7 +48,7 @@ class _LocationPickerState extends State<LocationPicker> {
       await _s.setLocation(
         latitude: pos.latitude,
         longitude: pos.longitude,
-        cityName: tr('موقعي الحالي'),
+        cityName: 'موقعي الحالي',
       );
       widget.onSaved?.call();
     } catch (e) {
@@ -100,7 +100,7 @@ class _LocationPickerState extends State<LocationPicker> {
           hint: Text(tr('اختار المحافظة')),
           items: [
             for (final c in egyptCities)
-              DropdownMenuItem(value: c, child: Text(c.name)),
+              DropdownMenuItem(value: c, child: Text(tr(c.name))),
           ],
           onChanged: (c) {
             if (c != null) _pickCity(c);
@@ -116,7 +116,7 @@ class _LocationPickerState extends State<LocationPicker> {
             children: [
               Icon(Icons.check_circle, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Expanded(child: Text(trf('تم: {0}', [_s.cityName ?? tr('موقعك')]))),
+              Expanded(child: Text(trf('تم: {0}', [_s.cityName == null ? tr('موقعك') : tr(_s.cityName!)]))),
             ],
           ),
         ],
