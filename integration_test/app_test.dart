@@ -58,16 +58,21 @@ Future<void> show(WidgetTester tester, String label) async {
   if (find.text(label).evaluate().isEmpty) {
     fail('"$label" مش على الرئيسية. ${onScreen(tester)}');
   }
-  // الكروت اللي فوق (زي آية اليوم) بتتحمّل متأخر وبتزق اللي تحتها،
-  // فبنعيد ensureVisible لحد ما النص يثبت جوه الشاشة.
+  // بنسحب القايمة اللي فيها النص (زي ما المستخدم بيعمل) لحد ما ييجي في نص الشاشة.
   final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-  for (var i = 0; i < 5; i++) {
-    await tester.ensureVisible(find.text(label).first);
+  final target = find.text(label).first;
+  final scroller = find
+      .ancestor(of: target, matching: find.byType(Scrollable))
+      .first;
+  var c = tester.getCenter(target);
+  for (var i = 0; i < 10; i++) {
+    c = tester.getCenter(target);
+    if (c.dy > 100 && c.dy < screen.height - 100) return;
+    final dy = (c.dy - screen.height / 2).clamp(-300.0, 300.0);
+    await tester.drag(scroller, Offset(0, -dy));
     await wait(tester, 1);
-    final c = tester.getCenter(find.text(label).first);
-    if (c.dy > 0 && c.dy < screen.height - 8) return;
   }
-  fail('"$label" مش ثابت جوه الشاشة. ${onScreen(tester)}');
+  fail('"$label" مش جوه الشاشة (مكانه $c والشاشة $screen). ${onScreen(tester)}');
 }
 
 void main() {
