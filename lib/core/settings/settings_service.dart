@@ -183,7 +183,8 @@ class SettingsService extends ChangeNotifier {
   Future<void> setFridayReminder(bool v) => _setBool(_kFriday, v);
 
   /// صوت تنبيه دخول وقت الصلاة (id من content/adhan/sounds.json).
-  String get adhanSound => _prefs.getString(_kAdhanSound) ?? 'default';
+  /// اللي ما اختارش صوت بيسمع أذان الحرم (قرار 90).
+  String get adhanSound => _prefs.getString(_kAdhanSound) ?? 'haram_1';
   Future<void> setAdhanSound(String id) async {
     await _prefs.setString(_kAdhanSound, id);
     notifyListeners();

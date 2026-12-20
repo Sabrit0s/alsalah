@@ -12,6 +12,28 @@
       "kind": "silent"
     },
     {
+      "id": "haram_1",
+      "name": "أذان الحرم المكي (1)",
+      "kind": "recording",
+      "file": "adhan_haram_1",
+      "fajr_file": "adhan_khalaf_fajr",
+      "muezzin": "الحرم المكي (تسجيل Seyfula Islam، 21 يناير 2013)",
+      "source": "https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm",
+      "license": "CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/",
+      "changes": "الصوت بس من الفيديو، من غير أول 6 ثواني، واتظبط مستوى الصوت، وMP3 أحادي، ونسخة iOS أول 30 ثانية. أذان الفجر بصوت أحمد خلف"
+    },
+    {
+      "id": "haram_2",
+      "name": "أذان الحرم المكي (2، المغرب)",
+      "kind": "recording",
+      "file": "adhan_haram_2",
+      "fajr_file": "adhan_khalaf_fajr",
+      "muezzin": "الحرم المكي (تسجيل 3omar Faruq، 25 فبراير 2012)",
+      "source": "https://commons.wikimedia.org/wiki/File:Maghrib_Adhan_at_the_Masjid_al_Haram,_Mecca_-_25_Feb,_2012.webm",
+      "license": "CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/",
+      "changes": "الصوت بس من الفيديو، من 1:52 لـ 4:56 (الأذان)، واتظبط مستوى الصوت، وMP3 أحادي، ونسخة iOS أول 30 ثانية. أذان الفجر بصوت أحمد خلف"
+    },
+    {
       "id": "khalaf_1",
       "name": "أذان أحمد خلف (1)",
       "kind": "recording",

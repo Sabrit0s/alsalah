@@ -23,6 +23,8 @@
 		A1D4A0000000000000000002 /* adhan_khalaf_1.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1D4A0000000000000000001 /* adhan_khalaf_1.caf */; };
 		A1D4A0000000000000000004 /* adhan_khalaf_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1D4A0000000000000000003 /* adhan_khalaf_2.caf */; };
 		A1D4A0000000000000000006 /* adhan_khalaf_fajr.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1D4A0000000000000000005 /* adhan_khalaf_fajr.caf */; };
+		A1D4A0000000000000000008 /* adhan_haram_1.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1D4A0000000000000000007 /* adhan_haram_1.caf */; };
+		A1D4A000000000000000000A /* adhan_haram_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1D4A0000000000000000009 /* adhan_haram_2.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +94,8 @@
 		A1D4A0000000000000000001 /* adhan_khalaf_1.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/adhan_khalaf_1.caf; sourceTree = "<group>"; };
 		A1D4A0000000000000000003 /* adhan_khalaf_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/adhan_khalaf_2.caf; sourceTree = "<group>"; };
 		A1D4A0000000000000000005 /* adhan_khalaf_fajr.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/adhan_khalaf_fajr.caf; sourceTree = "<group>"; };
+		A1D4A0000000000000000007 /* adhan_haram_1.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/adhan_haram_1.caf; sourceTree = "<group>"; };
+		A1D4A0000000000000000009 /* adhan_haram_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/adhan_haram_2.caf; sourceTree = "<group>"; };
 		AADF2C5BD9FF44A7B8E48CA0 /* PrayerWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PrayerWidget.entitlements; sourceTree = "<group>"; };
 		B28C90463BD76EC95AEBB28D /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -177,6 +181,8 @@
 				A1D4A0000000000000000001 /* adhan_khalaf_1.caf */,
 				A1D4A0000000000000000003 /* adhan_khalaf_2.caf */,
 				A1D4A0000000000000000005 /* adhan_khalaf_fajr.caf */,
+				A1D4A0000000000000000007 /* adhan_haram_1.caf */,
+				A1D4A0000000000000000009 /* adhan_haram_2.caf */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -330,6 +336,8 @@
 				A1D4A0000000000000000002 /* adhan_khalaf_1.caf in Resources */,
 				A1D4A0000000000000000004 /* adhan_khalaf_2.caf in Resources */,
 				A1D4A0000000000000000006 /* adhan_khalaf_fajr.caf in Resources */,
+				A1D4A0000000000000000008 /* adhan_haram_1.caf in Resources */,
+				A1D4A000000000000000000A /* adhan_haram_2.caf in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
