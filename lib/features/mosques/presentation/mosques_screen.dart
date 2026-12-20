@@ -1,12 +1,16 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_map/flutter_map.dart';
+
 import '../../../core/location/location_service.dart';
+
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../data/mosque_db.dart';
 import '../data/mosque_finder.dart';
 import '../domain/mosque.dart';
 import '../../../core/i18n/tr.dart';
@@ -29,6 +33,9 @@ class _MosquesScreenState extends State<MosquesScreen> {
   List<Mosque>? _mosques;
   String? _error;
   bool _loading = false;
+
+  /// القايمة اللي جوه التطبيق ظاهرة، وبنسأل السيرفرات على أي مسجد زيادة.
+  bool _checkingServers = false;
   int? _selected;
 
   @override
@@ -55,7 +62,9 @@ class _MosquesScreenState extends State<MosquesScreen> {
       return LatLng(_s.latitude!, _s.longitude!);
     }
     throw MosqueFinderException(
-      tr('محتاجين موقعك. افتح خدمة الموقع واسمح للتطبيق بيها، أو حدّد مدينتك من الإعدادات.'),
+      tr(
+        'محتاجين موقعك. افتح خدمة الموقع واسمح للتطبيق بيها، أو حدّد مدينتك من الإعدادات.',
+      ),
     );
   }
 
@@ -64,20 +73,49 @@ class _MosquesScreenState extends State<MosquesScreen> {
       _loading = true;
       _error = null;
     });
+    List<Mosque>? offline;
     try {
       final me = await _locate();
-      final list = await MosqueFinder.near(me.latitude, me.longitude);
-      if (!mounted) return;
-      setState(() {
-        _me = me;
-        _mosques = list;
-        _selected = null;
-      });
-      _fit();
+      // 1) المساجد اللي جوه التطبيق: على طول ومن غير نت.
+      final db = await MosqueDb.load();
+      if (db != null && MosqueDb.covers(me.latitude, me.longitude)) {
+        var l = db.near(me.latitude, me.longitude, 2000);
+        if (l.length < 3) l = db.near(me.latitude, me.longitude, 6000);
+        offline = l;
+        if (!mounted) return;
+        setState(() {
+          _me = me;
+          _mosques = l;
+          _selected = null;
+          _loading = false;
+          _checkingServers = true;
+        });
+        _fit();
+      }
+      // 2) سيرفرات الخريطة: بنزوّد أي مسجد مش في القايمة (لو النت موجود).
+      try {
+        final online = await MosqueFinder.near(me.latitude, me.longitude);
+        if (!mounted) return;
+        setState(() {
+          _me = me;
+          _mosques = offline == null ? online : mergeMosques(offline, online);
+        });
+        if (offline == null) _fit();
+      } on MosqueFinderException catch (e) {
+        if (offline == null) rethrow;
+        debugPrint(
+          'Mosque servers unavailable, using built-in list: ${e.message}',
+        );
+      }
     } on MosqueFinderException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _checkingServers = false;
+        });
+      }
     }
   }
 
@@ -90,11 +128,13 @@ class _MosquesScreenState extends State<MosquesScreen> {
       _map.move(me, 16);
       return;
     }
-    _map.fitCamera(CameraFit.coordinates(
-      coordinates: points,
-      padding: const EdgeInsets.all(40),
-      maxZoom: 17,
-    ));
+    _map.fitCamera(
+      CameraFit.coordinates(
+        coordinates: points,
+        padding: const EdgeInsets.all(40),
+        maxZoom: 17,
+      ),
+    );
   }
 
   void _select(int i) {
@@ -146,10 +186,10 @@ class _MosquesScreenState extends State<MosquesScreen> {
   }
 
   Widget _googleMapsButton() => FilledButton.tonalIcon(
-        onPressed: _openGoogleMaps,
-        icon: const Icon(Icons.map_outlined),
-        label: Text(tr('افتح المساجد في خرائط جوجل')),
-      );
+    onPressed: _openGoogleMaps,
+    icon: const Icon(Icons.map_outlined),
+    label: Text(tr('افتح المساجد في خرائط جوجل')),
+  );
 
   Future<void> _agree() async {
     await _s.setMosquesConsent(true);
@@ -189,12 +229,18 @@ class _MosquesScreenState extends State<MosquesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.mosque_outlined, size: 64, color: AppColors.gold),
+              const Icon(
+                Icons.mosque_outlined,
+                size: 64,
+                color: AppColors.gold,
+              ),
               const SizedBox(height: 16),
               Text(tr('أقرب مسجد ليك'), style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
               Text(
-                tr('عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لسيرفرات Overpass اللي فيها بيانات OpenStreetMap، مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.'),
+                tr(
+                  'في مصر، المساجد بتظهر على طول من قايمة جوه التطبيق (من بيانات OpenStreetMap) من غير ما موقعك يخرج من الموبايل. وعلشان نزوّد أي مسجد جديد، موقعك بيتبعت مقرّب لحوالي 100 متر لسيرفرات Overpass، ومن غير أي بيانات تانية، وده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.',
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -219,8 +265,11 @@ class _MosquesScreenState extends State<MosquesScreen> {
     final map = FlutterMap(
       mapController: _map,
       options: MapOptions(
-        initialCenter: me ??
-            (_s.hasLocation ? LatLng(_s.latitude!, _s.longitude!) : const LatLng(30.0444, 31.2357)),
+        initialCenter:
+            me ??
+            (_s.hasLocation
+                ? LatLng(_s.latitude!, _s.longitude!)
+                : const LatLng(30.0444, 31.2357)),
         initialZoom: 14,
         onMapReady: _fit,
       ),
@@ -326,13 +375,40 @@ class _MosquesScreenState extends State<MosquesScreen> {
           if (i == 0) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Text(
-                _usingSaved
-                    ? tr('الموبايل ما عرفش يحدد مكانك دلوقتي، فالمسافات من موقعك المحفوظ في الإعدادات.')
-                    : (_fix != null && (_fix!.approximate || _fix!.accuracyMeters > 500))
-                        ? tr('مكانك متحدد بشكل تقريبي، فالمسافات ممكن تكون مش مظبوطة. اسمح بالموقع الدقيق من إعدادات التطبيق.')
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _checkingServers
+                        ? tr(
+                            'المساجد من القايمة اللي في التطبيق، وبنسأل سيرفرات الخريطة على أي مسجد زيادة…',
+                          )
+                        : _usingSaved
+                        ? tr(
+                            'الموبايل ما عرفش يحدد مكانك دلوقتي، فالمسافات من موقعك المحفوظ في الإعدادات.',
+                          )
+                        : (_fix != null &&
+                              (_fix!.approximate || _fix!.accuracyMeters > 500))
+                        ? tr(
+                            'مكانك متحدد بشكل تقريبي، فالمسافات ممكن تكون مش مظبوطة. اسمح بالموقع الدقيق من إعدادات التطبيق.',
+                          )
                         : tr('المسافات في خط مستقيم من مكانك.'),
-                style: theme.textTheme.bodySmall,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  // مساجد كتير في مصر مش متسجّلة على OpenStreetMap، فلو القايمة
+                  // قليلة بنقترح خرائط جوجل على طول.
+                  if (list.length < 5) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      tr(
+                        'مساجد كتير مش متسجّلة على الخريطة المفتوحة. لو ملقيتش مسجدك، دوّر في خرائط جوجل.',
+                      ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    _googleMapsButton(),
+                  ],
+                ],
               ),
             );
           }
@@ -340,7 +416,9 @@ class _MosquesScreenState extends State<MosquesScreen> {
           return ListTile(
             selected: _selected == i - 1,
             leading: const Icon(Icons.mosque_outlined, color: AppColors.gold),
-            title: Text(m.name.isEmpty ? tr('مسجد (من غير اسم على الخريطة)') : m.name),
+            title: Text(
+              m.name.isEmpty ? tr('مسجد (من غير اسم على الخريطة)') : m.name,
+            ),
             subtitle: Text(formatDistance(m.distanceMeters)),
             onTap: () => _select(i - 1),
             trailing: IconButton(

@@ -673,6 +673,10 @@ const Map<String, String> kEn = {
   'دقيقة أقل': 'One minute less',
   'دقيقة زيادة': 'One minute more',
   'العصر الحنفي': 'Hanafi Asr',
+  'في مصر، المساجد بتظهر على طول من قايمة جوه التطبيق (من بيانات OpenStreetMap) من غير ما موقعك يخرج من الموبايل. وعلشان نزوّد أي مسجد جديد، موقعك بيتبعت مقرّب لحوالي 100 متر لسيرفرات Overpass، ومن غير أي بيانات تانية، وده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.': 'In Egypt, mosques appear instantly from a list inside the app (OpenStreetMap data) without your location leaving the phone. To add any newer mosques, your location is sent, rounded to about 100 metres, to Overpass servers, with no other data, and only while this screen is open.\n\nSome mosques may not be on the map.',
+  'بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان. الاستثناء الوحيد شاشة "أقرب مسجد" لو وافقت: المساجد بتظهر الأول من قايمة جوه التطبيق، وبعدين موقعك بيتبعت مقرّب لحوالي 100 متر لسيرفرات Overpass اللي فيها بيانات OpenStreetMap علشان نزوّد أي مسجد جديد.': 'Your data and location stay on your phone and are not sent anywhere. The only exception is the "Nearest mosque" screen if you agree: mosques first appear from a list inside the app, then your location, rounded to about 100 metres, is sent to Overpass servers holding OpenStreetMap data to add any newer mosques.',
+  'المساجد من القايمة اللي في التطبيق، وبنسأل سيرفرات الخريطة على أي مسجد زيادة…': 'Mosques from the list inside the app; checking the map servers for any more…',
+  'مساجد كتير مش متسجّلة على الخريطة المفتوحة. لو ملقيتش مسجدك، دوّر في خرائط جوجل.': "Many mosques aren't on the open map yet. If yours isn't listed, search Google Maps.",
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

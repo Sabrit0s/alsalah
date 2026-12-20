@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:alsalah/features/mosques/data/mosque_db.dart';
 import 'package:alsalah/features/mosques/domain/mosque.dart';
@@ -46,5 +47,17 @@ void main() {
     final m = mergeMosques(base, extra);
     expect(m.length, 3);
     expect(m.last.name, 'جديد');
+  });
+
+  test('ملف مساجد مصر الحقيقي: مترتب، وجواه مساجد في القاهرة، ومعاه الرخصة', () {
+    final realRaw = File(MosqueDb.asset).readAsStringSync();
+    final j = jsonDecode(realRaw) as Map;
+    expect(j['license'], contains('OpenStreetMap'));
+    final real = MosqueDb.parse(realRaw);
+    expect(real.length, greaterThan(1000));
+    for (var i = 1; i < real.length; i++) {
+      expect(real.lat[i], greaterThanOrEqualTo(real.lat[i - 1]));
+    }
+    expect(real.near(30.0444, 31.2357, 6000), isNotEmpty);
   });
 }
