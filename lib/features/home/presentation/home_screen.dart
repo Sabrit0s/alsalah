@@ -310,6 +310,16 @@ class _AyahOfTheDayCardState extends State<_AyahOfTheDayCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // بتكبر بنعومة لما الآية تتحمّل بدل ما تزق اللي تحتها مرة واحدة.
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: _content(theme),
+    );
+  }
+
+  Widget _content(ThemeData theme) {
     return FutureBuilder<(QuranData, List<AyahRef>)>(
       future: _future,
       builder: (context, snap) {

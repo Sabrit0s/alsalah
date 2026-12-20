@@ -58,8 +58,16 @@ Future<void> show(WidgetTester tester, String label) async {
   if (find.text(label).evaluate().isEmpty) {
     fail('"$label" مش على الرئيسية. ${onScreen(tester)}');
   }
-  await tester.ensureVisible(find.text(label).first);
-  await wait(tester, 1);
+  // الكروت اللي فوق (زي آية اليوم) بتتحمّل متأخر وبتزق اللي تحتها،
+  // فبنعيد ensureVisible لحد ما النص يثبت جوه الشاشة.
+  final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+  for (var i = 0; i < 5; i++) {
+    await tester.ensureVisible(find.text(label).first);
+    await wait(tester, 1);
+    final c = tester.getCenter(find.text(label).first);
+    if (c.dy > 0 && c.dy < screen.height - 8) return;
+  }
+  fail('"$label" مش ثابت جوه الشاشة. ${onScreen(tester)}');
 }
 
 void main() {
@@ -87,6 +95,9 @@ void main() {
       await tester.tap(find.text(label).first);
       await wait(tester, 3);
       expect(tester.takeException(), isNull, reason: label);
+      // لو الضغطة ما فتحتش شاشة، الرجوع هيقفل التطبيق والاختبار هيعلّق، فبنوقف هنا.
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      expect(nav.canPop(), isTrue, reason: 'الضغط على $label ما فتحش شاشة');
       // زرار الرجوع بتاع الموبايل (pageBack بيدوّر على زرار flutter/material بس).
       await tester.binding.handlePopRoute();
       await wait(tester);
