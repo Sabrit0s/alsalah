@@ -13,6 +13,7 @@ import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
 
 /// قراءة سورة. كل آية بلوك منفصل عشان نقدر نروح لآية معيّنة ونعلّم عليها.
@@ -557,7 +558,7 @@ class AyahShareCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            tr('تطبيق الصلاح'),
+            '${tr('تطبيق الصلاح')} • ${developerCopyright()}',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 11,

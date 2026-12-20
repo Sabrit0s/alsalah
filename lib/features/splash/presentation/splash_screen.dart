@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/i18n/tr.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -107,7 +108,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     ],
                     const Spacer(flex: 4),
                     Text(
-                      '${info.developerLabel}: ${info.developer}',
+                      '${tr(info.developerLabel)}: ${tr(info.developer)}',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.55),
                         fontSize: 13,

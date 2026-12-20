@@ -35,6 +35,7 @@ import '../../zakat/presentation/zakat_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
 import '../../audio/presentation/player_launcher.dart';
+import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -310,6 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
             ),
           ),
+          const DeveloperCredit(),
         ],
       ),
     );

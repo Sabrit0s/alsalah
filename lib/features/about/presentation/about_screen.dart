@@ -4,6 +4,7 @@ import '../../../core/content/content_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -148,7 +149,7 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                '${info.developerLabel}: ${info.developer}',
+                '${tr(info.developerLabel)}: ${tr(info.developer)}\n${developerCopyright()}',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),

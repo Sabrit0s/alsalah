@@ -15,6 +15,7 @@ import '../../reminders/domain/ayah_reminder_plan.dart';
 import '../../../core/layout/responsive.dart';
 import '../../adhkar/domain/short_dhikr.dart';
 import '../../reminders/domain/dhikr_reminder_plan.dart';
+import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -414,7 +415,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
             ),
           ),
-          const SizedBox(height: 24),
+          const DeveloperCredit(),
+          const SizedBox(height: 12),
         ],
       ),
     );

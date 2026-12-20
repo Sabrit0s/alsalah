@@ -36,6 +36,7 @@ void main() {
       ),
     ));
     expect(find.text('سورة الفاتحة — آية ٥'), findsOneWidget);
-    expect(find.text('تطبيق الصلاح'), findsOneWidget);
+    expect(find.textContaining('تطبيق الصلاح'), findsOneWidget);
+    expect(find.textContaining('م. أحمد محمد صبري'), findsOneWidget);
   });
 }
