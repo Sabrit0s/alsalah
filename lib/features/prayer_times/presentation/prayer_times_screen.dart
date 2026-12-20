@@ -70,7 +70,7 @@ class PrayerTimesScreen extends StatelessWidget {
               subtitle: Text(
                 trf('{0}° من الشمال باتجاه عقارب الساعة', [qibla.toStringAsFixed(1)]),
               ),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const QiblaScreen()),
               ),

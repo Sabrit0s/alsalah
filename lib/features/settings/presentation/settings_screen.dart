@@ -219,7 +219,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.headphones_outlined),
             title: Text(tr('القارئ والتحميلات')),
             subtitle: Text(tr('اختار القارئ وحمّل التلاوات للاستماع بدون إنترنت')),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const DownloadsScreen()),
             ),
@@ -302,7 +302,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ? trf('كلهم ({0})', [kShortDhikr.length])
                     : trf('{0} من {1}', [_s.dhikrPhrases.length, kShortDhikr.length]),
               ),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: _pickDhikrPhrases,
             ),
           ListTile(
@@ -369,7 +369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.nights_stay_outlined),
             title: Text(tr('تذكير صيام التطوع')),
             subtitle: Text(_s.fastingReminder ? tr('شغّال') : tr('الاتنين والخميس، الأيام البيض، عرفة، عاشوراء')),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const FastingScreen()),

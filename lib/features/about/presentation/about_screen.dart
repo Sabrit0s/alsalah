@@ -140,7 +140,7 @@ class AboutScreen extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.description_outlined),
                 title: Text(tr('تراخيص المكتبات')),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: tr('الصلاح'),

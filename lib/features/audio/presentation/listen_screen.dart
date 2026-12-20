@@ -68,7 +68,7 @@ class _ListenScreenState extends State<ListenScreen> {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(tr('تنزيلاتي، وقوايم بتعملها بنفسك')),
-                  trailing: const Icon(Icons.chevron_left),
+                  trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PlaylistsScreen(),
@@ -106,7 +106,7 @@ class _ListenScreenState extends State<ListenScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(r.style),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => ReciterSurasScreen(reciter: r),

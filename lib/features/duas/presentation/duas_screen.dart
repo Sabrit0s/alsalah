@@ -46,7 +46,7 @@ class _DuasScreenState extends State<DuasScreen> {
                     tr('أسماء الله الحسنى'),
                     style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700),
                   ),
-                  trailing: const Icon(Icons.chevron_left, color: AppColors.gold),
+                  trailing: const Icon(Icons.chevron_right, color: AppColors.gold),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const NamesScreen()),
                   ),
@@ -70,7 +70,7 @@ class _DuasScreenState extends State<DuasScreen> {
                       ListTile(
                         title: Text(ch.title),
                         subtitle: Text(c.title),
-                        trailing: const Icon(Icons.chevron_left),
+                        trailing: const Icon(Icons.chevron_right),
                         onTap: () => _open(ch),
                       )
                     else
@@ -85,7 +85,7 @@ class _DuasScreenState extends State<DuasScreen> {
                         for (final ch in c.chapters)
                           ListTile(
                             title: Text(ch.title),
-                            trailing: const Icon(Icons.chevron_left),
+                            trailing: const Icon(Icons.chevron_right),
                             onTap: () => _open(ch),
                           ),
                       ],

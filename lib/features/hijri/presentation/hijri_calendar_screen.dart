@@ -99,7 +99,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
             children: [
               IconButton(
                 tooltip: tr('الشهر اللي قبله'),
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(Icons.chevron_left),
                 onPressed: atStart ? null : () => _shift(-1),
               ),
               Expanded(
@@ -122,7 +122,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
               ),
               IconButton(
                 tooltip: tr('الشهر اللي بعده'),
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(Icons.chevron_right),
                 onPressed: atEnd ? null : () => _shift(1),
               ),
             ],

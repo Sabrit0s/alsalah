@@ -133,7 +133,7 @@ class _SurasTab extends StatelessWidget {
                 trf('سورة {0} — آية {1}', [data.sura(lastSura).name, toArabicDigits(lastAya)]),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
               ),
-              trailing: const Icon(Icons.chevron_left, color: Colors.white),
+              trailing: const Icon(Icons.chevron_right, color: Colors.white),
               onTap: () =>
                   openReader(context, data, QuranPosition(lastSura, lastAya)),
             ),

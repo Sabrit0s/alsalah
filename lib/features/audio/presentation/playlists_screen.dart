@@ -81,7 +81,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                     ),
                     title: Text(p.name),
                     subtitle: Text(trf('{0} سورة', [toArabicDigits(p.items.length)])),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => PlaylistItemsScreen(playlistId: p.id),
@@ -121,7 +121,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                             subtitle: Text(
                               trf('{0} سورة متحمّلة', [toArabicDigits(e.value.length)]),
                             ),
-                            trailing: const Icon(Icons.chevron_left),
+                            trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => PlaylistItemsScreen(

@@ -68,7 +68,7 @@ class AdhkarHomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_left, color: Colors.white),
+                  const Icon(Icons.chevron_right, color: Colors.white),
                 ],
               ),
             ),
@@ -86,7 +86,7 @@ class AdhkarHomeScreen extends StatelessWidget {
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(context, AdhkarReaderScreen(section: s)),
               ),
             ),
@@ -101,7 +101,7 @@ class AdhkarHomeScreen extends StatelessWidget {
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, const TasbihScreen()),
             ),
           ),

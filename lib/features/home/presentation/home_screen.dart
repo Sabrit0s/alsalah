@@ -36,6 +36,7 @@ import '../../settings/presentation/settings_screen.dart';
 import '../../../core/layout/responsive.dart';
 import '../../audio/presentation/player_launcher.dart';
 import '../../../core/widgets/developer_credit.dart';
+import 'home_widgets.dart';
 import '../../../core/i18n/tr.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
         leading: const Icon(Icons.nightlight_outlined, color: AppColors.gold),
         title: Text(tr('رمضان')),
         subtitle: Text(text),
-        trailing: const Icon(Icons.chevron_left),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () => _open(const ImsakiyaScreen()),
       ),
     );
@@ -132,9 +133,129 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
+  String get _dateLine {
+    final hijri = hijriFromGregorian(_now, adjust: _s.hijriAdjust);
+    final occasion = hijriOccasion(hijri);
+    return [
+      '${weekdayName(_now)} ${formatHijri(hijri)}',
+      formatGregorian(_now),
+      ?occasion,
+    ].join(' · ');
+  }
+
+  List<Widget> _sections(BuildContext context, PrayerTimesService? service) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    Color c(Color light, Color night) => dark ? night : light;
+    return [
+      HomeHero(
+        greeting: _greeting,
+        slogan: tr('لا يزال لسانك رطبًا من ذكر الله'),
+        dateLine: _dateLine,
+        service: service,
+        now: _now,
+        onTapPrayers: () => _open(const PrayerTimesScreen()),
+        onTapDate: () => _open(const HijriCalendarScreen()),
+        onSetLocation: () => _open(const SettingsScreen()),
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: QuickAction(
+              icon: Icons.menu_book_rounded,
+              label: tr('المصحف'),
+              color: c(AppColors.green, AppColors.goldSoft),
+              onTap: () => _open(const QuranIndexScreen()),
+            ),
+          ),
+          Expanded(
+            child: QuickAction(
+              icon: Icons.headphones_rounded,
+              label: tr('الاستماع'),
+              color: c(const Color(0xFF1F7A8C), const Color(0xFF7FC8D6)),
+              onTap: () => _open(const ListenScreen()),
+            ),
+          ),
+          Expanded(
+            child: QuickAction(
+              icon: Icons.auto_awesome_rounded,
+              label: tr('الأذكار'),
+              color: c(const Color(0xFFB8860B), AppColors.gold),
+              onTap: () => _open(const AdhkarHomeScreen()),
+            ),
+          ),
+          Expanded(
+            child: QuickAction(
+              icon: Icons.explore_rounded,
+              label: tr('القبلة'),
+              color: c(const Color(0xFF6A4C93), const Color(0xFFC3A9E8)),
+              onTap: () => _open(const QiblaScreen()),
+            ),
+          ),
+        ],
+      ),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          child: Column(
+            children: [
+              ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                title: Text(tr('صلوات النهارده')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(const PrayerTrackerScreen()),
+              ),
+              DayPrayersRow(day: _now, compact: true),
+            ],
+          ),
+        ),
+      ),
+      _AyahOfTheDayCard(date: _now),
+      ?_ramadanCard(),
+      if (_s.khatma case final plan? when !plan.finished)
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.flag_outlined, color: AppColors.gold),
+            title: Text(tr('ورد الختمة')),
+            subtitle: Text(switch (plan.todayWird(_now)) {
+              null => tr('خلصت ورد النهارده ✅'),
+              final w => trf('النهارده من صفحة {0} لـ {1}', [toArabicDigits(w.$1), toArabicDigits(w.$2)]),
+            }),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _open(const KhatmaScreen()),
+          ),
+        ),
+      if (_s.quranLastSura != null && _s.quranLastAya != null)
+        _ContinueReadingCard(sura: _s.quranLastSura!, aya: _s.quranLastAya!),
+      HomeSection(title: tr('القرآن'), tiles: [
+        HomeTileData(Icons.menu_book_outlined, tr('المصحف'), () => _open(const QuranIndexScreen())),
+        HomeTileData(Icons.headphones_outlined, tr('الاستماع'), () => _open(const ListenScreen())),
+        HomeTileData(Icons.flag_outlined, tr('الختمة'), () => _open(const KhatmaScreen())),
+        HomeTileData(Icons.record_voice_over_outlined, tr('الحفظ'), () => _open(const HifzScreen())),
+      ]),
+      HomeSection(title: tr('الصلاة'), tiles: [
+        HomeTileData(Icons.access_time, tr('المواقيت'), () => _open(const PrayerTimesScreen())),
+        HomeTileData(Icons.explore_outlined, tr('القبلة'), () => _open(const QiblaScreen())),
+        HomeTileData(Icons.task_alt, tr('متابعة الصلوات'), () => _open(const PrayerTrackerScreen())),
+        HomeTileData(Icons.mosque_outlined, tr('أقرب مسجد'), () => _open(const MosquesScreen())),
+      ]),
+      HomeSection(title: tr('الذكر والحديث'), tiles: [
+        HomeTileData(Icons.auto_awesome_outlined, tr('الأذكار'), () => _open(const AdhkarHomeScreen())),
+        HomeTileData(Icons.volunteer_activism_outlined, tr('الأدعية'), () => _open(const DuasScreen())),
+        HomeTileData(Icons.format_quote_outlined, tr('الأحاديث'), () => _open(const HadithScreen())),
+        HomeTileData(Icons.calendar_month_outlined, tr('التقويم الهجري'), () => _open(const HijriCalendarScreen())),
+      ]),
+      HomeSection(title: tr('أدوات'), tiles: [
+        HomeTileData(Icons.nights_stay_outlined, tr('صيام التطوع'), () => _open(const FastingScreen())),
+        HomeTileData(Icons.calculate_outlined, tr('الزكاة'), () => _open(const ZakatScreen())),
+        HomeTileData(Icons.nightlight_outlined, tr('إمساكية رمضان'), () => _open(const ImsakiyaScreen())),
+        HomeTileData(Icons.settings_outlined, tr('الإعدادات'), () => _open(const SettingsScreen())),
+      ]),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final service = _s.hasLocation
         ? PrayerTimesService(_s.latitude!, _s.longitude!)
         : null;
@@ -153,164 +274,15 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: readableInsets(
           context,
-          const EdgeInsets.all(20),
+          const EdgeInsets.fromLTRB(16, 8, 16, 20),
           maxWidth: kHomeWidth,
         ),
         children: [
-          Text(
-            _greeting,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+          for (final (i, w) in _sections(context, service).indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Reveal(index: i, child: w),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            tr('لا يزال لسانك رطبًا من ذكر الله'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontFamily: AppFonts.scripture,
-              color: theme.colorScheme.secondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _DateCard(
-            now: _now,
-            adjust: _s.hijriAdjust,
-            onTap: () => _open(const HijriCalendarScreen()),
-          ),
-          const SizedBox(height: 12),
-          if (service != null)
-            _NextPrayerCard(service: service, now: _now)
-          else
-            _NoLocationCard(onTap: () => _open(const SettingsScreen())),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-              child: Column(
-                children: [
-                  ListTile(
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    title: Text(tr('صلوات النهارده')),
-                    trailing: const Icon(Icons.chevron_left),
-                    onTap: () => _open(const PrayerTrackerScreen()),
-                  ),
-                  DayPrayersRow(day: _now, compact: true),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _AyahOfTheDayCard(date: _now),
-          if (_ramadanCard() case final card?) ...[
-            const SizedBox(height: 12),
-            card,
-          ],
-          if (_s.khatma case final plan? when !plan.finished) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.flag_outlined, color: AppColors.gold),
-                title: Text(tr('ورد الختمة')),
-                subtitle: Text(switch (plan.todayWird(_now)) {
-                  null => tr('خلصت ورد النهارده ✅'),
-                  final w => trf('النهارده من صفحة {0} لـ {1}', [toArabicDigits(w.$1), toArabicDigits(w.$2)]),
-                }),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => _open(const KhatmaScreen()),
-              ),
-            ),
-          ],
-          if (_s.quranLastSura != null && _s.quranLastAya != null) ...[
-            const SizedBox(height: 12),
-            _ContinueReadingCard(
-              sura: _s.quranLastSura!,
-              aya: _s.quranLastAya!,
-            ),
-          ],
-          const SizedBox(height: 20),
-          LayoutBuilder(
-            builder: (context, box) => GridView.count(
-            crossAxisCount: gridColumnsFor(box.maxWidth),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.35,
-            children: [
-              _Tile(
-                icon: Icons.menu_book_outlined,
-                label: tr('المصحف'),
-                onTap: () => _open(const QuranIndexScreen()),
-              ),
-              _Tile(
-                icon: Icons.headphones_outlined,
-                label: tr('الاستماع'),
-                onTap: () => _open(const ListenScreen()),
-              ),
-              _Tile(
-                icon: Icons.auto_awesome_outlined,
-                label: tr('الأذكار'),
-                onTap: () => _open(const AdhkarHomeScreen()),
-              ),
-              _Tile(
-                icon: Icons.access_time,
-                label: tr('المواقيت'),
-                onTap: () => _open(const PrayerTimesScreen()),
-              ),
-              _Tile(
-                icon: Icons.explore_outlined,
-                label: tr('القبلة'),
-                onTap: () => _open(const QiblaScreen()),
-              ),
-              _Tile(
-                icon: Icons.task_alt,
-                label: tr('متابعة الصلوات'),
-                onTap: () => _open(const PrayerTrackerScreen()),
-              ),
-              _Tile(
-                icon: Icons.nights_stay_outlined,
-                label: tr('صيام التطوع'),
-                onTap: () => _open(const FastingScreen()),
-              ),
-              _Tile(
-                icon: Icons.calculate_outlined,
-                label: tr('الزكاة'),
-                onTap: () => _open(const ZakatScreen()),
-              ),
-              _Tile(
-                icon: Icons.mosque_outlined,
-                label: tr('أقرب مسجد'),
-                onTap: () => _open(const MosquesScreen()),
-              ),
-              _Tile(
-                icon: Icons.flag_outlined,
-                label: tr('الختمة'),
-                onTap: () => _open(const KhatmaScreen()),
-              ),
-              _Tile(
-                icon: Icons.record_voice_over_outlined,
-                label: tr('الحفظ'),
-                onTap: () => _open(const HifzScreen()),
-              ),
-              _Tile(
-                icon: Icons.format_quote_outlined,
-                label: tr('الأحاديث'),
-                onTap: () => _open(const HadithScreen()),
-              ),
-              _Tile(
-                icon: Icons.volunteer_activism_outlined,
-                label: tr('الأدعية'),
-                onTap: () => _open(const DuasScreen()),
-              ),
-              _Tile(
-                icon: Icons.settings_outlined,
-                label: tr('الإعدادات'),
-                onTap: () => _open(const SettingsScreen()),
-              ),
-            ],
-            ),
-          ),
           const DeveloperCredit(),
         ],
       ),
@@ -318,70 +290,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _NextPrayerCard extends StatelessWidget {
-  const _NextPrayerCard({required this.service, required this.now});
-
-  final PrayerTimesService service;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final next = service.nextPrayer(now);
-    final remaining = next.time.difference(now);
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.green, AppColors.greenLight],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('الصلاة القادمة'),
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                next.nameAr,
-                style: const TextStyle(
-                  color: AppColors.gold,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  formatTime(next.time),
-                  style: const TextStyle(color: Colors.white, fontSize: 18),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            trf('باقي {0}', [formatCountdown(remaining)]),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// آية اليوم: آية ثابتة لكل يوم من الآيات المختارة، والنص من Tanzil.
 class _AyahOfTheDayCard extends StatefulWidget {
@@ -483,7 +391,7 @@ class _ContinueReadingCard extends StatelessWidget {
                   ? '...'
                   : trf('سورة {0} — آية {1}', [data.sura(sura).name, toArabicDigits(aya)]),
             ),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: data == null
                 ? null
                 : () => openReader(context, data, QuranPosition(sura, aya)),
@@ -494,86 +402,5 @@ class _ContinueReadingCard extends StatelessWidget {
   }
 }
 
-/// التاريخ الهجري والميلادي، وبيفتح التقويم.
-class _DateCard extends StatelessWidget {
-  const _DateCard({
-    required this.now,
-    required this.adjust,
-    required this.onTap,
-  });
 
-  final DateTime now;
-  final int adjust;
-  final VoidCallback onTap;
 
-  @override
-  Widget build(BuildContext context) {
-    final hijri = hijriFromGregorian(now, adjust: adjust);
-    final occasion = hijriOccasion(hijri);
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.calendar_month_outlined,
-            color: AppColors.gold),
-        title: Text('${weekdayName(now)} ${formatHijri(hijri)}'),
-        subtitle: Text(
-          occasion == null
-              ? formatGregorian(now)
-              : '${formatGregorian(now)} · $occasion',
-        ),
-        trailing: const Icon(Icons.chevron_left),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _NoLocationCard extends StatelessWidget {
-  const _NoLocationCard({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.location_off_outlined),
-        title: Text(tr('حدد موقعك عشان نعرض مواقيت الصلاة')),
-        trailing: const Icon(Icons.chevron_left),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 34, color: theme.colorScheme.primary),
-            const SizedBox(height: 10),
-            Text(
-              label,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

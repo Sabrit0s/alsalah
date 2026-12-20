@@ -85,7 +85,7 @@ class _Header extends StatelessWidget {
             shape: BoxShape.circle,
             color: AppColors.green,
           ),
-          child: const Icon(Icons.graphic_eq, color: AppColors.gold, size: 48),
+          child: Center(child: _Equalizer(playing: p.isPlaying)),
         ),
         const SizedBox(height: 14),
         Text(
@@ -126,6 +126,71 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// خطوط بتتحرك زي موجة الصوت طول ما التلاوة شغالة.
+class _Equalizer extends StatefulWidget {
+  const _Equalizer({required this.playing});
+  final bool playing;
+
+  @override
+  State<_Equalizer> createState() => _EqualizerState();
+}
+
+class _EqualizerState extends State<_Equalizer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.playing) _c.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _Equalizer old) {
+    super.didUpdateWidget(old);
+    if (widget.playing && !_c.isAnimating) _c.repeat();
+    if (!widget.playing && _c.isAnimating) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const phases = [0.0, 0.35, 0.7, 0.15, 0.55];
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          for (final ph in phases)
+            Container(
+              width: 6,
+              height: 12 + 30 * (widget.playing ? _wave(_c.value + ph) : 0.15),
+              margin: const EdgeInsets.symmetric(horizontal: 2.5),
+              decoration: BoxDecoration(
+                color: AppColors.gold,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static double _wave(double t) {
+    final x = (t % 1.0) * 2 - 1; // -1..1
+    return 1 - x.abs();
+  }
+}
+
 /// نص الآية اللي بتتقري، من نفس نص المصحف.
 class _AyahText extends StatelessWidget {
   const _AyahText({required this.sura, required this.aya});
@@ -144,23 +209,37 @@ class _AyahText extends StatelessWidget {
         if (data == null || a < 1 || a > data.sura(sura).ayaCount) {
           return const SizedBox(height: 80);
         }
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.5,
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          transitionBuilder: (child, a) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, 0.04),
+                end: Offset.zero,
+              ).animate(a),
+              child: child,
             ),
-            borderRadius: BorderRadius.circular(16),
           ),
-          child: Text(
-            '${data.displayVerse(sura, a)} ﴿${quranDigits(a)}﴾',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              fontFamily: AppFonts.quran,
-              fontSize: 24,
-              height: 1.9,
+          child: Container(
+            key: ValueKey('$sura:$a'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              '${data.displayVerse(sura, a)} ﴿${quranDigits(a)}﴾',
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontFamily: AppFonts.quran,
+                fontSize: 24,
+                height: 1.9,
+              ),
             ),
           ),
         );

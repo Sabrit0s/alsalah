@@ -622,6 +622,10 @@ const Map<String, String> kEn = {
   'افتح المساجد في خرائط جوجل': 'Open mosques in Google Maps',
   'م. أحمد محمد صبري': 'Eng. Ahmed Mohammed Sabry',
   'تطوير': 'Developed by',
+  'القرآن': 'Quran',
+  'الصلاة': 'Prayer',
+  'الذكر والحديث': 'Dhikr and hadith',
+  'أدوات': 'Tools',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',
