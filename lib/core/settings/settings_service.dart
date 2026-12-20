@@ -34,6 +34,7 @@ class SettingsService extends ChangeNotifier {
   static const _kAdhkarMorning = 'notif_adhkar_morning';
   static const _kAdhkarEvening = 'notif_adhkar_evening';
   static const _kDhikrEveryMinutes = 'notif_dhikr_every_minutes';
+  static const _kReminderBanner = 'notif_reminder_banner';
   static const _kDhikrPhrases = 'notif_dhikr_phrases';
   static const _kFriday = 'notif_friday';
   static const _kRamadan = 'notif_ramadan';
@@ -153,6 +154,14 @@ class SettingsService extends ChangeNotifier {
 
   /// تذكير بذكر قصير في نص اليوم كل كام دقيقة (0 = مقفول).
   int get dhikrReminderMinutes => _prefs.getInt(_kDhikrEveryMinutes) ?? 0;
+
+  /// تذكير الآية والذكر والحديث بينزل كشريط من فوق الشاشة (أولوية عالية).
+  bool get reminderBanner => _prefs.getBool(_kReminderBanner) ?? true;
+
+  Future<void> setReminderBanner(bool v) async {
+    await _prefs.setBool(_kReminderBanner, v);
+    notifyListeners();
+  }
   Future<void> setDhikrReminderMinutes(int v) async {
     await _prefs.setInt(_kDhikrEveryMinutes, v);
     notifyListeners();

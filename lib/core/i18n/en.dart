@@ -638,6 +638,9 @@ const Map<String, String> kEn = {
   'افتح إذن الموقع': 'Open location permission',
   'الموبايل ما عرفش يحدد مكانك دلوقتي، فالمسافات من موقعك المحفوظ في الإعدادات.': "Your phone couldn't find your location right now, so distances are from the location saved in Settings.",
   'مكانك متحدد بشكل تقريبي، فالمسافات ممكن تكون مش مظبوطة. اسمح بالموقع الدقيق من إعدادات التطبيق.': 'Your location is approximate, so distances may be off. Allow precise location in the app settings.',
+  '{0} (شريط فوق الشاشة)': '{0} (banner)',
+  'التذكير ينزل كشريط فوق الشاشة': 'Show reminders as a banner',
+  'الآية والذكر والحديث بيظهروا شوية من فوق ويختفوا، وبيفضلوا في قايمة الإشعارات': 'The ayah, dhikr and hadith drop down briefly from the top, and stay in the notification list',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

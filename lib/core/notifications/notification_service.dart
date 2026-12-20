@@ -350,13 +350,36 @@ class NotificationService {
     }
   }
 
+  /// قناة إشعار للتذكير: لو الشريط شغال بنستخدم قناة بأولوية عالية
+  /// (أندرويد بيعرضها كشريط بينزل من فوق الشاشة ويختفي)، وإلا القناة العادية.
+  /// أهمية القناة ما بتتغيرش بعد ما تتعمل، فكل وضع ليه قناة باسم مختلف.
+  @visibleForTesting
+  static AndroidNotificationDetails reminderChannel({
+    required String id,
+    required String name,
+    required String description,
+    required bool banner,
+    String? bigText,
+  }) =>
+      AndroidNotificationDetails(
+        banner ? '${id}_banner' : id,
+        banner ? trf('{0} (شريط فوق الشاشة)', [name]) : name,
+        channelDescription: description,
+        importance: banner ? Importance.high : Importance.defaultImportance,
+        priority: banner ? Priority.high : Priority.defaultPriority,
+        visibility: NotificationVisibility.public,
+        category: AndroidNotificationCategory.reminder,
+        styleInformation: bigText == null ? null : BigTextStyleInformation(bigText),
+      );
+
+  static bool get _banner => SettingsService.instance.reminderBanner;
+
   static NotificationDetails get _dhikrDetails => NotificationDetails(
-    android: AndroidNotificationDetails(
-      'dhikr_reminders',
-      tr('تذكير بالذكر'),
-      channelDescription: tr('ذكر قصير زي سبحان الله والله أكبر كل فترة تختارها'),
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
+    android: reminderChannel(
+      id: 'dhikr_reminders',
+      name: tr('تذكير بالذكر'),
+      description: tr('ذكر قصير زي سبحان الله والله أكبر كل فترة تختارها'),
+      banner: _banner,
     ),
     iOS: DarwinNotificationDetails(),
   );
@@ -439,13 +462,12 @@ class NotificationService {
               body: h.text,
               payload: '$kPayloadHadithPrefix${h.id}',
               details: NotificationDetails(
-                android: AndroidNotificationDetails(
-                  'hadith_reminders',
-                  tr('حديث وشرحه'),
-                  channelDescription: tr('حديث شريف في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح'),
-                  importance: Importance.defaultImportance,
-                  priority: Priority.defaultPriority,
-                  styleInformation: BigTextStyleInformation(h.text),
+                android: reminderChannel(
+                  id: 'hadith_reminders',
+                  name: tr('حديث وشرحه'),
+                  description: tr('حديث شريف في المواعيد اللي تختارها، والضغط عليه بيفتح الشرح'),
+                  banner: _banner,
+                  bigText: h.text,
                 ),
                 iOS: const DarwinNotificationDetails(),
               ),
@@ -483,13 +505,12 @@ class NotificationService {
             title: ayahRefLabel(ref, data.sura(ref.sura).name),
             body: text,
             details: NotificationDetails(
-              android: AndroidNotificationDetails(
-                'ayah_reminders',
-                tr('تذكير بآية'),
-                channelDescription: tr('آية من القرآن كل فترة تختارها'),
-                importance: Importance.defaultImportance,
-                priority: Priority.defaultPriority,
-                styleInformation: BigTextStyleInformation(text),
+              android: reminderChannel(
+                id: 'ayah_reminders',
+                name: tr('تذكير بآية'),
+                description: tr('آية من القرآن كل فترة تختارها'),
+                banner: _banner,
+                bigText: text,
               ),
               iOS: const DarwinNotificationDetails(),
             ),

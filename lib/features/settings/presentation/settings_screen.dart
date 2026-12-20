@@ -330,6 +330,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SwitchListTile(
+            secondary: const Icon(Icons.vertical_align_bottom),
+            title: Text(tr('التذكير ينزل كشريط فوق الشاشة')),
+            subtitle: Text(tr('الآية والذكر والحديث بيظهروا شوية من فوق ويختفوا، وبيفضلوا في قايمة الإشعارات')),
+            value: _s.reminderBanner,
+            onChanged: (v) => _apply(() => _s.setReminderBanner(v)),
+          ),
+          SwitchListTile(
             secondary: const Icon(Icons.format_quote_outlined),
             title: Text(tr('حديث وشرحه')),
             subtitle: Text(
