@@ -642,10 +642,11 @@ class QuranPlayer extends ChangeNotifier {
 
   /// للتجربة على المحاكي بس: بيشغّل صوت متصل جاهز.
   @visibleForTesting
-  Future<void> debugPlayStream(SuraStream stream) async {
+  Future<void> debugPlayStream(SuraStream stream, {bool loop = false}) async {
     ++_buildToken;
     _reset();
     await _player.setAudioSources([stream]);
+    await _player.setLoopMode(loop ? LoopMode.one : LoopMode.off);
     unawaited(_player.play());
   }
 

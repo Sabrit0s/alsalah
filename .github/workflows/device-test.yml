@@ -54,4 +54,5 @@ jobs:
           disable-animations: true
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-metrics
-          script: flutter test integration_test -d emulator-5554 --reporter expanded
+          # سطر واحد (كل سطر هنا بيشتغل لوحده): لو الاختبار وقع بنطبع سجل التلاوة والإشعارات.
+          script: adb logcat -c; flutter test integration_test -d emulator-5554 --reporter expanded; s=$?; if [ $s -ne 0 ]; then adb logcat -d | grep -iE "AudioService|audio_service|just_audio|ForegroundService|NotificationService|MediaSession|alsalah" | tail -150; fi; exit $s

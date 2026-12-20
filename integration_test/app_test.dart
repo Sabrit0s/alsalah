@@ -160,4 +160,44 @@ void main() {
     await p.stop();
     await dir.delete(recursive: true);
   });
+
+  testWidgets('إشعار التلاوة بيظهر في لوحة الإشعارات وعليه اسم السورة', (tester) async {
+    final dir = await Directory.systemTemp.createTemp('tones2');
+    final paths = <String>[];
+    for (final (i, b64) in [kTone1, kTone2].indexed) {
+      final f = File('${dir.path}/00100${i + 1}.mp3');
+      await f.writeAsBytes(base64Decode(b64));
+      paths.add(f.path);
+    }
+    final spans = (await scanFiles(paths)).cast<Mp3Span>();
+    final stream = SuraStream(
+      paths: paths,
+      spans: spans,
+      ayas: const [1, 2],
+      tag: MediaItem(id: 'test:notif', title: 'سورة الفاتحة', artist: 'test'),
+    );
+    final p = QuranPlayer.instance;
+    await p.debugPlayStream(stream, loop: true);
+    final plugin = FlutterLocalNotificationsPlugin();
+    var found = <ActiveNotification>[];
+    var all = <ActiveNotification>[];
+    for (var i = 0; i < 40 && found.isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      all = await plugin
+              .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin>()
+              ?.getActiveNotifications() ??
+          const [];
+      found = [
+        for (final n in all)
+          if (n.channelId == 'com.ahmedsabry.alsalah.audio') n,
+      ];
+    }
+    expect(found, isNotEmpty,
+        reason: 'مفيش إشعار تلاوة. الحالة ${p.debugProcessingState}، '
+            'الإشعارات: ${[for (final n in all) '${n.channelId}:${n.title}']}');
+    expect(found.first.title, contains('الفاتحة'));
+    await p.stop();
+    await dir.delete(recursive: true);
+  });
 }
