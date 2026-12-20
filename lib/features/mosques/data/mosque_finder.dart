@@ -73,6 +73,9 @@ class MosqueFinder {
         if (res.statusCode != 200 || !body.trimLeft().startsWith('{')) {
           continue;
         }
+        // السيرفر المضغوط بيرجع 200 وقايمة فاضية ومعاها "remark" فيها الخطأ
+        // (زي انتهاء الوقت)، فده مش معناه إن مفيش مساجد.
+        if (overpassHasError(body)) continue;
         return parseOverpass(body, lat, lng);
       } on SocketException {
         offline++;

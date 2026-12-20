@@ -42,6 +42,30 @@ String overpassQuery(double lat, double lng, int radiusMeters) {
       'out center 60;';
 }
 
+/// رد Overpass فيه خطأ (زي "runtime error: Query timed out") مع قايمة فاضية.
+bool overpassHasError(String body) {
+  try {
+    final j = jsonDecode(body);
+    return j is Map && j['remark'] is String && (j['remark'] as String).contains('error');
+  } catch (_) {
+    return true;
+  }
+}
+
+/// رابط يفتح المساجد اللي حواليك في خرائط جوجل (تطبيق الخرائط على الموبايل
+/// لو موجود). على أندرويد بنستخدم geo: عشان يدوّر حوالين المكان ده بالظبط.
+Uri googleMapsMosquesUri({double? lat, double? lng, required bool android}) {
+  if (android && lat != null && lng != null) {
+    return Uri.parse('geo:${lat.toStringAsFixed(5)},${lng.toStringAsFixed(5)}?q=${Uri.encodeComponent('مسجد')}');
+  }
+  if (lat != null && lng != null) {
+    return Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('مسجد')}&center=${lat.toStringAsFixed(5)},${lng.toStringAsFixed(5)}',
+    );
+  }
+  return Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('مسجد قريب مني')}');
+}
+
 /// بيقرا رد Overpass ويرتّب المساجد من الأقرب للأبعد.
 List<Mosque> parseOverpass(String body, double fromLat, double fromLng) {
   final j = jsonDecode(body);

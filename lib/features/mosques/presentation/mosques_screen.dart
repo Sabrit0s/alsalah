@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -123,6 +124,41 @@ class _MosquesScreenState extends State<MosquesScreen> {
     }
   }
 
+  /// بيفتح "مساجد" حوالين مكانك في خرائط جوجل. مكانك بيتبعت لتطبيق الخرائط
+  /// على موبايلك بس لما تدوس الزرار.
+  Future<void> _openGoogleMaps() async {
+    final me = _me;
+    final lat = me?.latitude ?? (_s.hasLocation ? _s.latitude : null);
+    final lng = me?.longitude ?? (_s.hasLocation ? _s.longitude : null);
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    var ok = false;
+    try {
+      ok = await launchUrl(
+        googleMapsMosquesUri(lat: lat, lng: lng, android: android),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (!ok && android) {
+      try {
+        ok = await launchUrl(
+          googleMapsMosquesUri(lat: lat, lng: lng, android: false),
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (_) {}
+    }
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('مفيش تطبيق خرائط يفتح الاتجاهات.'))),
+      );
+    }
+  }
+
+  Widget _googleMapsButton() => FilledButton.tonalIcon(
+        onPressed: _openGoogleMaps,
+        icon: const Icon(Icons.map_outlined),
+        label: Text(tr('افتح المساجد في خرائط جوجل')),
+      );
+
   Future<void> _agree() async {
     await _s.setMosquesConsent(true);
     await _load();
@@ -134,6 +170,11 @@ class _MosquesScreenState extends State<MosquesScreen> {
       appBar: AppBar(
         title: Text(tr('أقرب مسجد')),
         actions: [
+          IconButton(
+            tooltip: tr('افتح المساجد في خرائط جوجل'),
+            onPressed: _openGoogleMaps,
+            icon: const Icon(Icons.map_outlined),
+          ),
           if (_s.mosquesConsent)
             IconButton(
               tooltip: tr('تحديث'),
@@ -170,6 +211,8 @@ class _MosquesScreenState extends State<MosquesScreen> {
                 icon: const Icon(Icons.near_me),
                 label: Text(tr('اعرض المساجد القريبة')),
               ),
+              const SizedBox(height: 10),
+              _googleMapsButton(),
             ],
           ),
         ),
@@ -269,9 +312,16 @@ class _MosquesScreenState extends State<MosquesScreen> {
       listPart = Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text(
-            tr('ملقيناش مساجد متسجّلة على الخريطة في حدود 6 كم منك.'),
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                tr('ملقيناش مساجد متسجّلة على الخريطة في حدود 6 كم منك.'),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              _googleMapsButton(),
+            ],
           ),
         ),
       );

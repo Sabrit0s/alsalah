@@ -2,18 +2,18 @@ import 'ayah_reminder_plan.dart';
 
 /// مواعيد تذكير الذكر في نص اليوم.
 ///
-/// بيبدأ 9:15 الصبح وآخره 9 بالليل. الربع ساعة دي عشان ما ييجيش مع
+/// بيبدأ 6:15 الصبح وآخره 11 بالليل. الربع ساعة دي عشان ما ييجيش مع
 /// تذكير الآية في نفس الدقيقة (الآية بتيجي على الساعة أو النص).
 class DhikrReminderPlan {
   DhikrReminderPlan._();
 
-  static const int startMinute = 9 * 60 + 15;
-  static const int endMinute = 21 * 60;
+  static const int startMinute = 6 * 60 + 15;
+  static const int endMinute = 23 * 60;
 
   /// الاختيارات بالدقايق (0 = مقفول).
   static const List<int> options = [0, 30, 60, 120, 180, 240];
 
-  /// أقصى عدد في اليوم (كل نص ساعة من 9:15 لـ 8:45 = 24).
+  /// أقصى عدد في اليوم (كل نص ساعة من 6:15 لـ 10:45 = 34).
   static const int maxPerDay = (endMinute - startMinute) ~/ 30 + 1;
 
   static String label(int minutes) => AyahReminderPlan.label(minutes);

@@ -1,3 +1,5 @@
+import 'package:alsalah/core/notifications/notification_service.dart';
+import 'package:alsalah/features/reminders/domain/dhikr_reminder_plan.dart';
 import 'package:alsalah/features/reminders/domain/ayah_reminder_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -5,23 +7,25 @@ void main() {
   test('مواعيد التذكير بالنهار بس', () {
     expect(AyahReminderPlan.minutesOfDay(0), isEmpty);
     expect(AyahReminderPlan.minutesOfDay(1440), [9 * 60]);
-    expect(AyahReminderPlan.minutesOfDay(360), [8 * 60, 14 * 60, 20 * 60]);
-    expect(AyahReminderPlan.minutesOfDay(720), [8 * 60, 20 * 60]);
+    expect(AyahReminderPlan.minutesOfDay(360), [6 * 60, 12 * 60, 18 * 60]);
+    expect(AyahReminderPlan.minutesOfDay(720), [6 * 60, 18 * 60]);
     final hourly = AyahReminderPlan.minutesOfDay(60);
-    expect(hourly.first, 8 * 60);
-    expect(hourly.last, 22 * 60);
-    expect(hourly.length, 15);
+    expect(hourly.first, 6 * 60);
+    expect(hourly.last, 23 * 60);
+    expect(hourly.length, 18);
   });
 
-  test('كل نص ساعة: من 8 لـ 10 بالليل، 29 تذكير', () {
+  test('كل نص ساعة: من 6 الصبح لـ 11 بالليل، 35 تذكير', () {
     final half = AyahReminderPlan.minutesOfDay(30);
     expect(half.length, AyahReminderPlan.maxPerDay);
-    expect(half.take(3), [480, 510, 540]);
-    expect(half.last, 22 * 60);
+    expect(half.take(3), [360, 390, 420]);
+    expect(half.last, 23 * 60);
     final t = AyahReminderPlan.times(DateTime(2026, 12, 18, 21, 10), 1, 30);
     expect(t, [
       DateTime(2026, 12, 18, 21, 30),
       DateTime(2026, 12, 18, 22),
+      DateTime(2026, 12, 18, 22, 30),
+      DateTime(2026, 12, 18, 23),
     ]);
   });
 
@@ -29,11 +33,10 @@ void main() {
     final now = DateTime(2026, 12, 18, 13, 30);
     final t = AyahReminderPlan.times(now, 2, 360);
     expect(t, [
-      DateTime(2026, 12, 18, 14),
-      DateTime(2026, 12, 18, 20),
-      DateTime(2026, 12, 19, 8),
-      DateTime(2026, 12, 19, 14),
-      DateTime(2026, 12, 19, 20),
+      DateTime(2026, 12, 18, 18),
+      DateTime(2026, 12, 19, 6),
+      DateTime(2026, 12, 19, 12),
+      DateTime(2026, 12, 19, 18),
     ]);
   });
 
@@ -50,7 +53,7 @@ void main() {
     expect(AyahReminderPlan.slotOf(DateTime(2026, 12, 19, 8)), a + 48);
   });
 
-  test('ترتيب الموعد في اليوم ما يطلعش برا 0..28', () {
+  test('ترتيب الموعد في اليوم ما يطلعش برا 0..34', () {
     final ids = {
       for (final m in AyahReminderPlan.minutesOfDay(30))
         AyahReminderPlan.indexInDay(DateTime(2026, 12, 18, 0, m)),
@@ -58,8 +61,9 @@ void main() {
     expect(ids.length, AyahReminderPlan.maxPerDay);
     expect(ids.reduce((a, b) => a < b ? a : b), 0);
     expect(ids.reduce((a, b) => a > b ? a : b), AyahReminderPlan.maxPerDay - 1);
-    // ‏40 + 28 = 68، أقل من 100 فمش هيتلخبط مع اليوم اللي بعده.
-    expect(40 + AyahReminderPlan.maxPerDay - 1, lessThan(100));
+    // أرقام الآيات (100–134) مش بتدخل في أرقام الذكر (140–173) ولا اليوم اللي بعده.
+    expect(kAyahIdOffset + AyahReminderPlan.maxPerDay - 1, lessThan(kDhikrIdOffset));
+    expect(kDhikrIdOffset + DhikrReminderPlan.maxPerDay - 1, lessThan(kNotificationIdsPerDay));
   });
 
   test('الأولوية للأذان والأذكار في حدود العدد المسموح', () {

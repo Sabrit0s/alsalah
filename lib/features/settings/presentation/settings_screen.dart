@@ -274,7 +274,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(
               _s.dhikrReminderMinutes == 0
                   ? tr('سبحان الله، الله أكبر… كل فترة تختارها')
-                  : tr('من 9 الصبح لـ 9 بالليل'),
+                  : tr('من 6 الصبح لـ 11 بالليل'),
             ),
             trailing: DropdownButton<int>(
               value: DhikrReminderPlan.options.contains(_s.dhikrReminderMinutes)

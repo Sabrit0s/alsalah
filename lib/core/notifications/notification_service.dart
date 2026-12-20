@@ -21,6 +21,12 @@ import '../text/personalize.dart';
 import '../i18n/tr.dart';
 
 /// ساعة أذكار الصباح والمساء لو مفيش موقع (مفيش فجر وعصر نحسب منهم).
+/// كل يوم ليه 200 رقم إشعار: الصلوات 0–9، والأذكار والختمة ورمضان والصيام
+/// والجمعة 20–30، والحديث 94–97، والآيات 100–134، والذكر 140–173.
+const int kNotificationIdsPerDay = 200;
+const int kAyahIdOffset = 100;
+const int kDhikrIdOffset = 140;
+
 const int kMorningAdhkarHour = 7;
 const int kEveningAdhkarHour = 17;
 
@@ -180,7 +186,7 @@ class NotificationService {
       for (var day = 0; day < daysAhead; day++) {
         final date = today.add(Duration(days: day));
         final times = service.timesFor(date);
-        final base = day * 100;
+        final base = day * kNotificationIdsPerDay;
 
         if (s.prayerAlerts) {
           var i = 0;
@@ -257,7 +263,7 @@ class NotificationService {
         essential.addAll(_adhkarReminders(
           s,
           p,
-          base: day * 100,
+          base: day * kNotificationIdsPerDay,
           morning: DateTime(date.year, date.month, date.day, kMorningAdhkarHour),
           evening: DateTime(date.year, date.month, date.day, kEveningAdhkarHour),
         ));
@@ -275,7 +281,7 @@ class NotificationService {
             : plan.plannedFor(plan.dayIndex(date));
         if (wird == null || date.isAfter(plan.endDate)) continue;
         essential.add(_Planned(
-          id: day * 100 + 25,
+          id: day * kNotificationIdsPerDay + 25,
           at: at,
           title: tr('ورد الختمة'),
           body: trf('{0}وردك النهارده من صفحة {1} لـ {2} 📖', [p.vocative, wird.$1, wird.$2]),
@@ -294,7 +300,7 @@ class NotificationService {
         final kind = fastKindFor(tomorrow, kinds, adjust: s.hijriAdjust);
         if (kind == null) continue;
         essential.add(_Planned(
-          id: day * 100 + 28,
+          id: day * kNotificationIdsPerDay + 28,
           at: DateTime(date.year, date.month, date.day, kFastReminderHour),
           title: trf('صيام {0}', [kind.title]),
           body: fastReminderText(tomorrow, kind, female: p.gender == Gender.female),
@@ -393,7 +399,7 @@ class NotificationService {
             final day = DateTime(t.year, t.month, t.day).difference(today).inDays;
             return _Planned(
               // 70..93 في كل يوم (أقصى حاجة 24 تذكير، كل نص ساعة).
-              id: day * 100 + 70 + DhikrReminderPlan.indexInDay(t),
+              id: day * kNotificationIdsPerDay + kDhikrIdOffset + DhikrReminderPlan.indexInDay(t),
               at: t,
               title: tr('اذكر الله'),
               body: kShortDhikr[i],
@@ -424,7 +430,7 @@ class NotificationService {
             final date = today.add(Duration(days: day));
             final h = pool[hadithIndexFor(epochDay + day, k, slots.length, pool.length)];
             return _Planned(
-              id: day * 100 + 94 + k,
+              id: day * kNotificationIdsPerDay + 94 + k,
               at: DateTime(date.year, date.month, date.day, slots[k] ~/ 60, slots[k] % 60),
               title: h.grade.isEmpty ? tr('حديث وشرحه') : trf('حديث وشرحه ({0})', [h.grade]),
               body: h.text,
@@ -469,7 +475,7 @@ class NotificationService {
           final text = passagePlainText(data, ref);
           return _Planned(
             // 40..68 في كل يوم (أقصى حاجة 29 تذكير في اليوم، كل نص ساعة).
-            id: day * 100 + 40 + AyahReminderPlan.indexInDay(t),
+            id: day * kNotificationIdsPerDay + kAyahIdOffset + AyahReminderPlan.indexInDay(t),
             at: t,
             title: ayahRefLabel(ref, data.sura(ref.sura).name),
             body: text,

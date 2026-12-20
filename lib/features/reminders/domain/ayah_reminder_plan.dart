@@ -6,14 +6,14 @@ import '../../../core/i18n/tr.dart';
 class AyahReminderPlan {
   AyahReminderPlan._();
 
-  static const int dayStartHour = 8;
-  static const int dayEndHour = 22;
+  static const int dayStartHour = 6;
+  static const int dayEndHour = 23;
   static const int dailyHour = 9;
 
   /// الاختيارات المتاحة بالدقايق (0 = مقفول). أقل فترة نص ساعة.
   static const List<int> options = [0, 30, 60, 120, 180, 240, 360, 720, 1440];
 
-  /// أقصى عدد تذكيرات في اليوم (كل نص ساعة من 8 لـ 10 = 29).
+  /// أقصى عدد تذكيرات في اليوم (كل نص ساعة من 6 الصبح لـ 11 بالليل = 35).
   static const int maxPerDay = (dayEndHour - dayStartHour) * 2 + 1;
 
   static String label(int minutes) => switch (minutes) {

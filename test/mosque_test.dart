@@ -68,4 +68,30 @@ void main() {
       throwsA(isA<MosqueFinderException>().having((e) => e.message, 'message', contains('مضغوطة'))),
     );
   });
+
+  test('رد Overpass فيه خطأ مع قايمة فاضية بيتعامل كفشل مش "مفيش مساجد"', () {
+    expect(overpassHasError('{"elements":[],"remark":"runtime error: Query timed out"}'), isTrue);
+    expect(overpassHasError('{"elements":[]}'), isFalse);
+    expect(overpassHasError('<html>'), isTrue);
+  });
+
+  test('السيرفر المضغوط اللي بيرجع قايمة فاضية بخطأ بنعدّيه', () async {
+    final hosts = <String>[];
+    final client = MockClient((req) async {
+      hosts.add(req.url.host);
+      if (req.url.host == 'overpass-api.de') {
+        return http.Response('{"elements":[],"remark":"runtime error: Query timed out"}', 200);
+      }
+      return http.Response(okBody, 200);
+    });
+    final list = await MosqueFinder.near(30.0444, 31.2357, client: client);
+    expect(list, isNotEmpty);
+    expect(hosts.first, 'overpass-api.de');
+  });
+
+  test('رابط خرائط جوجل للمساجد', () {
+    expect(googleMapsMosquesUri(lat: 30.04442, lng: 31.23571, android: true).toString(),
+        startsWith('geo:30.04442,31.23571?q='));
+    expect(googleMapsMosquesUri(android: false).host, 'www.google.com');
+  });
 }

@@ -11,16 +11,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('مواعيد تذكير الذكر', () {
-    test('كل نص ساعة: من 9:15 لـ 8:45، 24 مرة', () {
+    test('كل نص ساعة: من 6:15 لـ 10:45 بالليل، 34 مرة', () {
       final m = DhikrReminderPlan.minutesOfDay(30);
-      expect(m.first, 9 * 60 + 15);
-      expect(m.last, 20 * 60 + 45);
+      expect(m.first, 6 * 60 + 15);
+      expect(m.last, 22 * 60 + 45);
       expect(m.length, DhikrReminderPlan.maxPerDay);
-      expect(m.length, 24);
+      expect(m.length, 34);
     });
 
-    test('كل ساعة: 12 مرة، ومقفول: ولا مرة', () {
-      expect(DhikrReminderPlan.minutesOfDay(60).length, 12);
+    test('كل ساعة: 17 مرة، ومقفول: ولا مرة', () {
+      expect(DhikrReminderPlan.minutesOfDay(60).length, 17);
       expect(DhikrReminderPlan.minutesOfDay(0), isEmpty);
     });
 
@@ -39,7 +39,7 @@ void main() {
       final times = DhikrReminderPlan.times(day, 1, 30);
       final idx = times.map(DhikrReminderPlan.indexInDay).toSet();
       expect(idx.length, times.length);
-      expect(idx.every((i) => i >= 0 && i < 24), isTrue);
+      expect(idx.every((i) => i >= 0 && i < DhikrReminderPlan.maxPerDay), isTrue);
     });
 
     test('المواعيد اللي فاتت ما بتتجدولش', () {

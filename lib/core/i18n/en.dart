@@ -536,7 +536,7 @@ const Map<String, String> kEn = {
   'بعد العصر بنص ساعة': '30 minutes after Asr',
   'الساعة {0} العصر (حدّد موقعك عشان تيجي بعد العصر)': 'At {0} in the afternoon (set your location so it comes after Asr)',
   'سبحان الله، الله أكبر… كل فترة تختارها': 'SubhanAllah, Allahu Akbar… at an interval you choose',
-  'من 9 الصبح لـ 9 بالليل': 'From 9 AM to 9 PM',
+  'من 6 الصبح لـ 11 بالليل': 'From 6 AM to 11 PM',
   'الأذكار اللي تتبعتلك': 'Adhkar sent to you',
   'كلهم ({0})': 'All ({0})',
   'من {0} الصبح لـ {1} بالليل': 'From {0} AM to {1} PM',
@@ -619,6 +619,7 @@ const Map<String, String> kEn = {
   'السورة السابقة': 'Previous surah',
   'السورة التالية': 'Next surah',
   'اضغط هنا واختار تلاوة': 'Tap here and pick a recitation',
+  'افتح المساجد في خرائط جوجل': 'Open mosques in Google Maps',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',
