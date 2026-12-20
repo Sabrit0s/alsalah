@@ -108,6 +108,47 @@ jobs:
             exit 1
           fi
 
+      # أيقونات أزرار التلاوة في الإشعار وشاشة القفل (audio_service) واختصارات الأيقونة
+      # بتتطلب بالاسم، ونسخة الإصدار كانت بتبدّلها بملفات فاضية فالأزرار ما بتظهرش.
+      - name: Check notification button icons
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          "$AAPT2" dump resources "$APK" > /tmp/res.txt
+          unzip -lv "$APK" > /tmp/zip.txt
+          python3 - <<'PY'
+          import re, sys
+          res = open('/tmp/res.txt').read().splitlines()
+          sizes = {}
+          for line in open('/tmp/zip.txt'):
+              parts = line.split()
+              if len(parts) >= 8 and parts[-1].startswith('res/'):
+                  sizes[parts[-1]] = int(parts[0])
+          want = ['audio_service_play_arrow', 'audio_service_pause', 'audio_service_skip_next',
+                  'audio_service_skip_previous', 'audio_service_stop', 'ic_stat_notify', 'ic_sc_quran']
+          bad = []
+          for name in want:
+              files, cur = [], False
+              for line in res:
+                  if re.search(r'resource 0x[0-9a-f]+ drawable/' + name + r'$', line.strip()):
+                      cur = True
+                      continue
+                  if cur:
+                      m = re.search(r'\(file\) (res/\S+)', line)
+                      if m:
+                          files.append(m.group(1))
+                      elif line.strip().startswith('resource '):
+                          break
+              big = [f for f in files if sizes.get(f, 0) > 120]
+              print(name, [(f, sizes.get(f)) for f in files])
+              if not big:
+                  bad.append(name)
+          if bad:
+              print('::error::أيقونات اتشالت من نسخة الإصدار: ' + ', '.join(bad))
+              sys.exit(1)
+          PY
+
       # ملف Google Play: على main (أو تشغيل يدوي)، ولما المفتاح يكون موجود.
       # بنقفل Gradle الأول عشان الذاكرة تفضى بعد بناء الـ APK.
       - name: Build App Bundle (Google Play)
