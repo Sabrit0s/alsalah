@@ -257,24 +257,35 @@ class _NextPrayer extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              next.nameAr,
-              style: const TextStyle(
-                color: AppColors.gold,
-                fontSize: 34,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
+            // اسم الصلاة والوقت بيصغروا لوحدهم على الشاشات الضيقة.
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      next.nameAr,
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      formatTime(next.time),
+                      style: const TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            Text(
-              formatTime(next.time),
-              style: const TextStyle(color: Colors.white, fontSize: 18),
-            ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
