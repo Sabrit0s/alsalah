@@ -29,15 +29,25 @@ def centroid(geom):
     return sum(ys) / len(ys), sum(xs) / len(xs)
 
 
+MOSQUE_WORDS = ("مسجد", "جامع", "زاوية", "mosque", "masjid", "jami")
+
+
 def is_mosque(tags):
-    if tags.get("religion") == "muslim":
+    religion = tags.get("religion")
+    if religion == "muslim":
         return True
-    return tags.get("building") == "mosque" and tags.get("religion") in (None, "", "muslim")
+    if religion not in (None, ""):
+        return False  # كنيسة أو غيرها
+    if tags.get("building") == "mosque":
+        return True
+    name = " ".join(str(tags.get(k, "")) for k in ("name", "name:ar", "name:en")).lower()
+    return any(w in name for w in MOSQUE_WORDS)
 
 
 def main(src, dst, pbf_date):
     seen = set()
     out = []
+    stats = {"features": 0, "pow": 0, "religion": {}, "geom": {}}
     with open(src, encoding="utf-8") as f:
         for line in f:
             line = line.strip().lstrip("\x1e")
@@ -45,6 +55,13 @@ def main(src, dst, pbf_date):
                 continue
             feat = json.loads(line)
             tags = feat.get("properties") or {}
+            stats["features"] += 1
+            if tags.get("amenity") == "place_of_worship":
+                stats["pow"] += 1
+                r = tags.get("religion") or "(none)"
+                stats["religion"][r] = stats["religion"].get(r, 0) + 1
+                g = (feat.get("geometry") or {}).get("type")
+                stats["geom"][g] = stats["geom"].get(g, 0) + 1
             if tags.get("amenity") != "place_of_worship" or not is_mosque(tags):
                 continue
             ll = centroid(feat.get("geometry") or {})
@@ -71,6 +88,7 @@ def main(src, dst, pbf_date):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     named = sum(1 for r in out if r[2])
     print(f"mosques={len(out)} named={named}")
+    print("stats", json.dumps(stats, ensure_ascii=False))
 
 
 if __name__ == "__main__":

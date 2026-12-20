@@ -25,8 +25,9 @@ jobs:
           curl -sSfL -o /tmp/egypt.osm.pbf https://download.geofabrik.de/africa/egypt-latest.osm.pbf
           ls -la /tmp/egypt.osm.pbf
           DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/egypt.osm.pbf | cut -c1-10 || true)
-          osmium tags-filter /tmp/egypt.osm.pbf nwr/amenity=place_of_worship -o /tmp/pow.osm.pbf
-          osmium export /tmp/pow.osm.pbf -f geojsonseq -o /tmp/pow.geojsonseq --overwrite
+          osmium tags-filter /tmp/egypt.osm.pbf nwr/amenity=place_of_worship -o /tmp/pow.osm.pbf --overwrite
+          osmium fileinfo -e /tmp/pow.osm.pbf | grep -E 'Number of (nodes|ways|relations)'
+          osmium export /tmp/pow.osm.pbf -f geojsonseq -o /tmp/pow.geojsonseq --overwrite --add-unique-id=type_id 2>&1 | tail -5
           mkdir -p content/mosques
           python3 tool/build_mosques.py /tmp/pow.geojsonseq content/mosques/egypt.json "$DATE"
           ls -la content/mosques/egypt.json
