@@ -161,7 +161,7 @@ class _MosquesScreenState extends State<MosquesScreen> {
               Text(tr('أقرب مسجد ليك'), style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
               Text(
-                tr('عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لخدمة OpenStreetMap مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.'),
+                tr('عشان نجيب المساجد اللي حواليك، موقعك بيتبعت لسيرفرات Overpass اللي فيها بيانات OpenStreetMap، مقرّب لحوالي 100 متر، ومن غير أي بيانات تانية. ده بيحصل بس وانت فاتح الشاشة دي.\n\nبعض المساجد ممكن ماتكونش متسجّلة على الخريطة.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),

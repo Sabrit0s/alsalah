@@ -1,3 +1,8 @@
+import 'dart:io';
+
+import 'package:alsalah/features/mosques/data/mosque_finder.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:alsalah/features/mosques/domain/mosque.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,5 +39,33 @@ void main() {
   test('كتابة المسافة', () {
     expect(formatDistance(347), '350 متر');
     expect(formatDistance(1234), '1.2 كم');
+  });
+
+  const okBody = '{"elements":[{"type":"node","id":1,"lat":30.045,"lon":31.236,"tags":{"name":"Masjid"}}]}';
+
+  test('لو السيرفر الأساسي مضغوط بنجرّب اللي بعده', () async {
+    final hosts = <String>[];
+    final client = MockClient((req) async {
+      hosts.add(req.url.host);
+      if (req.url.host == 'overpass-api.de') return http.Response('# 502 busy', 502);
+      if (req.url.host == 'overpass.kumi.systems') return http.Response('<html>busy</html>', 200);
+      return http.Response(okBody, 200);
+    });
+    final list = await MosqueFinder.near(30.0444, 31.2357, client: client);
+    expect(list, isNotEmpty);
+    expect(hosts.take(3), ['overpass-api.de', 'overpass.kumi.systems', 'overpass.private.coffee']);
+  });
+
+  test('من غير نت بنقول مفيش إنترنت، ولو السيرفرات مضغوطة بنقول كده', () async {
+    final offline = MockClient((_) async => throw const SocketException('no route'));
+    expect(
+      () => MosqueFinder.near(30.0, 31.0, client: offline),
+      throwsA(isA<MosqueFinderException>().having((e) => e.message, 'message', contains('مفيش اتصال'))),
+    );
+    final busy = MockClient((_) async => http.Response('busy', 502));
+    expect(
+      () => MosqueFinder.near(30.0, 31.0, client: busy),
+      throwsA(isA<MosqueFinderException>().having((e) => e.message, 'message', contains('مضغوطة'))),
+    );
   });
 }
