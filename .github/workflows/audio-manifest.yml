@@ -1,5 +1,4 @@
-# الدفعة الرابعة (20 ديسمبر): 11 شيخ خلصوا في التشغيلة 50682216742 (reuse_run)،
-# والإخضر هنا بس علشان الـ matrix ما يبقاش فاضي. مصطفى إسماعيل في تشغيلة لوحده.
+# مصطفى إسماعيل لوحده: السيرفر بطيء معاه، فبنحمّل 8 مع بعض وبوقت أطول.
 # يحمّل كل آيات القارئ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل ملف.
 # التطبيق بيستخدم البصمات دي عشان يتأكد إن كل ملف اتحمّل على الموبايل سليم 100%.
 name: Build audio manifests
@@ -19,13 +18,13 @@ permissions:
 jobs:
   manifest:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 10
       matrix:
         include:
-          - { id: akhdar, folder: Ibrahim_Akhdar_32kbps }
+          - { id: mustafa_ismail, folder: Mustafa_Ismail_48kbps }
     steps:
       - uses: actions/checkout@v4
       - name: List verses
@@ -55,7 +54,7 @@ jobs:
             echo "MISSING $1"
           }
           export -f fetch
-          xargs -P 4 -I{} bash -c 'fetch {}' < /tmp/list.txt | tee /tmp/missing.txt
+          xargs -P 8 -I{} bash -c 'fetch {}' < /tmp/list.txt | tee /tmp/missing.txt
           echo "downloaded: $(ls /tmp/a | wc -l)"
           du -sh /tmp/a
       - name: Write manifest

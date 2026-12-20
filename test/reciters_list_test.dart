@@ -21,8 +21,9 @@ void main() {
       expect((m['files'] as Map).length, 6236, reason: 'آيات ناقصة عند $id');
       expect((m['missing'] as List), isEmpty, reason: 'آيات ناقصة عند $id');
     }
-    for (final name in ['ياسر الدوسري', 'ماهر المعيقلي', 'ناصر القطامي', 'فارس عباد']) {
+    for (final name in ['ياسر الدوسري', 'ماهر المعيقلي', 'ناصر القطامي', 'فارس عباد', 'أحمد نعينع', 'إبراهيم الأخضر', 'عبد المحسن القاسم']) {
       expect(reciters.any((r) => r['name'] == name), isTrue, reason: name);
     }
+    expect(reciters.length, greaterThanOrEqualTo(43));
   });
 }
