@@ -1,5 +1,4 @@
-# الدفعة التالتة: الشريم وأيوب بجودة 128 (نسخة الـ 64 ناقصها آية في المصدر)،
-# والباقيين بياخدهم من التشغيلة اللي قبلها (reuse_run).
+# الدفعة الرابعة (20 ديسمبر): كل شيوخ رواية حفص اللي على EveryAyah ومكانوش في التطبيق.
 # يحمّل كل آيات القارئ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل ملف.
 # التطبيق بيستخدم البصمات دي عشان يتأكد إن كل ملف اتحمّل على الموبايل سليم 100%.
 name: Build audio manifests
@@ -25,8 +24,18 @@ jobs:
       max-parallel: 10
       matrix:
         include:
-          - { id: shuraim, folder: Saood_ash-Shuraym_128kbps }
-          - { id: ayyoub, folder: Muhammad_Ayyoub_128kbps }
+          - { id: akhdar, folder: Ibrahim_Akhdar_32kbps }
+          - { id: mustafa_ismail, folder: Mustafa_Ismail_48kbps }
+          - { id: muhsin_qasim, folder: Muhsin_Al_Qasim_192kbps }
+          - { id: neana, folder: Ahmed_Neana_128kbps }
+          - { id: abdulkareem, folder: Muhammad_AbdulKareem_128kbps }
+          - { id: tunaiji, folder: khalefa_al_tunaiji_64kbps }
+          - { id: mansoori, folder: Karim_Mansoori_40kbps }
+          - { id: suesy, folder: Ali_Hajjaj_AlSuesy_128kbps }
+          - { id: sahl_yassin, folder: Sahl_Yassin_128kbps }
+          - { id: alili, folder: aziz_alili_128kbps }
+          - { id: sowaid, folder: Ayman_Sowaid_64kbps }
+          - { id: parhizgar, folder: Parhizgar_48kbps }
     steps:
       - uses: actions/checkout@v4
       - name: List verses
