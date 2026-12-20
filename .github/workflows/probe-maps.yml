@@ -11,10 +11,11 @@ jobs:
       - run: |
           Q='[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:2000,30.044,31.236););out center 60;'
           for u in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
-            for try in 1 2 3; do
+            for try in 1 2; do
               out=$(curl -s -o /tmp/r.json -w '%{http_code} %{time_total}' -m 25 -A 'AlSalah-app (com.ahmedsabry.alsalah)' --data-urlencode "data=$Q" "$u" || echo "fail")
               n=$(python3 -c "import json;d=json.load(open('/tmp/r.json'));print(len(d.get('elements',[])), d.get('remark',''))" 2>/dev/null || echo "not-json")
               echo "OVERPASS $u try$try -> $out elements=$n"
+              echo "BODY $(head -c 300 /tmp/r.json | tr '\n' ' ')"
               sleep 2
             done
           done
