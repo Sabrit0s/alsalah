@@ -6,11 +6,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           Q='[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:2000,30.044,31.236););out center 60;'
           for u in https://overpass-api.de/api/interpreter https://lz4.overpass-api.de/api/interpreter https://z.overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.osm.ch/api/interpreter; do
             for i in 1 2; do
-              r=$(curl -s -o /tmp/o.json -w "%{http_code} %{time_total}" --max-time 40 -A 'AlSalah-app (com.ahmedsabry.alsalah)' --data-urlencode "data=$Q" "$u")
+              r=$(curl -m 40 -s -o /tmp/o.json -w "%{http_code} %{time_total}" --max-time 40 -A 'AlSalah-app (com.ahmedsabry.alsalah)' --data-urlencode "data=$Q" "$u")
               echo "$u try$i => $r elements=$(grep -o '"type"' /tmp/o.json | wc -l) issuer=$(echo | openssl s_client -connect $(echo $u | cut -d/ -f3):443 -servername $(echo $u | cut -d/ -f3) 2>/dev/null | openssl x509 -noout -issuer 2>/dev/null)"
             done
           done
