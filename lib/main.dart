@@ -21,6 +21,10 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.ahmedsabry.alsalah.audio',
     androidNotificationChannelName: tr('تلاوة القرآن'),
     androidNotificationOngoing: true,
+    // أيقونة التطبيق البيضا في شريط الإشعارات، ولون التطبيق في شاشة القفل.
+    androidNotificationIcon: 'drawable/ic_stat_notify',
+    notificationColor: const Color(0xFF0F3D2E),
+    preloadArtwork: true,
   );
   // الضغط على إشعار التلاوة أو ويدجت التلاوة بيفتح شاشة التلاوة.
   AudioService.notificationClicked.listen((clicked) {

@@ -104,6 +104,7 @@ flutter:
     - content/hadith/ara-qudsi.json
     - content/hadith/hadeethenc-ar.json
     - content/adhan/
+    - assets/images/recitation_art.png
   fonts:
     - family: Tajawal
       fonts:

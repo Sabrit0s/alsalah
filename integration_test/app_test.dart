@@ -1,13 +1,22 @@
 // تجربة التطبيق على موبايل حقيقي أو محاكي (مش اختبار وحدات).
 // التشغيل: flutter test integration_test
 // بتفتح كل شاشة من الرئيسية وترجع، وبتتأكد إن الإشعارات بتتجدول على الجهاز.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:alsalah/core/notifications/notification_service.dart';
+import 'package:alsalah/features/audio/data/quran_player.dart';
+import 'package:alsalah/features/audio/data/sura_stream.dart';
+import 'package:just_audio/just_audio.dart' show ProcessingState;
+import 'package:just_audio_background/just_audio_background.dart' show MediaItem;
 import 'package:alsalah/main.dart' as app;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/fixtures/tone_files.dart';
 
 Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
   // الرئيسية فيها ساعة بتتحدث كل ثانية، فمش بنستنى pumpAndSettle.
@@ -92,5 +101,39 @@ void main() {
     expect(pending.any((n) => n.payload == kPayloadMorning), isTrue);
     expect(pending.any((n) => (n.payload ?? '').startsWith(kPayloadTasbihPrefix)),
         isTrue);
+  });
+
+  testWidgets('التلاوة المتصلة: الصوت بيعدّي من ملف الآية الأولى للتانية من غير ما يقف', (tester) async {
+    final dir = await Directory.systemTemp.createTemp('tones');
+    final paths = <String>[];
+    for (final (i, b64) in [kTone1, kTone2].indexed) {
+      final f = File('${dir.path}/00100${i + 1}.mp3');
+      await f.writeAsBytes(base64Decode(b64));
+      paths.add(f.path);
+    }
+    final spans = (await scanFiles(paths)).cast<Mp3Span>();
+    final stream = SuraStream(
+      paths: paths,
+      spans: spans,
+      ayas: const [1, 2],
+      tag: MediaItem(id: 'test:1', title: 'tone'),
+    );
+    final p = QuranPlayer.instance;
+    await p.debugPlayStream(stream);
+    // بنستنى لحد ما الصوت يعدّي نص الملف التاني (لحد 15 ثانية).
+    final target = Duration(milliseconds: stream.startsMs[1] + 800);
+    var reached = false;
+    for (var i = 0; i < 150; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (p.position >= target) {
+        reached = true;
+        break;
+      }
+    }
+    expect(reached, isTrue,
+        reason: 'المكان وقف عند ${p.position}، والحالة ${p.debugProcessingState}');
+    expect(p.debugProcessingState, isNot(ProcessingState.idle));
+    await p.stop();
+    await dir.delete(recursive: true);
   });
 }
