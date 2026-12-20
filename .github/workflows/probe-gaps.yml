@@ -1,0 +1,23 @@
+name: Probe ayah gaps
+on:
+  push:
+    branches: [probe/ayah-gaps]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash {0}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          for r in Yasser_Ad-Dussary_128kbps Alafasy_64kbps Husary_64kbps Maher_AlMuaiqly_64kbps Abdurrahmaan_As-Sudais_64kbps Minshawy_Mujawwad_64kbps; do
+            for a in 002001 002002 002003 002255 067001 067002; do
+              curl -s -m 30 -A 'AlSalah-app-probe' -o /tmp/a.mp3 "https://everyayah.com/data/$r/$a.mp3"
+              dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/a.mp3)
+              # بداية الصوت ونهايته (أول وآخر نقطة فوق -40dB)
+              lead=$(ffmpeg -hide_banner -i /tmp/a.mp3 -af silencedetect=noise=-40dB:d=0.05 -f null - 2>&1 | grep -m1 -oP 'silence_end: \K[0-9.]+' )
+              trail=$(ffmpeg -hide_banner -i /tmp/a.mp3 -af silencedetect=noise=-40dB:d=0.05 -f null - 2>&1 | grep -oP 'silence_start: \K[0-9.]+' | tail -1)
+              enc=$(ffprobe -v error -show_entries stream=codec_name,sample_rate:stream_tags=encoder -of csv=p=0 /tmp/a.mp3)
+              lame=$(head -c 400 /tmp/a.mp3 | grep -c -a 'Xing\|Info\|LAME')
+              echo "R $r $a dur=$dur lead_end=$lead trail_start=$trail enc=$enc xing=$lame"
+            done
+          done
