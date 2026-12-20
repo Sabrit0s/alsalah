@@ -1,0 +1,43 @@
+# بيطلّع مساجد مصر من بيانات OpenStreetMap (Geofabrik) لملف جوه التطبيق،
+# علشان "أقرب مسجد" يشتغل أوفلاين. بيتحدّث كل شهر على فرع جديد (feature/**)
+# فبناء GitHub بيجرّبه قبل ما يندمج.
+name: Fetch mosques (Egypt, OpenStreetMap)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mosques-offline]
+    paths: [".github/workflows/fetch-mosques.yml", "tool/build_mosques.py"]
+  schedule:
+    - cron: "0 3 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract mosques
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -sSfL -o /tmp/egypt.osm.pbf https://download.geofabrik.de/africa/egypt-latest.osm.pbf
+          ls -la /tmp/egypt.osm.pbf
+          DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/egypt.osm.pbf | cut -c1-10 || true)
+          osmium tags-filter /tmp/egypt.osm.pbf nwr/amenity=place_of_worship -o /tmp/pow.osm.pbf
+          osmium export /tmp/pow.osm.pbf -f geojsonseq -o /tmp/pow.geojsonseq --overwrite
+          python3 tool/build_mosques.py /tmp/pow.geojsonseq content/mosques/egypt.json "$DATE"
+          ls -la content/mosques/egypt.json
+          gzip -c content/mosques/egypt.json | wc -c
+      - name: Commit
+        run: |
+          git config user.name "Ahmed Sabry"
+          git config user.email "Sabrit0s@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            git checkout -b "feature/mosques-update-$(date +%Y%m)"
+          fi
+          git add content/mosques/egypt.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Update Egypt mosques from OpenStreetMap (ODbL)"
+          git push -u origin HEAD
