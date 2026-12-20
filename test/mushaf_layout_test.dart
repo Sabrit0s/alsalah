@@ -17,6 +17,21 @@ void main() {
     File('content/quran/mushaf_layout.json').readAsStringSync(),
   );
 
+  test('صفحة كل آية (عشان المصحف يقلب مع التلاوة)', () {
+    expect(layout.pageOfAya(1, 1), 1);
+    expect(layout.pageOfAya(2, 1), 2);
+    expect(layout.pageOfAya(2, 6), 3);
+    expect(layout.pageOfAya(114, 6), 604);
+    for (var s = 1; s <= 114; s++) {
+      for (var a = 1; a <= data.sura(s).ayaCount; a++) {
+        final p = layout.pageOfAya(s, a);
+        expect(p, isNotNull, reason: '$s:$a');
+        final words = layout.pages[p! - 1].expand((l) => l).whereType<WordToken>();
+        expect(words.any((w) => w.sura == s && w.aya == a), isTrue);
+      }
+    }
+  });
+
   test('604 صفحة: 15 سطر، وأول صفحتين 8', () {
     expect(layout.pages.length, 604);
     expect(layout.pages[0].length, 8);

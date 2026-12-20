@@ -49,6 +49,24 @@ class MushafLayout {
 
   static MushafLayout? _cached;
 
+  Map<int, int>? _ayaPage;
+
+  /// الصفحة اللي فيها أول كلمة من الآية (عشان المصحف يقلب مع التلاوة).
+  int? pageOfAya(int sura, int aya) {
+    final index = _ayaPage ??= () {
+      final m = <int, int>{};
+      for (var p = 0; p < pages.length; p++) {
+        for (final line in pages[p]) {
+          for (final t in line) {
+            if (t is WordToken) m.putIfAbsent(t.sura * 1000 + t.aya, () => p + 1);
+          }
+        }
+      }
+      return m;
+    }();
+    return index[sura * 1000 + aya];
+  }
+
   static MushafToken _parse(String t) {
     if (t == 'b') return const BasmalaToken();
     if (t.startsWith('h')) return SuraHeaderToken(int.parse(t.substring(1)));

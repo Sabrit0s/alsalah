@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../audio/data/quran_player.dart';
+import '../../audio/presentation/listen_flow.dart';
+import '../../audio/presentation/player_bar.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/mushaf_layout.dart';
 import '../data/quran_repository.dart';
@@ -42,10 +45,13 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
     initialPage: _page - 1,
   );
   MushafLayout? _layout;
+  final _player = QuranPlayer.instance;
+  (int, int)? _lastPlayed;
 
   @override
   void initState() {
     super.initState();
+    _player.addListener(_onPlayer);
     MushafLayout.load().then((l) {
       if (mounted) setState(() => _layout = l);
     });
@@ -53,8 +59,38 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
 
   @override
   void dispose() {
+    _player.removeListener(_onPlayer);
     _controller.dispose();
     super.dispose();
+  }
+
+  /// الآية اللي بتتقري دلوقتي (لو فيه تلاوة شغالة).
+  (int, int)? get _playing {
+    final s = _player.sura, a = _player.currentAya;
+    return s == null || a == null ? null : (s, a);
+  }
+
+  /// المصحف بيقلب لوحده للصفحة اللي فيها الآية اللي بتتقري.
+  void _onPlayer() {
+    if (!mounted) return;
+    final now = _playing;
+    if (now != null && now != _lastPlayed) {
+      _lastPlayed = now;
+      final page = _layout?.pageOfAya(now.$1, now.$2);
+      if (page != null && page != _page && _controller.hasClients) {
+        _controller.animateToPage(
+          page - 1,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeInOut,
+        );
+      }
+    }
+    setState(() {});
+  }
+
+  /// تشغيل التلاوة من آية معيّنة (بالقارئ اللي في الإعدادات).
+  void _listenFrom(int sura, int aya) {
+    listenToSura(context, sura: widget.data.sura(sura), fromAya: aya);
   }
 
   /// أول آية في الصفحة حسب سطور المصحف المطبوع.
@@ -120,6 +156,14 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
         title: Text('سورة ${data.sura(firstSura).name}'),
         actions: [
           IconButton(
+            tooltip: 'استمع من أول الصفحة',
+            icon: const Icon(Icons.play_circle_outline),
+            onPressed: () {
+              final w = _firstWord(_page);
+              if (w != null) _listenFrom(w.sura, w.aya);
+            },
+          ),
+          IconButton(
             tooltip: 'روح لصفحة',
             icon: const Icon(Icons.find_in_page_outlined),
             onPressed: _goTo,
@@ -127,7 +171,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
         ],
       ),
       bottomNavigationBar: mark == null
-          ? null
+          ? const PlayerBar()
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -159,8 +203,13 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
               controller: _controller,
               itemCount: layout.pages.length,
               onPageChanged: _onPage,
-              itemBuilder: (context, i) =>
-                  _MushafPage(data: data, layout: layout, page: i + 1),
+              itemBuilder: (context, i) => _MushafPage(
+                data: data,
+                layout: layout,
+                page: i + 1,
+                playing: _playing,
+                onListen: _listenFrom,
+              ),
             ),
     );
   }
@@ -171,10 +220,16 @@ class _MushafPage extends StatelessWidget {
     required this.data,
     required this.layout,
     required this.page,
+    required this.playing,
+    required this.onListen,
   });
   final QuranData data;
   final MushafLayout layout;
   final int page;
+
+  /// (سورة، آية) اللي بتتقري دلوقتي.
+  final (int, int)? playing;
+  final void Function(int sura, int aya) onListen;
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +280,8 @@ class _MushafPage extends StatelessWidget {
                         width: maxWidth,
                         fontSize: fontSize,
                         centered: centered,
+                        playing: playing,
+                        onListen: onListen,
                       ),
                     ),
                   const SizedBox(height: 4),
@@ -252,6 +309,8 @@ class _MushafLine extends StatelessWidget {
     required this.width,
     required this.fontSize,
     required this.centered,
+    required this.playing,
+    required this.onListen,
   });
 
   final QuranData data;
@@ -259,6 +318,8 @@ class _MushafLine extends StatelessWidget {
   final double width;
   final double fontSize;
   final bool centered;
+  final (int, int)? playing;
+  final void Function(int sura, int aya) onListen;
 
   void _tafsir(BuildContext context, int sura, int aya) => showTafsirSheet(
     context,
@@ -343,13 +404,19 @@ class _MushafLine extends StatelessWidget {
     final w = natural(size);
     if (w > width) size = size * width / w * 0.98;
 
+    // الآية اللي بتتقري بتنوّر (خلفية دهبي خفيفة على كلماتها ورقمها).
+    final glow = AppColors.gold.withValues(alpha: 0.28);
     final children = [
       for (final p in pieces)
         GestureDetector(
           onTap: p.$3 == null ? null : () => _tafsir(context, p.$3!, p.$4!),
+          onLongPress: p.$3 == null ? null : () => onListen(p.$3!, p.$4!),
           child: Text(
             p.$1,
-            style: p.$2.copyWith(fontSize: size),
+            style: p.$2.copyWith(
+              fontSize: size,
+              backgroundColor: p.$3 != null && playing == (p.$3!, p.$4!) ? glow : null,
+            ),
             maxLines: 1,
             softWrap: false,
           ),
