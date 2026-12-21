@@ -1,4 +1,4 @@
-# مؤقت: مصادر دراسة الآية (معاني الكلمات، الإعراب، أسباب النزول، المتشابهات).
+# مؤقت: قوايم QUL (أسماء الموارد وروابط التحميل).
 name: Probe sources
 on:
   push:
@@ -10,10 +10,26 @@ jobs:
     steps:
       - run: |
           A='-sSL -m 60 -A AlSalah-App'
-          echo "== QUL"; curl $A https://qul.tarteel.ai/resources | grep -oE 'href="/resources/[a-z_-]+"' | sort -u | head -40
-          for k in tafsir translation mutashabihat similar-ayah ayah-theme surah-info word-translation morphology; do echo "== qul $k"; curl $A "https://qul.tarteel.ai/resources/$k" | sed 's/<[^>]*>/\n/g' | grep -v '^\s*$' | grep -iE "arab|عرب|ميسر|مختصر|غريب|سراج|نزول|إعراب|اعراب|mutash|similar|license|cc|word" | head -25; done
-          echo "== waqar"; curl $A https://api.github.com/repos/Waqar144/Quran_Mutashabihat_Data | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('description'),d.get('license'),d.get('size'))"
-          curl $A https://raw.githubusercontent.com/Waqar144/Quran_Mutashabihat_Data/master/README.md | head -40
-          echo "== corpus"; curl $A -o /dev/null -w "%{http_code}\n" https://corpus.quran.com/
-          echo "== quran.com chapter info ar"; curl $A "https://api.quran.com/api/v4/chapters/2/info?language=ar" | head -c 600; echo
-          echo "== quran.com word translations ar"; curl $A "https://api.quran.com/api/v4/resources/translations" | python3 -c "import json,sys;[print(t['id'],t['name'],t['language_name']) for t in json.load(sys.stdin)['translations'] if 'word' in t['name'].lower()]"
+          for k in tafsir translation mutashabihat similar-ayah morphology; do
+            echo "== $k"
+            curl $A "https://qul.tarteel.ai/resources/$k" > /tmp/p.html
+            python3 - <<'PY'
+          import re, json, html
+          s = open('/tmp/p.html', encoding='utf-8').read()
+          m = re.search(r'data-page="([^"]+)"', s)
+          if not m:
+              print('no data-page'); raise SystemExit
+          d = json.loads(html.unescape(m.group(1)))
+          def walk(x, depth=0):
+              if isinstance(x, dict):
+                  keys = set(x)
+                  if {'name'} <= keys and ({'url'} & keys or {'href'} & keys or {'id'} & keys):
+                      print(' |', x.get('id'), '|', x.get('name'), '|', x.get('language') or x.get('language_name'), '|', x.get('url') or x.get('href'), '|', x.get('records_count') or '')
+                  for v in x.values(): walk(v, depth+1)
+              elif isinstance(x, list):
+                  for v in x: walk(v, depth+1)
+          walk(d.get('props', {}))
+          PY
+          done
+          echo "== detail sample"
+          curl $A "https://qul.tarteel.ai/resources/mutashabihat/73" | grep -oE '(download|login|sign_in|users/sign)[^"]{0,80}' | sort -u | head
