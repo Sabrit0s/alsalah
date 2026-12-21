@@ -1,0 +1,25 @@
+# بيبني ألوان التجويد على نص Tanzil (content/quran/tajweed.json).
+name: Build tajweed
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/gaps]
+    paths: [".github/workflows/build-tajweed.yml", "tool/build_tajweed.py"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tool/build_tajweed.py content/quran/quran-uthmani.txt content/quran/tajweed.json
+      - run: ls -la content/quran/tajweed.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/quran/tajweed.json
+          git diff --cached --quiet && exit 0
+          git commit -m "content: tajweed colors mapped onto the Tanzil text"
+          git pull --rebase
+          git push
