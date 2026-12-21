@@ -1,0 +1,113 @@
+# شيوخ mp3quran.net: الملف سورة كاملة (مش آية بآية).
+# بيحمّل الـ 114 سورة لكل شيخ مرة واحدة على سيرفر GitHub، ويسجّل حجم وبصمة SHA-256 لكل سورة.
+# التطبيق بيستخدم البصمات دي عشان يتأكد إن كل سورة اتحمّلت على الموبايل سليمة.
+name: Build surah manifests (mp3quran)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { id: mustafa_ismail, slug: mustafa-ismail/r1 }
+          - { id: muhaisni, slug: muhammad-muhaisni/r1 }
+          - { id: luhaidan, slug: muhammad-luhaidan/r1 }
+          - { id: kalbani, slug: adel-kalbani/r1 }
+          - { id: khalid_jalil, slug: khalid-jalil/r1 }
+          - { id: abkar, slug: idrees-abkar/r1 }
+          - { id: baleela, slug: bandar-baleela/r1 }
+          - { id: thubaiti, slug: abdulbari-thubaiti/r1 }
+          - { id: khayyat, slug: abdullah-khayyat/r1 }
+          - { id: haneef, slug: abdulwadood-haneef/r1 }
+          - { id: rashad_shareef, slug: muhammad-shareef/r1 }
+    steps:
+      - name: Download and hash
+        env:
+          ID: ${{ matrix.id }}
+          SLUG: ${{ matrix.slug }}
+        run: |
+          mkdir -p /tmp/a out
+          base="https://cdn.mp3quran.net/audio/$SLUG/"
+          fetch() {
+            for try in 1 2 3 4 5; do
+              if curl -fsSL --max-time 600 -A "AlSalah-App (open source)" -o "/tmp/a/$1.mp3" "$2$1.mp3"; then
+                return 0
+              fi
+              sleep $((try * 5))
+            done
+            echo "MISSING $1"
+          }
+          export -f fetch
+          seq -f "%03g" 1 114 | xargs -P 4 -I{} bash -c "fetch {} $base"
+          du -sh /tmp/a
+          BASE="$base" python3 - <<'PY'
+          import hashlib, json, os
+          ident, base = os.environ['ID'], os.environ['BASE']
+          files, missing, total = {}, [], 0
+          for s in range(1, 115):
+              k = f'{s:03d}'
+              p = f'/tmp/a/{k}.mp3'
+              if not os.path.exists(p) or os.path.getsize(p) < 10000:
+                  missing.append(k); continue
+              data = open(p, 'rb').read()
+              if data[:3] != b'ID3' and data[:2] not in (b'\xff\xfb', b'\xff\xf3', b'\xff\xf2'):
+                  missing.append(k); continue
+              total += len(data)
+              files[k] = [len(data), hashlib.sha256(data).hexdigest()]
+          out = {
+              "id": ident,
+              "type": "surah",
+              "source": "mp3quran.net",
+              "base_url": base,
+              "total_bytes": total,
+              "missing": missing,
+              "files": files,
+          }
+          json.dump(out, open(f'out/{ident}.json', 'w'), separators=(',', ':'))
+          print(ident, 'surahs:', len(files), 'missing:', missing, 'MB:', total // 1048576)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surah-manifest-${{ matrix.id }}
+          path: out/${{ matrix.id }}.json
+
+  commit:
+    needs: manifest
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/m
+          pattern: surah-manifest-*
+          merge-multiple: true
+      - name: Commit manifests
+        run: |
+          mkdir -p content/audio
+          # بندخّل بس الشيوخ اللي الـ 114 سورة بتوعهم كاملين.
+          python3 - <<'PY'
+          import json, glob, shutil, os
+          for f in sorted(glob.glob('/tmp/m/*.json')):
+              m = json.load(open(f))
+              ok = len(m['files']) == 114 and not m['missing']
+              print(('OK   ' if ok else 'SKIP ') + m['id'], len(m['files']), m['missing'], m['total_bytes'] // 1048576, 'MB')
+              if ok:
+                  shutil.copy(f, 'content/audio/' + os.path.basename(f))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "content: surah manifests (size + SHA-256 per surah) from mp3quran"
+          git pull --rebase
+          git push
