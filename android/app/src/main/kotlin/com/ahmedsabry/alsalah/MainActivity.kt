@@ -15,6 +15,22 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alsalah/adhan")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "scheduleAll" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val items = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()
+                        AdhanAlarms.scheduleAll(this, items)
+                        result.success(items.size)
+                    }
+                    "stop" -> {
+                        startService(Intent(this, AdhanService::class.java).setAction(AdhanService.ACTION_STOP))
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alsalah/video")
             .setMethodCallHandler { call, result ->
                 if (call.method != "makeAyahVideo") {

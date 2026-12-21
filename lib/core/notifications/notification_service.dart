@@ -1,6 +1,8 @@
 import 'package:adhan/adhan.dart' show Prayer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import 'adhan_player.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/adhkar/domain/short_dhikr.dart';
@@ -41,6 +43,9 @@ const String kPayloadFasting = 'fasting';
 
 /// أقصى عدد لتذكير الحديث في اليوم (الـ ids من 94 لـ 97).
 const int kMaxHadithTimes = 4;
+
+/// الأذان الكامل (أندرويد) بيتسجّل كام يوم قدام.
+const int kFullAdhanDays = 30;
 
 /// كل الإشعارات محلية (من الموبايل نفسه)، بدون أي سيرفر.
 ///
@@ -180,12 +185,43 @@ class NotificationService {
 
     final essential = <_Planned>[];
     final optional = <_Planned>[];
+    final fullAdhanAlarms = <AdhanAlarm>[];
 
     if (s.hasLocation) {
       final service = PrayerTimesService(s.latitude!, s.longitude!);
       final adhanSound = await AdhanSoundsRepository.byId(s.adhanSound);
       final adhanDetails = adhanNotificationDetails(adhanSound);
       final fajrDetails = adhanNotificationDetails(adhanSound, fajr: true);
+      // تسجيلات الأذان على أندرويد بتشتغل كاملة من خدمة أندرويد (مش صوت إشعار).
+      final fullAdhan = AdhanPlayer.supported &&
+          adhanSound.kind == AdhanSoundKind.recording &&
+          adhanSound.file != null;
+      // الأذان الكامل بيتسجّل في أندرويد 30 يوم قدام، فبيفضل شغال حتى لو
+      // التطبيق ما اتفتحش فترة طويلة.
+      if (fullAdhan && s.prayerAlerts) {
+        for (var day = 0; day < kFullAdhanDays; day++) {
+          final times = service.timesFor(today.add(Duration(days: day)));
+          var i = 0;
+          for (final prayer in PrayerTimesService.obligatory) {
+            final t = times.timeForPrayer(prayer)!;
+            final name = prayerNameAr(prayer);
+            if (t.isAfter(now)) {
+              fullAdhanAlarms.add(AdhanAlarm(
+                id: day * 10 + i,
+                at: t,
+                title: trf('حان الآن موعد أذان {0}', [name]),
+                body: trf('{0}حيّ على الصلاة 🕌', [p.vocative]),
+                file: prayer == Prayer.fajr
+                    ? (adhanSound.fajrFile ?? adhanSound.file!)
+                    : adhanSound.file!,
+                stopLabel: tr('إيقاف الأذان'),
+                hint: tr('دوسة على زرار الصوت توقف الأذان'),
+              ));
+            }
+            i++;
+          }
+        }
+      }
       for (var day = 0; day < daysAhead; day++) {
         final date = today.add(Duration(days: day));
         final times = service.timesFor(date);
@@ -207,13 +243,15 @@ class NotificationService {
                 details: _prayerDetails,
               ));
             }
-            essential.add(_Planned(
-              id: base + i * 2 + 1,
-              at: t,
-              title: trf('حان الآن موعد أذان {0}', [name]),
-              body: trf('{0}حيّ على الصلاة 🕌', [p.vocative]),
-              details: prayer == Prayer.fajr ? fajrDetails : adhanDetails,
-            ));
+            if (!fullAdhan) {
+              essential.add(_Planned(
+                id: base + i * 2 + 1,
+                at: t,
+                title: trf('حان الآن موعد أذان {0}', [name]),
+                body: trf('{0}حيّ على الصلاة 🕌', [p.vocative]),
+                details: prayer == Prayer.fajr ? fajrDetails : adhanDetails,
+              ));
+            }
             i++;
           }
         }
@@ -327,6 +365,9 @@ class NotificationService {
     if (s.ayahReminderMinutes > 0) {
       optional.addAll(await _ayahReminders(now, today, s.ayahReminderMinutes));
     }
+
+    // بيلغي المواعيد القديمة دايمًا (حتى لو الأذان اتقفل أو الصوت اتغيّر).
+    await AdhanPlayer.scheduleAll(fullAdhanAlarms);
 
     final chosen = fitBudget<_Planned>(
       essential: [

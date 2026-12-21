@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:alsalah/core/notifications/adhan_player.dart';
 import 'package:alsalah/core/notifications/notification_service.dart';
 import 'package:alsalah/core/share/share_video.dart';
 import 'package:alsalah/features/audio/data/quran_player.dart';
@@ -220,6 +221,33 @@ void main() {
     // ملف MP4: فيه "ftyp" في أوله.
     expect(String.fromCharCodes(bytes.sublist(4, 8)), 'ftyp');
     await dir.delete(recursive: true);
+  });
+
+  testWidgets('الأذان الكامل: بيشتغل في ميعاده وإشعاره عليه زرار الإيقاف', (tester) async {
+    await NotificationService.instance.init();
+    await AdhanPlayer.scheduleAll([
+      AdhanAlarm(
+        id: 999,
+        at: DateTime.now().add(const Duration(seconds: 3)),
+        title: 'اختبار الأذان',
+        body: 'test',
+        file: 'adhan_haram_1',
+        stopLabel: 'إيقاف الأذان',
+        hint: 'hint',
+      ),
+    ]);
+    final plugin = FlutterLocalNotificationsPlugin()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    var found = <ActiveNotification>[];
+    for (var i = 0; i < 60 && found.isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      final all = await plugin?.getActiveNotifications() ?? const <ActiveNotification>[];
+      found = [for (final n in all) if (n.channelId == 'adhan_player') n];
+    }
+    expect(found, isNotEmpty, reason: 'إشعار الأذان الكامل ما ظهرش');
+    expect(found.first.title, 'اختبار الأذان');
+    await AdhanPlayer.stop();
+    await AdhanPlayer.scheduleAll(const []);
   });
 
   testWidgets('إشعار التلاوة بيظهر في لوحة الإشعارات وعليه اسم السورة', (tester) async {

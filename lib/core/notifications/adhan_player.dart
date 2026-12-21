@@ -1,0 +1,63 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+/// الأذان الكامل على أندرويد: بيتشغّل كامل لحد آخره زي المنبّه، ويقف بدوسة
+/// على زرار الصوت (حتى والشاشة مقفولة) أو بزرار "إيقاف الأذان" في الإشعار.
+/// المواعيد بتتسجّل في أندرويد نفسه (AlarmManager) وبترجع بعد إعادة التشغيل.
+class AdhanPlayer {
+  AdhanPlayer._();
+
+  static const _ch = MethodChannel('alsalah/adhan');
+
+  static bool get supported => defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<void> scheduleAll(List<AdhanAlarm> alarms) async {
+    if (!supported) return;
+    try {
+      await _ch.invokeMethod<int>('scheduleAll', {
+        'items': [for (final a in alarms) a.toMap()],
+      });
+    } catch (e) {
+      debugPrint('Failed to schedule full adhan: $e');
+    }
+  }
+
+  static Future<void> stop() async {
+    if (!supported) return;
+    try {
+      await _ch.invokeMethod<void>('stop');
+    } catch (_) {}
+  }
+}
+
+class AdhanAlarm {
+  const AdhanAlarm({
+    required this.id,
+    required this.at,
+    required this.title,
+    required this.body,
+    required this.file,
+    required this.stopLabel,
+    required this.hint,
+  });
+
+  final int id;
+  final DateTime at;
+  final String title;
+  final String body;
+
+  /// ملف الأذان في res/raw من غير امتداد.
+  final String file;
+  final String stopLabel;
+  final String hint;
+
+  Map<String, Object> toMap() => {
+        'id': id,
+        'at': at.millisecondsSinceEpoch,
+        'title': title,
+        'body': body,
+        'file': file,
+        'stop': stopLabel,
+        'hint': hint,
+      };
+}

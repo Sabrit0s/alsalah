@@ -749,6 +749,9 @@ const Map<String, String> kEn = {
   'بنحمّل سورة {0} بصوت {1}. جرّب تاني لما تخلص.': 'Downloading surah {0} recited by {1}. Try again when it finishes.',
   '[سورة {0}: {1}] بصوت {2}': '[Surah {0}: {1}] recited by {2}',
   'سورة {0} — آية {1} — {2}': 'Surah {0} — ayah {1} — {2}',
+  // الأذان الكامل
+  'إيقاف الأذان': 'Stop adhan',
+  'دوسة على زرار الصوت توقف الأذان': 'Press a volume button to stop the adhan',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

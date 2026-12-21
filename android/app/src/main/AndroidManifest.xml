@@ -54,6 +54,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- الأذان الكامل: بيشتغل وقت الصلاة ويقف بزرار الصوت أو زرار الإيقاف. -->
+        <service android:name=".AdhanService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false" />
+        <receiver android:name=".AdhanReceiver" android:exported="false" />
+        <receiver android:name=".AdhanBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <service android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true" tools:ignore="Instantiatable">
