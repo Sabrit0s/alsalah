@@ -94,7 +94,7 @@ def main():
         for op, i1, i2, j1, j2 in sm.get_opcodes():
             if op != "equal":
                 diff = set(plain[i1:i2]) | set(mine[j1:j2])
-                basmala = op == "insert" and i1 == 0 and mine[j1:j2] == BASMALA
+                basmala = op == "insert" and i1 == 0 and mine[j1:j2].strip() == BASMALA.strip()
                 if not basmala and not diff <= SOFT:
                     bad.append((key, plain[i1:i2], mine[j1:j2]))
                 kinds[(plain[i1:i2], mine[j1:j2])] += 1
@@ -117,7 +117,7 @@ def main():
         result[key] = out
     print("rules", rules)
     print("diff kinds", kinds.most_common(25))
-    print("lost spans", lost, "bad diffs", len(bad), bad[:20])
+    print("lost spans", lost, "bad diffs", len(bad), [(k, a, b) for k, a, b in bad if not b.startswith("بِسْمِ")][:30], [repr(b) for k, a, b in bad[:2]])
     if bad:
         raise SystemExit("text differs beyond pause marks and hamza forms")
     json.dump({"source": "quran.com text_uthmani_tajweed", "rules": rules, "ayat": result},
