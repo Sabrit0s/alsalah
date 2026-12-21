@@ -1,4 +1,4 @@
-# مؤقت: هل موارد QUL متاحة من quran.com API من غير تسجيل دخول؟
+# مؤقت: نص ورش وقالون من مجمع الملك فهد.
 name: Probe sources
 on:
   push:
@@ -9,14 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          A='-sSL -m 60 -A AlSalah-App -H Accept:application/json'
-          for id in 250 519 520 515 489 493; do
-            echo "== $id"; curl $A "https://api.quran.com/api/v4/tafsirs/$id/by_ayah/2:19" | head -c 700; echo
+          A='-sSL -m 90 -A Mozilla/5.0'
+          for u in https://qurancomplex.gov.sa/techquran/dev/ https://qurancomplex.gov.sa/en/techquran/dev/ https://fonts.qurancomplex.gov.sa/ ; do
+            echo "== $u"; curl $A -o /tmp/p -w "%{http_code} %{url_effective}\n" "$u"; grep -oiE 'href="[^"]*(warsh|qalon|qaloon|qalun|ورش|قالون|zip|ttf)[^"]*"' /tmp/p | sort -u | head -40
           done
-          echo "== qul tafsir full list"
-          curl -sSL -m 60 -A AlSalah-App "https://qul.tarteel.ai/resources/tafsir?page=2" -o /tmp/p2.html
-          curl -sSL -m 60 -A AlSalah-App "https://qul.tarteel.ai/resources/tafsir" -o /tmp/p1.html
-          cat /tmp/p1.html /tmp/p2.html | grep -oiE '"name":"[^"]*(nuzul|nozool|asbab|wahidi|i.rab|gharib|siraj|seraj)[^"]*"' | sort -u
-          grep -oE '"(total|pages|last_page|total_pages|per_page|count)":[0-9]+' /tmp/p1.html | sort -u | head
-          echo "== qul api"
-          for u in "https://qul.tarteel.ai/api/v1/resources" "https://qul.tarteel.ai/resources/tafsir/250.json" "https://qul.tarteel.ai/resources/download/121"; do echo "-- $u"; curl -sSL -m 60 -A AlSalah-App -o /tmp/x -w "%{http_code} %{content_type} %{url_effective}\n" "$u"; head -c 200 /tmp/x; echo; done
