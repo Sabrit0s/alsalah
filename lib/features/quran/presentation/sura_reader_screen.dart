@@ -9,6 +9,9 @@ import '../../audio/data/quran_player.dart';
 import '../../audio/presentation/listen_flow.dart';
 import '../../audio/presentation/player_bar.dart';
 import '../../../core/share/share_image.dart';
+import '../../../core/share/share_video.dart';
+import '../../audio/data/audio_repository.dart';
+import '../../audio/data/download_manager.dart';
 import '../../hifz/presentation/hifz_screen.dart';
 import '../../tafsir/data/tafsir_repository.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
@@ -242,6 +245,15 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
                 );
               },
             ),
+            if (AyahVideo.supported)
+              ListTile(
+                leading: const Icon(Icons.movie_outlined),
+                title: Text(tr('شارك الآية فيديو بصوت الشيخ')),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _shareVideo(aya, text, suraName);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.copy),
               title: Text(tr('نسخ الآية')),
@@ -257,6 +269,39 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// فيديو الآية: لازم ملف الآية يكون متحمّل بصوت الشيخ المختار.
+  Future<void> _shareVideo(int aya, String text, String suraName) async {
+    final reciter = await AudioRepository.reciter(_s.reciterId);
+    if (reciter.perSurah) {
+      _toast(trf('تلاوة {0} ملف واحد لكل سورة. اختار شيخ تاني من الاستماع علشان فيديو الآية.', [reciter.name]));
+      return;
+    }
+    final m = await AudioRepository.manifest(reciter.id);
+    if (!await AudioRepository.isReady(m, _sura, aya)) {
+      final sura = widget.data.sura(_sura);
+      try {
+        await DownloadManager.instance.downloadSura(reciter.id, _sura, sura.ayaCount, sura.name);
+        _toast(trf('بنحمّل سورة {0} بصوت {1}. جرّب تاني لما تخلص.', [sura.name, reciter.name]));
+      } on DownloadException catch (e) {
+        _toast(e.message);
+      }
+      return;
+    }
+    final f = await AudioRepository.fileFor(reciter.id, _sura, aya);
+    if (!mounted) return;
+    await showShareVideoDialog(
+      context,
+      fileName: 'ayah-$_sura-$aya',
+      audioPaths: [f.path],
+      text: trf('[سورة {0}: {1}] بصوت {2}', [suraName, toArabicDigits(aya), reciter.name]),
+      card: AyahShareCard(
+        text: text,
+        aya: aya,
+        reference: trf('سورة {0} — آية {1} — {2}', [suraName, toArabicDigits(aya), reciter.name]),
       ),
     );
   }

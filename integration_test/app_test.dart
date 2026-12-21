@@ -3,8 +3,10 @@
 // بتفتح كل شاشة من الرئيسية وترجع، وبتتأكد إن الإشعارات بتتجدول على الجهاز.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:alsalah/core/notifications/notification_service.dart';
+import 'package:alsalah/core/share/share_video.dart';
 import 'package:alsalah/features/audio/data/quran_player.dart';
 import 'package:alsalah/features/audio/data/sura_stream.dart';
 import 'package:just_audio/just_audio.dart' show ProcessingState;
@@ -185,6 +187,38 @@ void main() {
     expect(reached, isTrue,
         reason: 'المكان وقف عند ${p.position}، والحالة ${p.debugProcessingState}');
     await p.stop();
+    await dir.delete(recursive: true);
+  });
+
+  testWidgets('فيديو الآية: صورة ثابتة وصوت الشيخ في ملف MP4', (tester) async {
+    final dir = await Directory.systemTemp.createTemp('video');
+    final audios = <String>[];
+    for (final (i, b64) in [kTone1, kTone2].indexed) {
+      final f = File('${dir.path}/00100${i + 1}.mp3');
+      await f.writeAsBytes(base64Decode(b64));
+      audios.add(f.path);
+    }
+    // صورة 360×360 لونها أخضر.
+    final rec = ui.PictureRecorder();
+    ui.Canvas(rec).drawRect(
+      const ui.Rect.fromLTWH(0, 0, 360, 360),
+      ui.Paint()..color = const ui.Color(0xFF0F3D2E),
+    );
+    final img = await rec.endRecording().toImage(360, 360);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    final imagePath = '${dir.path}/card.png';
+    await File(imagePath).writeAsBytes(png!.buffer.asUint8List());
+    final out = await AyahVideo.make(
+      imagePath: imagePath,
+      audioPaths: audios,
+      outPath: '${dir.path}/ayah.mp4',
+    );
+    final f = File(out);
+    expect(await f.exists(), isTrue);
+    final bytes = await f.readAsBytes();
+    expect(bytes.length, greaterThan(2000));
+    // ملف MP4: فيه "ftyp" في أوله.
+    expect(String.fromCharCodes(bytes.sublist(4, 8)), 'ftyp');
     await dir.delete(recursive: true);
   });
 

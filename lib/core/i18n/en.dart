@@ -740,6 +740,15 @@ const Map<String, String> kEn = {
   'ابن جرير الطبري': 'Ibn Jarir al-Tabari',
   'الحسين بن مسعود البغوي': 'Al-Husayn al-Baghawi',
   'أبو عبد الله القرطبي': 'Abu Abdullah al-Qurtubi',
+  // فيديو الآية
+  'بنعمل الفيديو على موبايلك...': 'Making the video on your phone...',
+  'اعمل الفيديو وشاركه': 'Make and share the video',
+  'معرفناش نعمل الفيديو. جرّب تاني، أو شارك الآية كصورة.': 'Couldn\'t make the video. Try again, or share the ayah as an image.',
+  'شارك الآية فيديو بصوت الشيخ': 'Share the ayah as a video with recitation',
+  'تلاوة {0} ملف واحد لكل سورة. اختار شيخ تاني من الاستماع علشان فيديو الآية.': '{0}\'s recitation is one file per surah. Pick another reciter in Listen to make an ayah video.',
+  'بنحمّل سورة {0} بصوت {1}. جرّب تاني لما تخلص.': 'Downloading surah {0} recited by {1}. Try again when it finishes.',
+  '[سورة {0}: {1}] بصوت {2}': '[Surah {0}: {1}] recited by {2}',
+  'سورة {0} — آية {1} — {2}': 'Surah {0} — ayah {1} — {2}',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

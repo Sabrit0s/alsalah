@@ -15,6 +15,25 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alsalah/video")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "makeAyahVideo") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val image = call.argument<String>("image")!!
+                val audios = call.argument<List<String>>("audios")!!
+                val out = call.argument<String>("out")!!
+                // التحويل بياخد ثواني، فبيتعمل بره الـ UI thread.
+                Thread {
+                    try {
+                        AyahVideoMaker.make(image, audios, out)
+                        runOnUiThread { result.success(out) }
+                    } catch (e: Throwable) {
+                        runOnUiThread { result.error("video", e.message, null) }
+                    }
+                }.start()
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alsalah/power")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
