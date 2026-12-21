@@ -1,0 +1,29 @@
+# بيعرض شيوخ mp3quran.net اللي عندهم المصحف كامل (114 سورة) برواية حفص.
+name: Probe mp3quran
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mp3quran]
+    paths: [".github/workflows/probe-mp3quran.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/reciters?language=ar" -o /tmp/ar.json
+          curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/reciters?language=eng" -o /tmp/en.json
+          curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/riwayat?language=ar" -o /tmp/riwayat.json || true
+          python3 - <<'PY'
+          import json
+          ar = json.load(open('/tmp/ar.json'))['reciters']
+          en = {r['id']: r['name'] for r in json.load(open('/tmp/en.json'))['reciters']}
+          print("TOTAL", len(ar))
+          try:
+              print("RIWAYAT", json.dumps(json.load(open('/tmp/riwayat.json')), ensure_ascii=False)[:600])
+          except Exception as e:
+              print("RIWAYAT ?", e)
+          for r in ar:
+              for m in r.get('moshaf', []):
+                  n = int(m.get('surah_total') or 0)
+                  print("M", r['id'], "|", r['name'], "|", en.get(r['id'], ''), "|", m.get('id'), "|", m.get('name'), "|", m.get('moshaf_type'), "|", n, "|", m.get('server'))
+          PY
