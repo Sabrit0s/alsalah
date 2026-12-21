@@ -17,6 +17,12 @@ class PlaylistStore extends ChangeNotifier {
 
   List<Playlist>? _lists;
 
+  /// بعد استرجاع نسخة احتياطية: نقرا القوايم من جديد.
+  void reload() {
+    _lists = null;
+    notifyListeners();
+  }
+
   List<Playlist> get lists => _lists ??= Playlist.decodeAll(_s.playlistsJson);
 
   Playlist? byId(String id) {

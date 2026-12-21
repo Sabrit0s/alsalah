@@ -61,6 +61,7 @@ dependencies:
   url_launcher: ^6.3.3
   http: ^1.7.0
   workmanager: ^0.10.10
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

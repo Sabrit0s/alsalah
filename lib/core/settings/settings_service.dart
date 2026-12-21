@@ -24,6 +24,51 @@ class SettingsService extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
+  // ---------- النسخة الاحتياطية ----------
+
+  /// كل الإعدادات والبيانات (العلامات والختمة وسجل الصلوات وقوايم التشغيل…)
+  /// في Map واحدة، علشان تتحفظ في ملف لو المستخدم غيّر الموبايل.
+  Map<String, Object> exportAll() => {
+        for (final k in _prefs.getKeys())
+          if (_prefs.get(k) case final Object v)
+            k: switch (v) {
+              final bool b => {'t': 'b', 'v': b},
+              final int i => {'t': 'i', 'v': i},
+              final double d => {'t': 'd', 'v': d},
+              final List<String> l => {'t': 'l', 'v': l},
+              _ => {'t': 's', 'v': v.toString()},
+            },
+      };
+
+  /// بيرجّع الإعدادات من نسخة احتياطية. بيرجع عدد اللي اترجع.
+  Future<int> importAll(Map<String, dynamic> data) async {
+    var n = 0;
+    for (final e in data.entries) {
+      final m = e.value;
+      if (m is! Map) continue;
+      final v = m['v'];
+      switch (m['t']) {
+        case 'b' when v is bool:
+          await _prefs.setBool(e.key, v);
+        case 'i' when v is int:
+          await _prefs.setInt(e.key, v);
+        case 'd' when v is num:
+          await _prefs.setDouble(e.key, v.toDouble());
+        case 'l' when v is List:
+          await _prefs.setStringList(e.key, [for (final x in v) '$x']);
+        case 's' when v is String:
+          await _prefs.setString(e.key, v);
+        default:
+          continue;
+      }
+      n++;
+    }
+    AppLang.english.value = _prefs.getString(_kLanguage) == 'en';
+    PrayerCalcConfig.active = prayerCalc;
+    notifyListeners();
+    return n;
+  }
+
   static const _kOnboarded = 'onboarded';
   static const _kName = 'user_name';
   static const _kGender = 'user_gender';

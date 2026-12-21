@@ -20,6 +20,7 @@ import '../../reminders/domain/dhikr_reminder_plan.dart';
 import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../core/power/adhan_reliability.dart';
+import '../../backup/presentation/backup_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -174,6 +175,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onTap: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const PrayerCalcScreen()),
+              );
+              if (mounted) setState(() {});
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.backup_outlined),
+            title: Text(tr('النسخة الاحتياطية')),
+            subtitle: Text(tr('احفظ بياناتك في ملف أو رجّعها')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
               );
               if (mounted) setState(() {});
             },

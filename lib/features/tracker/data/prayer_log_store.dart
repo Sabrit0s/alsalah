@@ -11,6 +11,12 @@ class PrayerLogStore extends ChangeNotifier {
   PrayerLog? _log;
   PrayerLog get log => _log ??= PrayerLog.decode(SettingsService.instance.prayerLogJson);
 
+  /// بعد استرجاع نسخة احتياطية: نقرا السجل من جديد.
+  void reload() {
+    _log = null;
+    notifyListeners();
+  }
+
   Future<void> set(DateTime day, int prayer, PrayerMark m) async {
     log
       ..setMark(day, prayer, m)
