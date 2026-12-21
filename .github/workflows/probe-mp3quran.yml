@@ -10,8 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/reciters?language=ar" -o /tmp/ar.json
-          curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/reciters?language=eng" -o /tmp/en.json
+          for u in "https://mp3quran.net/api/v3/reciters?language=ar" "https://www.mp3quran.net/api/v3/reciters?language=ar" "https://mp3quran.net/api/v3/reciters"; do
+            code=$(curl -sL -A "AlSalah-App (open source)" -H "Accept: application/json" -o /tmp/x.json -w "%{http_code} %{content_type} %{size_download}" "$u")
+            echo "TRY $u -> $code"; head -c 300 /tmp/x.json; echo
+          done
+          curl -sSfL -A "AlSalah-App (open source)" -H "Accept: application/json" "https://mp3quran.net/api/v3/reciters?language=ar" -o /tmp/ar.json
+          curl -sSfL -A "AlSalah-App (open source)" -H "Accept: application/json" "https://mp3quran.net/api/v3/reciters?language=eng" -o /tmp/en.json
           curl -sSf -A "AlSalah-App (open source)" "https://mp3quran.net/api/v3/riwayat?language=ar" -o /tmp/riwayat.json || true
           python3 - <<'PY'
           import json
