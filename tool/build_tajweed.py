@@ -19,8 +19,16 @@ import urllib.request
 
 URL = "https://api.quran.com/api/v4/quran/verses/uthmani_tajweed"
 
-# علامات الوقف، والمسافة، والعلامات الخفية، والتطويل، وأشكال الهمزة.
-SOFT = set("ۖۗۘۙۚۛۜ۞۩ \u200c\u200d\u200b\u00a0ـ") | set("ٔءۧۦ")
+# الفروق المسموح بيها: التشكيل وعلامات الضبط والوقف (U+064B..U+065F وU+0670
+# وU+06D6..U+06ED)، والمسافات والعلامات الخفية والتطويل، وأشكال الألف والياء
+# والهمزة. الحروف الأساسية لازم تبقى هي هي.
+SOFT = (
+    {chr(c) for c in range(0x064B, 0x0660)}
+    | {chr(c) for c in range(0x06D6, 0x06EE)}
+    | set("\u0670 \u200c\u200d\u200b\u00a0ـ")
+    | set("اٱٲٳإأآءئؤىٮۧۦ")
+)
+BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ "
 
 
 def get(url):
@@ -35,21 +43,29 @@ def get(url):
     raise SystemExit("failed")
 
 
-TAG = re.compile(r"<tajweed class=([a-z_]+)>(.*?)</tajweed>|<span class=end>.*?</span>|<[^>]+>", re.S)
+TOKEN = re.compile(r"<span class=end>.*?</span>|<tajweed class=([a-z_]+)>|</tajweed>|<[^>]+>|[^<]+", re.S)
 
 
 def parse(tagged):
-    """بيرجع (النص من غير علامات، [(من، لحد، الحكم)])."""
-    out, spans, pos = [], [], 0
-    for m in TAG.finditer(tagged):
-        out.append(tagged[pos:m.start()])
+    """بيرجع (النص من غير علامات، [(من، لحد، الحكم)]). العلامات ممكن تتداخل."""
+    out, spans, stack, n = [], [], [], 0
+    for m in TOKEN.finditer(tagged):
+        tok = m.group(0)
         if m.group(1):
-            start = sum(map(len, out))
-            out.append(m.group(2))
-            spans.append((start, start + len(m.group(2)), m.group(1)))
-        pos = m.end()
-    out.append(tagged[pos:])
-    return "".join(out).strip(), spans
+            stack.append((n, m.group(1)))
+        elif tok == "</tajweed>":
+            if stack:
+                start, rule = stack.pop()
+                if n > start:
+                    spans.append((start, n, rule))
+        elif tok.startswith("<"):
+            continue
+        else:
+            out.append(tok)
+            n += len(tok)
+    text = "".join(out)
+    lead = len(text) - len(text.lstrip())
+    return text.strip(), [(a - lead, b - lead, r) for a, b, r in spans]
 
 
 def ours(path):
@@ -78,7 +94,8 @@ def main():
         for op, i1, i2, j1, j2 in sm.get_opcodes():
             if op != "equal":
                 diff = set(plain[i1:i2]) | set(mine[j1:j2])
-                if not diff <= SOFT:
+                basmala = op == "insert" and i1 == 0 and mine[j1:j2] == BASMALA
+                if not basmala and not diff <= SOFT:
                     bad.append((key, plain[i1:i2], mine[j1:j2]))
                 kinds[(plain[i1:i2], mine[j1:j2])] += 1
             if op == "equal":
