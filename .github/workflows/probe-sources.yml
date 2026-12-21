@@ -1,0 +1,27 @@
+# مؤقت: بيعرض المصادر المتاحة للتفاسير والتجويد ودراسة الآية (الـ sandbox مش بيوصلها).
+name: Probe sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/gaps]
+    paths: [".github/workflows/probe-sources.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -x
+          H='-sSL -m 60 -A AlSalah-App -H Accept:application/json'
+          echo "== tafsirs ar"; curl $H "https://api.quran.com/api/v4/resources/tafsirs?language=ar" | python3 -c "import json,sys;[print(t['id'],'|',t['name'],'|',t.get('author_name'),'|',t['language_name'],'|',t.get('slug')) for t in json.load(sys.stdin)['tafsirs']]" || true
+          echo "== tafsir sample"; curl $H "https://api.quran.com/api/v4/tafsirs/91/by_ayah/2:255" | head -c 1500; echo
+          echo "== tafsir chapter size"; curl $H "https://api.quran.com/api/v4/tafsirs/14/by_chapter/2?per_page=50" | head -c 800; echo
+          echo "== translations ar"; curl $H "https://api.quran.com/api/v4/resources/translations?language=ar" | python3 -c "import json,sys;[print(t['id'],'|',t['name'],'|',t.get('author_name'),'|',t['language_name']) for t in json.load(sys.stdin)['translations'] if t['language_name'] in ('arabic',)]" || true
+          echo "== languages count"; curl $H "https://api.quran.com/api/v4/resources/translations" | python3 -c "import json,sys;d=json.load(sys.stdin)['translations'];print(len(d));import collections;print(collections.Counter(t['language_name'] for t in d).most_common(40))" || true
+          echo "== cpfair tajweed"; curl -sSL -m 60 https://api.github.com/repos/cpfair/quran-tajweed | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('description'),d.get('license'),d.get('default_branch'),d.get('size'))"
+          curl -sSL -m 60 https://api.github.com/repos/cpfair/quran-tajweed/contents | python3 -c "import json,sys;[print(x['path'],x.get('size')) for x in json.load(sys.stdin)]"
+          curl -sSL -m 60 https://raw.githubusercontent.com/cpfair/quran-tajweed/master/README.md | head -80
+          echo "== mutashabihat"; curl -sSL -m 60 https://api.github.com/repos/Waqar144/Quran_Mutashabihat_Data | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('description'),d.get('license'),d.get('size'))"
+          curl -sSL -m 60 https://api.github.com/repos/Waqar144/Quran_Mutashabihat_Data/contents | python3 -c "import json,sys;[print(x['path'],x.get('size')) for x in json.load(sys.stdin)]"
+          echo "== tanzil warsh"; curl -sSL -m 60 -o /dev/null -w "%{http_code}\n" "https://tanzil.net/res/text/"
+          echo "== qul"; curl -sSL -m 60 -o /dev/null -w "%{http_code}\n" "https://qul.tarteel.ai/resources"
+          echo "== everyayah warsh folders"; curl -sSL -m 60 "https://everyayah.com/recitations_pages.html" | grep -io "warsh[^\"<]*" | sort -u | head
