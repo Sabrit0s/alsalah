@@ -9,6 +9,7 @@ import '../../../core/utils/time_format.dart';
 import '../domain/prayer_times_service.dart';
 import '../../../core/layout/responsive.dart';
 import '../../ramadan/presentation/imsakiya_screen.dart';
+import 'monthly_timetable_screen.dart';
 import '../../../core/i18n/tr.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
@@ -36,6 +37,13 @@ class PrayerTimesScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(tr('مواقيت الصلاة')),
         actions: [
+          IconButton(
+            tooltip: tr('مواقيت الشهر'),
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MonthlyTimetableScreen()),
+            ),
+          ),
           IconButton(
             tooltip: tr('إمساكية رمضان'),
             icon: const Icon(Icons.nightlight_outlined),

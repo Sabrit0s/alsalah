@@ -691,6 +691,14 @@ const Map<String, String> kEn = {
   'في موبايلك لازم تفعّل "التشغيل التلقائي" للصلاح علشان التنبيهات تفضل شغالة.': 'On your phone, turn on "Autostart" for AlSalah so alerts keep working.',
   'علشان الأذان يوصل في ميعاده، اسمح للصلاح يشتغل مع توفير البطارية.': 'To get the adhan on time, allow AlSalah to run with battery saver on.',
   'السماح': 'Allow',
+  // مواقيت الشهر
+  'مواقيت الشهر': 'Monthly timetable',
+  'مواقيت الصلاة — {0} {1}': 'Prayer times — {0} {1}',
+  'مشاركة أو طباعة': 'Share or print',
+  'الشهر اللي فات': 'Previous month',
+  'الشهر الجاي': 'Next month',
+  'من تطبيق الصلاح': 'From the AlSalah app',
+  'محسوبة بطريقة {0}. لمشاركة الجدول أو طباعته اضغط زرار المشاركة فوق.': 'Calculated with the {0} method. To share or print the table, tap the share button at the top.',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',
