@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/power/adhan_reliability.dart';
+
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../../core/text/personalize.dart';
@@ -195,6 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+      const AdhanReliability(),
       Card(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),

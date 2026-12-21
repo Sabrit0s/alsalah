@@ -38,6 +38,7 @@ class SettingsService extends ChangeNotifier {
   static const _kAdhkarEvening = 'notif_adhkar_evening';
   static const _kDhikrEveryMinutes = 'notif_dhikr_every_minutes';
   static const _kReminderBanner = 'notif_reminder_banner';
+  static const _kBatteryTipDismissed = 'battery_tip_dismissed';
   static const _kDhikrPhrases = 'notif_dhikr_phrases';
   static const _kFriday = 'notif_friday';
   static const _kRamadan = 'notif_ramadan';
@@ -172,6 +173,14 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setReminderBanner(bool v) async {
     await _prefs.setBool(_kReminderBanner, v);
+    notifyListeners();
+  }
+
+  /// المستخدم قفل كارت "البطارية" من الرئيسية (بيفضل موجود في الإعدادات).
+  bool get batteryTipDismissed => _prefs.getBool(_kBatteryTipDismissed) ?? false;
+
+  Future<void> setBatteryTipDismissed(bool v) async {
+    await _prefs.setBool(_kBatteryTipDismissed, v);
     notifyListeners();
   }
   Future<void> setDhikrReminderMinutes(int v) async {

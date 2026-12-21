@@ -19,6 +19,7 @@ import '../../adhkar/domain/short_dhikr.dart';
 import '../../reminders/domain/dhikr_reminder_plan.dart';
 import '../../../core/widgets/developer_credit.dart';
 import '../../../core/i18n/tr.dart';
+import '../../../core/power/adhan_reliability.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -268,6 +269,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           if (_s.prayerAlerts) _AdhanSoundTile(onChanged: _apply),
+          if (_s.prayerAlerts) const AdhanReliability(inSettings: true),
           SwitchListTile(
             secondary: const Icon(Icons.wb_sunny_outlined),
             title: Text(tr('أذكار الصباح')),

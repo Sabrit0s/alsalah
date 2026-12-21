@@ -6,6 +6,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'core/background/background_refresh.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/settings/settings_service.dart';
 import 'core/i18n/tr.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
     onError: (_) {},
   );
   RecitationWidget.init();
+  unawaited(BackgroundRefresh.init());
   unawaited(AppShortcuts.init());
   runApp(const AlSalahApp());
 }

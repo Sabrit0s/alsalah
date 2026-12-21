@@ -683,6 +683,14 @@ const Map<String, String> kEn = {
   'ملف لكل سورة': 'one file per surah',
   'ملف السورة {0} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.': 'The file for surah {0} doesn\'t match its recorded fingerprint, so it was deleted for safety.',
   'تلاوة {0} ملف واحد لكل سورة، فمينفعش تتكرر آية آية. اختار شيخ تاني من الاستماع للحفظ.': '{0}\'s recitation is one file per surah, so it can\'t repeat ayah by ayah. Pick another reciter in Listen for memorization.',
+  // الأذان وتوفير البطارية
+  'الأذان وتوفير البطارية': 'Adhan and battery saver',
+  'التطبيق مستثنى من توفير البطارية، فالأذان هيوصل في ميعاده.': 'The app is exempt from battery saver, so the adhan will arrive on time.',
+  'توفير البطارية ممكن يأخّر الأذان. اضغط هنا واختار "السماح".': 'Battery saver can delay the adhan. Tap here and choose "Allow".',
+  'التشغيل التلقائي': 'Autostart',
+  'في موبايلك لازم تفعّل "التشغيل التلقائي" للصلاح علشان التنبيهات تفضل شغالة.': 'On your phone, turn on "Autostart" for AlSalah so alerts keep working.',
+  'علشان الأذان يوصل في ميعاده، اسمح للصلاح يشتغل مع توفير البطارية.': 'To get the adhan on time, allow AlSalah to run with battery saver on.',
+  'السماح': 'Allow',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',
