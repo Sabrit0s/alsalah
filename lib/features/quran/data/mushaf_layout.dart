@@ -123,3 +123,20 @@ List<String> verseWords(QuranData data, int sura, int aya) {
   }
   return out;
 }
+
+final Map<int, List<int>> _wordOffsets = {};
+
+/// مكان كل كلمة من [verseWords] جوه نص Tanzil الكامل للآية (لألوان التجويد).
+List<int> verseWordOffsets(QuranData data, int sura, int aya) =>
+    _wordOffsets[sura * 1000 + aya] ??= () {
+      final display = data.displayVerse(sura, aya);
+      final base = data.rawVerse(sura, aya).length - display.length;
+      final out = <int>[];
+      var pos = 0;
+      for (final w in verseWords(data, sura, aya)) {
+        final i = display.indexOf(w, pos);
+        out.add(i < 0 ? -1 : base + i);
+        if (i >= 0) pos = i + w.length;
+      }
+      return out;
+    }();

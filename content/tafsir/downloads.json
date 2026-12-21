@@ -1,0 +1,50 @@
+{
+ "source": "quran.com API v4 (tafsirs)",
+ "tafsirs": [
+  {
+   "id": "ar.saadi",
+   "title": "تفسير السعدي",
+   "author": "عبد الرحمن بن ناصر السعدي",
+   "file": "ar.saadi.txt.gz",
+   "bytes": 1604531,
+   "sha256": "411e3470fd3a456cd71ac7b77c35a7fc15362542ef5772e063d2454cb574e243",
+   "quran_com_id": 91
+  },
+  {
+   "id": "ar.ibnkathir",
+   "title": "تفسير ابن كثير",
+   "author": "الحافظ ابن كثير",
+   "file": "ar.ibnkathir.txt.gz",
+   "bytes": 3524551,
+   "sha256": "2e5a2464211e3f8896d4fccfb6ec66442ed4749b44b8129a758e09b95e9e5d17",
+   "quran_com_id": 14
+  },
+  {
+   "id": "ar.baghawi",
+   "title": "تفسير البغوي",
+   "author": "الحسين بن مسعود البغوي",
+   "file": "ar.baghawi.txt.gz",
+   "bytes": 1947856,
+   "sha256": "b2cf875d0ee3ddf02a0bb82c8dfdc5829fb61ffdae5a4a0bcc531e15d0cb3897",
+   "quran_com_id": 94
+  },
+  {
+   "id": "ar.qurtubi",
+   "title": "تفسير القرطبي",
+   "author": "أبو عبد الله القرطبي",
+   "file": "ar.qurtubi.txt.gz",
+   "bytes": 5014305,
+   "sha256": "6f55663769689ee58f7262e682f20624495cedfc82f568484f906b33ec09a006",
+   "quran_com_id": 90
+  },
+  {
+   "id": "ar.tabari",
+   "title": "تفسير الطبري",
+   "author": "ابن جرير الطبري",
+   "file": "ar.tabari.txt.gz",
+   "bytes": 7739220,
+   "sha256": "33daf0072a441207e2084e953824cfce1c881f24ff1f92f49b52125188150cb1",
+   "quran_com_id": 15
+  }
+ ]
+}

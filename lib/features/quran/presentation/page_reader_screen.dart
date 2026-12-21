@@ -9,6 +9,7 @@ import '../../audio/presentation/player_bar.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/mushaf_layout.dart';
 import '../data/quran_repository.dart';
+import '../data/tajweed.dart';
 import '../domain/quran_models.dart';
 import 'sura_reader_screen.dart';
 import '../../../core/i18n/tr.dart';
@@ -62,6 +63,11 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
   void initState() {
     super.initState();
     _player.addListener(_onPlayer);
+    if (SettingsService.instance.tajweedColors) {
+      Tajweed.load().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     MushafLayout.load().then((l) {
       if (!mounted) return;
       setState(() => _layout = l);
@@ -202,6 +208,31 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
             tooltip: tr('روح لصفحة'),
             icon: const Icon(Icons.find_in_page_outlined),
             onPressed: _goTo,
+          ),
+          PopupMenuButton<String>(
+            tooltip: tr('ألوان التجويد'),
+            icon: Icon(
+              Icons.palette_outlined,
+              color: SettingsService.instance.tajweedColors ? AppColors.gold : null,
+            ),
+            onSelected: (v) async {
+              if (v == 'legend') {
+                await showTajweedLegend(context);
+                return;
+              }
+              final s = SettingsService.instance;
+              await s.setTajweedColors(!s.tajweedColors);
+              if (s.tajweedColors) await Tajweed.load();
+              if (mounted) setState(() {});
+            },
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: 'toggle',
+                checked: SettingsService.instance.tajweedColors,
+                child: Text(tr('ألوان التجويد')),
+              ),
+              PopupMenuItem(value: 'legend', child: Text(tr('شرح ألوان التجويد'))),
+            ],
           ),
           if (mark == null)
             IconButton(
@@ -397,12 +428,19 @@ class _MushafLine extends StatelessWidget {
     }
 
     // نص كل عنصر في السطر.
+    final tajweed = SettingsService.instance.tajweedColors && Tajweed.isLoaded;
+    final dark = theme.brightness == Brightness.dark;
+    final offsets = <int, int>{};
     final pieces = <(String, TextStyle, int?, int?)>[];
     for (final t in tokens) {
       switch (t) {
         case WordToken(:final sura, :final aya, :final position):
           final words = verseWords(data, sura, aya);
           if (position <= words.length) {
+            if (tajweed) {
+              final o = verseWordOffsets(data, sura, aya)[position - 1];
+              if (o >= 0) offsets[pieces.length] = o;
+            }
             pieces.add((words[position - 1], base, sura, aya));
           }
         case AyahEndToken(:final sura, :final aya):
@@ -448,12 +486,14 @@ class _MushafLine extends StatelessWidget {
     // الآية اللي بتتقري بتنوّر (خلفية دهبي خفيفة على كلماتها ورقمها).
     final glow = AppColors.gold.withValues(alpha: 0.28);
     final children = [
-      for (final p in pieces)
+      for (final (i, p) in pieces.indexed)
         GestureDetector(
           onTap: p.$3 == null ? null : () => _tafsir(context, p.$3!, p.$4!),
           onLongPress: p.$3 == null ? null : () => onListen(p.$3!, p.$4!),
-          child: Text(
-            p.$1,
+          child: Text.rich(
+            offsets[i] == null
+                ? TextSpan(text: p.$1)
+                : TextSpan(children: Tajweed.spans(p.$3!, p.$4!, p.$1, offsets[i]!, dark: dark)),
             style: p.$2.copyWith(
               fontSize: size,
               backgroundColor: p.$3 != null && playing == (p.$3!, p.$4!) ? glow : null,

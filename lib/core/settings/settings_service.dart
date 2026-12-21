@@ -84,6 +84,8 @@ class SettingsService extends ChangeNotifier {
   static const _kDhikrEveryMinutes = 'notif_dhikr_every_minutes';
   static const _kReminderBanner = 'notif_reminder_banner';
   static const _kBatteryTipDismissed = 'battery_tip_dismissed';
+  static const _kTafsirId = 'tafsir_id';
+  static const _kTajweed = 'quran_tajweed_colors';
   static const _kDhikrPhrases = 'notif_dhikr_phrases';
   static const _kFriday = 'notif_friday';
   static const _kRamadan = 'notif_ramadan';
@@ -218,6 +220,22 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setReminderBanner(bool v) async {
     await _prefs.setBool(_kReminderBanner, v);
+    notifyListeners();
+  }
+
+  /// ألوان أحكام التجويد في المصحف.
+  bool get tajweedColors => _prefs.getBool(_kTajweed) ?? false;
+
+  Future<void> setTajweedColors(bool v) async {
+    await _prefs.setBool(_kTajweed, v);
+    notifyListeners();
+  }
+
+  /// التفسير اللي بيظهر في ورقة الآية ('muyassar' أو تفسير متحمّل زي 'ar.saadi').
+  String get tafsirId => _prefs.getString(_kTafsirId) ?? 'muyassar';
+
+  Future<void> setTafsirId(String v) async {
+    await _prefs.setString(_kTafsirId, v);
     notifyListeners();
   }
 

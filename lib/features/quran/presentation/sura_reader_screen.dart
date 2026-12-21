@@ -13,6 +13,7 @@ import '../../hifz/presentation/hifz_screen.dart';
 import '../../tafsir/data/tafsir_repository.dart';
 import '../../tafsir/presentation/tafsir_sheet.dart';
 import '../data/quran_repository.dart';
+import '../data/tajweed.dart';
 import '../domain/quran_models.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/widgets/developer_credit.dart';
@@ -51,7 +52,17 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
   late bool _showTafsir = _s.quranShowTafsir;
   late bool _showTranslation = _s.quranShowTranslation;
 
+  late bool _tajweed = _s.tajweedColors;
+
+  Future<void> _toggleTajweed() async {
+    _tajweed = !_tajweed;
+    await _s.setTajweedColors(_tajweed);
+    if (_tajweed) await Tajweed.load();
+    if (mounted) setState(() {});
+  }
+
   Future<void> _loadInline() async {
+    if (_tajweed) await Tajweed.load();
     if (_showTafsir) await TafsirRepository.load(TafsirSource.muyassar);
     if (_showTranslation) await TafsirRepository.load(TafsirSource.sahih);
     if (mounted) setState(() {});
@@ -306,10 +317,20 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
           PopupMenuButton<String>(
             tooltip: tr('التفسير والترجمة'),
             icon: const Icon(Icons.menu_book_outlined),
-            onSelected: (v) => v == 'tafsir'
-                ? _toggleInline(tafsir: !_showTafsir)
-                : _toggleInline(translation: !_showTranslation),
+            onSelected: (v) => switch (v) {
+              'tafsir' => _toggleInline(tafsir: !_showTafsir),
+              'tajweed' => _toggleTajweed(),
+              'legend' => showTajweedLegend(context),
+              _ => _toggleInline(translation: !_showTranslation),
+            },
             itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: 'tajweed',
+                checked: _tajweed,
+                child: Text(tr('ألوان التجويد')),
+              ),
+              PopupMenuItem(value: 'legend', child: Text(tr('شرح ألوان التجويد'))),
+              const PopupMenuDivider(),
               CheckedPopupMenuItem(
                 value: 'tafsir',
                 checked: _showTafsir,
@@ -357,6 +378,11 @@ class _SuraReaderScreenState extends State<SuraReaderScreen> {
               _AyaBlock(
                 key: _keys.putIfAbsent(aya, GlobalKey.new),
                 text: widget.data.displayVerse(_sura, aya),
+                sura: _sura,
+                tajweedOffset: _tajweed && Tajweed.isLoaded
+                    ? widget.data.rawVerse(_sura, aya).length -
+                        widget.data.displayVerse(_sura, aya).length
+                    : null,
                 number: aya,
                 fontSize: _fontSize,
                 highlighted: _playingAya != null
@@ -442,6 +468,7 @@ class _AyaBlock extends StatelessWidget {
   const _AyaBlock({
     super.key,
     required this.text,
+    required this.sura,
     required this.number,
     required this.fontSize,
     required this.highlighted,
@@ -449,7 +476,13 @@ class _AyaBlock extends StatelessWidget {
     required this.onTap,
     this.tafsir,
     this.translation,
+    this.tajweedOffset,
   });
+
+  final int sura;
+
+  /// مكان النص المعروض جوه نص Tanzil (البسملة بتتشال من أول آية)؛ null = من غير ألوان.
+  final int? tajweedOffset;
 
   final String? tafsir;
   final String? translation;
@@ -478,7 +511,12 @@ class _AyaBlock extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '$text '),
+                  if (tajweedOffset case final off?)
+                    ...Tajweed.spans(sura, number, text, off,
+                        dark: theme.brightness == Brightness.dark)
+                  else
+                    TextSpan(text: text),
+                  const TextSpan(text: ' '),
                   TextSpan(
                     text: '﴿${quranDigits(number)}﴾',
                     style: TextStyle(
