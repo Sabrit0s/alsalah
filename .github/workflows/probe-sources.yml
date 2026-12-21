@@ -1,4 +1,4 @@
-# مؤقت: نص ورش وقالون من مجمع الملك فهد.
+# مؤقت: نصوص QUL (ورش وقالون) وموارد دراسة الآية.
 name: Probe sources
 on:
   push:
@@ -10,6 +10,9 @@ jobs:
     steps:
       - run: |
           A='-sSL -m 90 -A Mozilla/5.0'
-          for u in https://qurancomplex.gov.sa/techquran/dev/ https://qurancomplex.gov.sa/en/techquran/dev/ https://fonts.qurancomplex.gov.sa/ ; do
-            echo "== $u"; curl $A -o /tmp/p -w "%{http_code} %{url_effective}\n" "$u"; grep -oiE 'href="[^"]*(warsh|qalon|qaloon|qalun|ورش|قالون|zip|ttf)[^"]*"' /tmp/p | sort -u | head -40
+          curl $A https://qul.tarteel.ai/resources | grep -oE '/resources/[a-z_-]+' | sort -u
+          for k in quran-script mushaf-layout font surah-info ayah-topics; do
+            for pg in 1 2 3; do curl $A "https://qul.tarteel.ai/resources/$k?page=$pg"; done > /tmp/p.html
+            echo "== $k"; grep -oE '"name":"[^"]{2,80}"' /tmp/p.html | sort -u | grep -iE 'warsh|qalun|qaloon|kfgqpc|hafs|nuzul|asbab|topic|info' | head -30
           done
+          for pg in 1 2 3 4 5; do curl $A "https://qul.tarteel.ai/resources/tafsir?page=$pg"; done | grep -oE '"name":"[^"]{2,80}"' | sort -u | grep -iE 'nuzul|asbab|wahidi|darwish|i.rab|gharib|seraj|siraj|mukhtasar'
