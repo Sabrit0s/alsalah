@@ -35,6 +35,11 @@ class AdhanService : Service() {
         const val ACTION_STOP = "com.ahmedsabry.alsalah.ADHAN_STOP"
         private const val NOTIF_ID = 79_001
 
+        /** الأذان شغال دلوقتي؟ (للتجربة على المحاكي.) */
+        @Volatile
+        var playing = false
+            private set
+
         fun openApp(context: Context): PendingIntent {
             val i = context.packageManager.getLaunchIntentForPackage(context.packageName)
                 ?: Intent(context, MainActivity::class.java)
@@ -94,6 +99,7 @@ class AdhanService : Service() {
         mp.prepare()
         mp.start()
         player = mp
+        playing = true
         startVolumeKeys()
     }
 
@@ -166,6 +172,7 @@ class AdhanService : Service() {
     }
 
     private fun stopPlayer() {
+        playing = false
         player?.run {
             try { if (isPlaying) stop() } catch (_: Exception) {}
             release()

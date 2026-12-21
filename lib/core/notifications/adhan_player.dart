@@ -22,6 +22,16 @@ class AdhanPlayer {
     }
   }
 
+  /// الأذان شغال دلوقتي؟ (للتجربة على المحاكي.)
+  static Future<bool> isPlaying() async {
+    if (!supported) return false;
+    try {
+      return await _ch.invokeMethod<bool>('isPlaying') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> stop() async {
     if (!supported) return;
     try {

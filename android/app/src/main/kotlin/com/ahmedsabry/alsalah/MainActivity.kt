@@ -28,6 +28,7 @@ class MainActivity : AudioServiceActivity() {
                         startService(Intent(this, AdhanService::class.java).setAction(AdhanService.ACTION_STOP))
                         result.success(null)
                     }
+                    "isPlaying" -> result.success(AdhanService.playing)
                     else -> result.notImplemented()
                 }
             }

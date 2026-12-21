@@ -223,7 +223,7 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  testWidgets('الأذان الكامل: بيشتغل في ميعاده وإشعاره عليه زرار الإيقاف', (tester) async {
+  testWidgets('الأذان الكامل: بيشتغل في ميعاده ويكمّل، وزرار الإيقاف بيوقفه', (tester) async {
     await NotificationService.instance.init();
     await AdhanPlayer.scheduleAll([
       AdhanAlarm(
@@ -236,17 +236,22 @@ void main() {
         hint: 'hint',
       ),
     ]);
-    final plugin = FlutterLocalNotificationsPlugin()
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    var found = <ActiveNotification>[];
-    for (var i = 0; i < 60 && found.isEmpty; i++) {
+    var playing = false;
+    for (var i = 0; i < 40 && !playing; i++) {
       await tester.pump(const Duration(milliseconds: 500));
-      final all = await plugin?.getActiveNotifications() ?? const <ActiveNotification>[];
-      found = [for (final n in all) if (n.channelId == 'adhan_player') n];
+      playing = await AdhanPlayer.isPlaying();
     }
-    expect(found, isNotEmpty, reason: 'إشعار الأذان الكامل ما ظهرش');
-    expect(found.first.title, 'اختبار الأذان');
+    expect(playing, isTrue, reason: 'الأذان ما اشتغلش في ميعاده');
+    // بعد 5 ثواني لسه شغال (مش بيقف في النص).
+    await tester.pump(const Duration(seconds: 5));
+    expect(await AdhanPlayer.isPlaying(), isTrue, reason: 'الأذان وقف لوحده');
     await AdhanPlayer.stop();
+    var stopped = false;
+    for (var i = 0; i < 20 && !stopped; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      stopped = !await AdhanPlayer.isPlaying();
+    }
+    expect(stopped, isTrue, reason: 'زرار الإيقاف ما وقفش الأذان');
     await AdhanPlayer.scheduleAll(const []);
   });
 
