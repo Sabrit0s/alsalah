@@ -28,7 +28,22 @@ SOFT = (
     | set("\u0670 \u200c\u200d\u200b\u00a0ـ")
     | set("اٱٲٳإأآءئؤىٮۧۦ")
 )
-BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ "
+SOFT |= set("<>")
+NORM = str.maketrans({"ؤ": "و", "ٮ": "ى", "ي": "ى"})
+
+
+def base(x):
+    """الحروف الأساسية بس (من غير تشكيل ولا علامات)، علشان نتأكد إن النصين نفس الحروف."""
+    return "".join(c for c in x.translate(NORM) if c not in SOFT)
+
+
+def basmala_len(mine, plain):
+    """Tanzil بيحط البسملة في أول آية من كل سورة، وquran.com لأ."""
+    if base(plain).startswith(base("بسم الله الرحمن الرحيم")):
+        return 0
+    end = "ٱلرَّحِيمِ "
+    i = mine.find(end)
+    return i + len(end) if 0 <= i < 60 and mine.startswith("بِ") else 0
 
 
 def get(url):
@@ -88,23 +103,24 @@ def main():
     for v in verses:
         key = v["verse_key"]
         plain, spans = parse(v["text_uthmani_tajweed"])
-        mine = text[key]
+        full = text[key]
+        skip = basmala_len(full, plain)
+        mine = full[skip:]
+        if base(plain) != base(mine):
+            bad.append((key, base(plain)[:40], base(mine)[:40]))
+            continue
         sm = difflib.SequenceMatcher(None, plain, mine, autojunk=False)
         mp = [None] * (len(plain) + 1)
         for op, i1, i2, j1, j2 in sm.get_opcodes():
             if op != "equal":
-                diff = set(plain[i1:i2]) | set(mine[j1:j2])
-                basmala = op == "insert" and i1 == 0 and mine[j1:j2].strip() == BASMALA.strip()
-                if not basmala and not diff <= SOFT:
-                    bad.append((key, plain[i1:i2], mine[j1:j2]))
                 kinds[(plain[i1:i2], mine[j1:j2])] += 1
             if op == "equal":
                 for k in range(i2 - i1):
-                    mp[i1 + k] = j1 + k
+                    mp[i1 + k] = skip + j1 + k
             elif op == "replace":
                 for k in range(i2 - i1):
-                    mp[i1 + k] = j1 + min(k, j2 - j1 - 1)
-        mp[len(plain)] = len(mine)
+                    mp[i1 + k] = skip + j1 + min(k, j2 - j1 - 1)
+        mp[len(plain)] = len(full)
         out = []
         for a, b, r in spans:
             idx = [mp[k] for k in range(a, b) if mp[k] is not None]
@@ -117,9 +133,9 @@ def main():
         result[key] = out
     print("rules", rules)
     print("diff kinds", kinds.most_common(25))
-    print("lost spans", lost, "bad diffs", len(bad), [(k, a, b) for k, a, b in bad if not b.startswith("بِسْمِ")][:30], [repr(b) for k, a, b in bad[:2]])
+    print("lost spans", lost, "bad", len(bad), bad[:20])
     if bad:
-        raise SystemExit("text differs beyond pause marks and hamza forms")
+        raise SystemExit("the letters differ from the Tanzil text")
     json.dump({"source": "quran.com text_uthmani_tajweed", "rules": rules, "ayat": result},
               open(sys.argv[2], "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 
