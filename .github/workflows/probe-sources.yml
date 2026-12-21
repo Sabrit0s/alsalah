@@ -13,13 +13,13 @@ jobs:
           for k in tafsir translation mutashabihat similar-ayah morphology; do
             echo "== $k"
             curl $A "https://qul.tarteel.ai/resources/$k" > /tmp/p.html
-            python3 - <<'PY'
+            python3 - <<'PY' || true
           import re, json, html
           s = open('/tmp/p.html', encoding='utf-8').read()
-          m = re.search(r'data-page="([^"]+)"', s)
-          if not m:
-              print('no data-page'); raise SystemExit
-          d = json.loads(html.unescape(m.group(1)))
+          i = s.find('{"component"')
+          if i < 0:
+              print('no data'); raise SystemExit
+          d, _ = json.JSONDecoder().raw_decode(html.unescape(s[i:]) if s[i-1] != '>' else s[i:])
           def walk(x, depth=0):
               if isinstance(x, dict):
                   keys = set(x)
