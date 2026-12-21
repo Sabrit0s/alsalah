@@ -13,18 +13,24 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 API = "https://api.quran.com/api/v4"
 COUNTS = None
 
 
-def get(url):
+def get(url, allow_404=False):
     for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "AlSalah-App (open source)", "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and allow_404:
+                return None
+            print("retry", url, e, file=sys.stderr)
+            time.sleep(3 * (attempt + 1))
         except Exception as e:  # noqa: BLE001
             print("retry", url, e, file=sys.stderr)
             time.sleep(3 * (attempt + 1))
@@ -69,7 +75,7 @@ def main():
         for a in range(1, c[s - 1] + 1):
             if (s, a) in rows:
                 continue
-            d = get(f"{API}/tafsirs/{tid}/by_ayah/{s}:{a}")
+            d = get(f"{API}/tafsirs/{tid}/by_ayah/{s}:{a}", allow_404=True) or {}
             t = clean((d.get("tafsir") or {}).get("text") or "")
             same = next((b for b in range(a - 1, 0, -1) if t and rows.get((s, b)) == t), None)
             rows[(s, a)] = "" if same else t
