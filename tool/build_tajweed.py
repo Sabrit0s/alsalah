@@ -38,12 +38,16 @@ def base(x):
 
 
 def basmala_len(mine, plain):
-    """Tanzil بيحط البسملة في أول آية من كل سورة، وquran.com لأ."""
-    if base(plain).startswith(base("بسم الله الرحمن الرحيم")):
+    """Tanzil بيحط البسملة (4 كلمات) في أول آية من كل سورة، وquran.com لأ."""
+    b = base("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+    if base(plain).startswith(b) or not base(mine).startswith(b):
         return 0
-    end = "ٱلرَّحِيمِ "
-    i = mine.find(end)
-    return i + len(end) if 0 <= i < 60 and mine.startswith("بِ") else 0
+    pos = -1
+    for _ in range(4):
+        pos = mine.find(" ", pos + 1)
+        if pos < 0:
+            return 0
+    return pos + 1
 
 
 def get(url):
