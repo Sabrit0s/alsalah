@@ -25,6 +25,9 @@
 | التقويم الهجري (تقويم أم القرى) | مكتبة [hijri](https://pub.dev/packages/hijri) 3.0.1 (جداول أم القرى جوه المكتبة، محسوب على الجهاز) | BSD 2-Clause (نص الرخصة في شاشة "تراخيص المكتبات") | — | ✅ مضاف (المناسبات تحتاج مراجعة شرعية) |
 | الانحراف المغناطيسي (للقبلة) | نموذج WMM-2025 عبر مكتبة [geomag](https://pub.dev/packages/geomag) 0.3.0 | MIT (والنموذج نفسه من NOAA، ملك عام) | — | ✅ مضاف |
 | خط Tajawal + خط Amiri | Google Fonts | SIL Open Font License (الملفات في `assets/fonts/`) | — | ✅ مضاف |
+| التلاوات بملف لكل سورة (11 شيخ) | [mp3quran.net](https://mp3quran.net) — بإذن منهم (المستخدم أخده 21 ديسمبر، والنص لسه هيتحفظ) | حسب الإذن | — | ✅ مضاف (يحتاج حفظ نص الإذن) |
+| تفاسير بتتحمّل: السعدي، ابن كثير، البغوي، القرطبي، الطبري | [quran.com API v4](https://api.quran.com/api/v4) (tafsirs 91، 14، 94، 90، 15)، محفوظة في `downloads/tafsir/` ببصمة SHA-256 (`content/tafsir/downloads.json`)، ومتولّدة بـ `Fetch tafsirs` | كتب تراثية؛ شروط quran.com لاستخدام النص الرقمي محتاجة تأكيد | — | ✅ مضاف (يحتاج مراجعة شرعية وتأكيد الشروط) |
+| ألوان التجويد | بيانات التجويد في [quran.com](https://api.quran.com/api/v4/quran/verses/uthmani_tajweed) (text_uthmani_tajweed)، متطابقة حرف بحرف على نص Tanzil بـ `tool/build_tajweed.py` (`content/quran/tajweed.json`)؛ النص نفسه ما اتغيرش | شروط quran.com | — | ✅ مضاف (يحتاج مراجعة عيّنة من شيخ متخصص في التجويد) |
 | دعاء الإهداء | صحيح مسلم (دعاء الصلاة على الميت) | نص حديث | — | ✅ مضاف |
 
 ## طريقة توليد الأذكار
