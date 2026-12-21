@@ -1,4 +1,4 @@
-# مؤقت: نصوص QUL (ورش وقالون) وموارد دراسة الآية.
+# مؤقت: مصادر الأدلة (الصلاة والحج والعمرة).
 name: Probe sources
 on:
   push:
@@ -10,9 +10,6 @@ jobs:
     steps:
       - run: |
           A='-sSL -m 90 -A Mozilla/5.0'
-          curl $A https://qul.tarteel.ai/resources | grep -oE '/resources/[a-z_-]+' | sort -u
-          for k in quran-script mushaf-layout font surah-info ayah-topics; do
-            for pg in 1 2 3; do curl $A "https://qul.tarteel.ai/resources/$k?page=$pg"; done > /tmp/p.html
-            echo "== $k"; grep -oE '"name":"[^"]{2,80}"' /tmp/p.html | sort -u | grep -iE 'warsh|qalun|qaloon|kfgqpc|hafs|nuzul|asbab|topic|info' | head -30
-          done
-          for pg in 1 2 3 4 5; do curl $A "https://qul.tarteel.ai/resources/tafsir?page=$pg"; done | grep -oE '"name":"[^"]{2,80}"' | sort -u | grep -iE 'nuzul|asbab|wahidi|darwish|i.rab|gharib|seraj|siraj|mukhtasar'
+          echo "== binbaz prayer"; curl $A -o /tmp/b -w "%{http_code} %{url_effective}\n" "https://binbaz.org.sa/books/68"; sed 's/<[^>]*>/\n/g' /tmp/b | grep -v '^\s*$' | head -30
+          echo "== binbaz search"; curl $A "https://binbaz.org.sa/books" | grep -oE 'href="/books/[0-9]+"[^>]*>[^<]{3,80}' | head -40
+          echo "== islamhouse"; curl $A -o /tmp/i -w "%{http_code}\n" "https://islamhouse.com/ar/"; grep -oiE '(api|license|ترخيص|حقوق)[^<]{0,120}' /tmp/i | head -10
