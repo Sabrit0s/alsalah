@@ -418,12 +418,13 @@ class _Extras extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            FilterChip(
-              avatar: const Icon(Icons.repeat_one, size: 18),
-              label: Text(tr('تكرار الآية')),
-              selected: p.repeatAya,
-              onSelected: (_) => p.toggleRepeat(),
-            ),
+            if (p.perAyah)
+              FilterChip(
+                avatar: const Icon(Icons.repeat_one, size: 18),
+                label: Text(tr('تكرار الآية')),
+                selected: p.repeatAya,
+                onSelected: (_) => p.toggleRepeat(),
+              ),
             if (!p.isHifz)
               FilterChip(
                 avatar: const Icon(Icons.repeat, size: 18),

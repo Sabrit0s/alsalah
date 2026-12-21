@@ -166,7 +166,11 @@ class _ReciterSurasScreenState extends State<ReciterSurasScreen> {
   Future<void> _load() async {
     final data = _data ?? await QuranRepository.load();
     final m = _m ?? await AudioRepository.manifest(_r.id);
-    final ready = await AudioRepository.readyCountsBySura(m, data.suras.length);
+    final ready = await AudioRepository.readyCountsBySura(
+      m,
+      data.suras.length,
+      ayaCounts: [for (final s in data.suras) s.ayaCount],
+    );
     if (!mounted) return;
     setState(() {
       _data = data;

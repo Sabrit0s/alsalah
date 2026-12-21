@@ -5,9 +5,6 @@ name: Build surah manifests (mp3quran)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/mp3quran]
-    paths: [".github/workflows/surah-manifest.yml"]
 
 permissions:
   contents: write

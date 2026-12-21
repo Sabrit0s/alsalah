@@ -88,11 +88,12 @@ class PlayerBar extends StatelessWidget {
                     ),
                     onSelected: (v) => _onMenu(context, p, v),
                     itemBuilder: (_) => [
-                      CheckedPopupMenuItem(
-                        value: 'aya',
-                        checked: p.repeatAya,
-                        child: Text(tr('تكرار الآية')),
-                      ),
+                      if (p.perAyah)
+                        CheckedPopupMenuItem(
+                          value: 'aya',
+                          checked: p.repeatAya,
+                          child: Text(tr('تكرار الآية')),
+                        ),
                       CheckedPopupMenuItem(
                         value: 'all',
                         checked: p.repeatAll,

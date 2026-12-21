@@ -24,8 +24,12 @@ class _Seg {
     required this.reciterName,
     required this.suraName,
     required this.ayaCount,
+    this.whole = false,
   });
   final SuraStream stream;
+
+  /// ملف سورة كامل (شيخ من mp3quran): مفيش مواعيد آيات جوه الصوت.
+  final bool whole;
   final PlaylistItem item;
   final int itemIndex;
   final String reciterName;
@@ -137,6 +141,7 @@ class QuranPlayer extends ChangeNotifier {
     _segs.add(seg);
     await _start(seg, fromAya);
     _scheduleAppend(token);
+    if (seg.whole) return ayaCount;
     return seg.stream.ayas.where((a) => a >= fromAya).length;
   }
 
@@ -233,6 +238,35 @@ class QuranPlayer extends ChangeNotifier {
       final data = await QuranRepository.load();
       final s = data.sura(item.sura);
       final m = await AudioRepository.manifest(reciter.id);
+      final art = await _artUri();
+      final tag = MediaItem(
+        id: '${reciter.id}:${item.sura}:$itemIndex',
+        title: trf('سورة {0}', [s.name]),
+        album: queueTitle ?? tr('الصلاح'),
+        artist: reciter.name,
+        artUri: art,
+        duration: null,
+      );
+      if (m.perSurah) {
+        // ملف واحد للسورة: بيتشغّل زي ما هو، من غير تقسيم آيات.
+        if (!await AudioRepository.isReady(m, item.sura, 0)) return null;
+        final f = await AudioRepository.fileFor(reciter.id, item.sura, 0);
+        final len = await f.length();
+        return _Seg(
+          stream: SuraStream(
+            paths: [f.path],
+            spans: [Mp3Span(0, len, 0, 0, false)],
+            ayas: const [0],
+            tag: tag,
+          ),
+          item: item,
+          itemIndex: itemIndex,
+          reciterName: reciter.name,
+          suraName: s.name,
+          ayaCount: s.ayaCount,
+          whole: true,
+        );
+      }
       final paths = <String>[];
       final ayas = <int>[];
       for (var a = 1; a <= s.ayaCount; a++) {
@@ -259,19 +293,11 @@ class QuranPlayer extends ChangeNotifier {
         okAyas.add(ayas[i]);
       }
       if (okPaths.isEmpty) return null;
-      final art = await _artUri();
       final stream = SuraStream(
         paths: okPaths,
         spans: okSpans,
         ayas: okAyas,
-        tag: MediaItem(
-          id: '${reciter.id}:${item.sura}:$itemIndex',
-          title: trf('سورة {0}', [s.name]),
-          album: queueTitle ?? tr('الصلاح'),
-          artist: reciter.name,
-          artUri: art,
-          duration: null,
-        ),
+        tag: tag,
       );
       return _Seg(
         stream: stream,
@@ -399,7 +425,7 @@ class QuranPlayer extends ChangeNotifier {
     final idx = seg.stream.indexAt(ms);
     // تكرار الآية: لما الصوت يعدّي آخرها نرجع لأولها.
     final target = _repeatTarget;
-    if (repeatAya && target != null) {
+    if (repeatAya && target != null && !seg.whole) {
       final endMs = target + 1 < seg.stream.startsMs.length
           ? seg.stream.startsMs[target + 1]
           : seg.stream.totalMs - 120;
@@ -422,8 +448,15 @@ class QuranPlayer extends ChangeNotifier {
     sura = seg.item.sura;
     suraName = seg.suraName;
     ayaCount = seg.ayaCount;
-    currentAya = seg.stream.ayas[ayaIndex];
+    currentAya = seg.whole ? null : seg.stream.ayas[ayaIndex];
+    if (seg.whole && repeatAya) {
+      repeatAya = false;
+      _repeatTarget = null;
+    }
   }
+
+  /// السورة الشغالة متقسّمة آيات؟ (لأ لشيوخ ملفاتهم سور كاملة.)
+  bool get perAyah => isHifz || !(_seg?.whole ?? false);
 
   // ---------------- التنقّل ----------------
 
@@ -544,7 +577,7 @@ class QuranPlayer extends ChangeNotifier {
     final seg = _seg;
     final items = _queueItems;
     final title = queueTitle;
-    final aya = currentAya;
+    final aya = currentAya ?? (seg?.whole == true ? 1 : null);
     if (seg == null || items == null || title == null || aya == null) return;
     unawaited(
       SettingsService.instance.setListenResumeJson(
@@ -592,6 +625,8 @@ class QuranPlayer extends ChangeNotifier {
   }
 
   Future<void> toggleRepeat() async {
+    // ملف السورة الكاملة مفيهوش مواعيد آيات نكرر بيها.
+    if (!perAyah && !repeatAya) return;
     repeatAya = !repeatAya;
     if (isHifz) {
       await _player.setLoopMode(repeatAya ? LoopMode.one : LoopMode.off);

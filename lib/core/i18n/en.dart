@@ -231,7 +231,6 @@ const Map<String, String> kEn = {
   'التحميل على الواي فاي بس': 'Download on Wi-Fi only',
   'عشان باقة الموبايل متخلصش': 'So your mobile data isn\'t used up',
   'اختار القارئ': 'Choose a reciter',
-  'التلاوات من EveryAyah.com، ملف لكل آية. كل ملف بيتأكد من بصمته (SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.': 'Recitations come from EveryAyah.com, one file per ayah. Each file\'s fingerprint (SHA-256) is checked before it\'s saved, so any damaged download is deleted and downloaded again.',
   '{0}: {1}% ({2} من {3})': '{0}: {1}% ({2} of {3})',
   'إيقاف': 'Stop',
   'تحميل المصحف كامل': 'Download the full Quran',
@@ -677,6 +676,13 @@ const Map<String, String> kEn = {
   'بياناتك وموقعك على موبايلك بس، ومش بيتبعتوا لأي مكان. الاستثناء الوحيد شاشة "أقرب مسجد" لو وافقت: المساجد بتظهر الأول من قايمة جوه التطبيق، وبعدين موقعك بيتبعت مقرّب لحوالي 100 متر لسيرفرات Overpass اللي فيها بيانات OpenStreetMap علشان نزوّد أي مسجد جديد.': 'Your data and location stay on your phone and are not sent anywhere. The only exception is the "Nearest mosque" screen if you agree: mosques first appear from a list inside the app, then your location, rounded to about 100 metres, is sent to Overpass servers holding OpenStreetMap data to add any newer mosques.',
   'المساجد من القايمة اللي في التطبيق، وبنسأل سيرفرات الخريطة على أي مسجد زيادة…': 'Mosques from the list inside the app; checking the map servers for any more…',
   'مساجد كتير مش متسجّلة على الخريطة المفتوحة. لو ملقيتش مسجدك، دوّر في خرائط جوجل.': "Many mosques aren't on the open map yet. If yours isn't listed, search Google Maps.",
+  // شيوخ mp3quran (ملف لكل سورة)
+  'التلاوات': 'Recitations',
+  'من EveryAyah.com (ملف لكل آية) ومن mp3quran.net (ملف لكل سورة، بإذن منهم)، منقولة كما هي': 'From EveryAyah.com (one file per ayah) and mp3quran.net (one file per surah, with their permission), reproduced as is',
+  'التلاوات من EveryAyah.com (ملف لكل آية) ومن mp3quran.net (ملف لكل سورة). كل ملف بيتأكد من بصمته (SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.': 'Recitations come from EveryAyah.com (one file per ayah) and mp3quran.net (one file per surah). Each file\'s fingerprint (SHA-256) is checked before it\'s saved, so any damaged download is deleted and downloaded again.',
+  'ملف لكل سورة': 'one file per surah',
+  'ملف السورة {0} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.': 'The file for surah {0} doesn\'t match its recorded fingerprint, so it was deleted for safety.',
+  'تلاوة {0} ملف واحد لكل سورة، فمينفعش تتكرر آية آية. اختار شيخ تاني من الاستماع للحفظ.': '{0}\'s recitation is one file per surah, so it can\'t repeat ayah by ayah. Pick another reciter in Listen for memorization.',
   // أسماء المحافظات (بتتخزن بالعربي في الإعدادات وبتتترجم في العرض بس).
   'القاهرة': 'Cairo',
   'الجيزة': 'Giza',

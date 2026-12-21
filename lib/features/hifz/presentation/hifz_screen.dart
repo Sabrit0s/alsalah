@@ -65,6 +65,11 @@ class _HifzScreenState extends State<HifzScreen> {
     final data = _data!;
     final sura = data.sura(_sura);
     final reciter = await AudioRepository.reciter(SettingsService.instance.reciterId);
+    if (reciter.perSurah) {
+      // ملفات الشيخ ده سور كاملة، فمينفعش نكرر آية آية.
+      _toast(trf('تلاوة {0} ملف واحد لكل سورة، فمينفعش تتكرر آية آية. اختار شيخ تاني من الاستماع للحفظ.', [reciter.name]));
+      return;
+    }
     final played = await QuranPlayer.instance.playRange(
       reciter: reciter,
       sura: _sura,

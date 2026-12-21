@@ -102,6 +102,13 @@ class AboutScreen extends StatelessWidget {
                 subtitle: Text(tr('مصحف Tanzil (الرسم العثماني) من tanzil.net، منقول كما هو')),
               ),
               ListTile(
+                leading: Icon(Icons.headphones_outlined),
+                title: Text(tr('التلاوات')),
+                subtitle: Text(
+                  tr('من EveryAyah.com (ملف لكل آية) ومن mp3quran.net (ملف لكل سورة، بإذن منهم)، منقولة كما هي'),
+                ),
+              ),
+              ListTile(
                 leading: Icon(Icons.auto_stories_outlined),
                 title: Text(tr('التفسير والترجمة')),
                 subtitle: Text(

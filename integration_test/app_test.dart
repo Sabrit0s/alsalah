@@ -161,6 +161,33 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  testWidgets('ملف سورة كامل (شيوخ mp3quran) بيشتغل زي ما هو من غير تقسيم آيات', (tester) async {
+    final dir = await Directory.systemTemp.createTemp('whole');
+    final f = File('${dir.path}/000.mp3');
+    // ملفين ورا بعض في ملف واحد، زي ملف سورة فيه أكتر من آية.
+    await f.writeAsBytes([...base64Decode(kTone1), ...base64Decode(kTone2)]);
+    final stream = SuraStream(
+      paths: [f.path],
+      spans: [Mp3Span(0, await f.length(), 0, 0, false)],
+      ayas: const [0],
+      tag: MediaItem(id: 'test:whole', title: 'whole'),
+    );
+    final p = QuranPlayer.instance;
+    await p.debugPlayStream(stream);
+    var reached = false;
+    for (var i = 0; i < 150; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (p.position >= const Duration(milliseconds: 600)) {
+        reached = true;
+        break;
+      }
+    }
+    expect(reached, isTrue,
+        reason: 'المكان وقف عند ${p.position}، والحالة ${p.debugProcessingState}');
+    await p.stop();
+    await dir.delete(recursive: true);
+  });
+
   testWidgets('إشعار التلاوة بيظهر في لوحة الإشعارات وعليه اسم السورة', (tester) async {
     final dir = await Directory.systemTemp.createTemp('tones2');
     final paths = <String>[];

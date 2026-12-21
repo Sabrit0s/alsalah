@@ -88,6 +88,7 @@ class PlaylistStore extends ChangeNotifier {
       final ready = await AudioRepository.readyCountsBySura(
         m,
         data.suras.length,
+        ayaCounts: [for (final s in data.suras) s.ayaCount],
       );
       final items = [
         for (final s in data.suras)

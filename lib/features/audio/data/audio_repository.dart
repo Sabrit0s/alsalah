@@ -69,8 +69,9 @@ class AudioRepository {
     return await f.exists() && await f.length() == info.size;
   }
 
-  /// عدد الآيات الجاهزة من سورة.
+  /// عدد الآيات الجاهزة من سورة. (لشيخ ملفاته سور: السورة كلها أو صفر.)
   static Future<int> readyCount(ReciterManifest m, int sura, int ayaCount) async {
+    if (m.perSurah) return await isReady(m, sura, 0) ? ayaCount : 0;
     var n = 0;
     for (var a = 1; a <= ayaCount; a++) {
       if (await isReady(m, sura, a)) n++;
@@ -80,10 +81,12 @@ class AudioRepository {
 
   /// عدد الآيات الجاهزة في كل سورة، بقراءة فولدر القارئ مرة واحدة
   /// (أسرع من [readyCount] لـ 114 سورة).
+  /// [ayaCounts] لازمة لشيخ ملفاته سور: السورة الجاهزة بتتعد بعدد آياتها.
   static Future<List<int>> readyCountsBySura(
     ReciterManifest m,
-    int suraCount,
-  ) async {
+    int suraCount, {
+    List<int>? ayaCounts,
+  }) async {
     final counts = List<int>.filled(suraCount, 0);
     final r = await root();
     final dir = Directory('${r.path}/${m.id}');
@@ -95,7 +98,12 @@ class AudioRepository {
       final a = int.tryParse(parts.last.replaceAll('.mp3', ''));
       if (s == null || a == null || s < 1 || s > suraCount) continue;
       final info = m.file(s, a);
-      if (info != null && await e.length() == info.size) counts[s - 1]++;
+      if (info == null || await e.length() != info.size) continue;
+      if (m.perSurah) {
+        counts[s - 1] = ayaCounts != null && s <= ayaCounts.length ? ayaCounts[s - 1] : 1;
+      } else {
+        counts[s - 1]++;
+      }
     }
     return counts;
   }

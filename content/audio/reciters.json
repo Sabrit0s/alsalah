@@ -1,5 +1,5 @@
 {
-  "source": "EveryAyah.com — ملف لكل آية",
+  "source": "EveryAyah.com (ملف لكل آية) و mp3quran.net (ملف لكل سورة)",
   "reciters": [
     {
       "id": "husary",
@@ -234,6 +234,83 @@
       "name": "شهريار برهيزكار",
       "style": "مرتل",
       "kbps": 48
+    },
+    {
+      "id": "mustafa_ismail",
+      "name": "مصطفى إسماعيل",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "muhaisni",
+      "name": "محمد المحيسني",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "luhaidan",
+      "name": "محمد اللحيدان",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "kalbani",
+      "name": "عادل الكلباني",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "khalid_jalil",
+      "name": "خالد الجليل",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "abkar",
+      "name": "إدريس أبكر",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "baleela",
+      "name": "بندر بليلة",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "thubaiti",
+      "name": "عبد الباري الثبيتي",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "khayyat",
+      "name": "عبد الله خياط",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "haneef",
+      "name": "عبد الودود حنيف",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
+    },
+    {
+      "id": "rashad_shareef",
+      "name": "محمد رشاد الشريف",
+      "style": "مرتل",
+      "kbps": 128,
+      "type": "surah"
     },
     {
       "id": "husary_mujawwad",

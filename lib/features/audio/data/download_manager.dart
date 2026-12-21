@@ -33,7 +33,22 @@ class DownloadJob {
   final int totalBytes;
 
   int doneFiles = 0;
-  int doneBytes = 0;
+  int _finishedBytes = 0;
+
+  /// اللي اتحمّل من الملفات اللي لسه بتتحمّل (ملف السورة الكاملة ممكن
+  /// يبقى عشرات الميجا، فالنسبة بتتحرك وهو بيتحمّل مش بعد ما يخلص بس).
+  final Map<int, int> _partial = {};
+
+  int get doneBytes =>
+      _finishedBytes + _partial.values.fold<int>(0, (a, b) => a + b);
+
+  void _progressOf(int s, int a, int bytes) => _partial[s * 1000 + a] = bytes;
+
+  void _finished(int s, int a, int size) {
+    _partial.remove(s * 1000 + a);
+    _finishedBytes += size;
+  }
+
   DownloadStatus status = DownloadStatus.running;
   String? error;
   final CancelToken cancelToken = CancelToken();
@@ -63,6 +78,7 @@ class DownloadManager extends ChangeNotifier {
   );
 
   final List<DownloadJob> _jobs = [];
+  DateTime _lastPartial = DateTime.now();
   List<DownloadJob> get jobs => List.unmodifiable(_jobs);
 
   DownloadJob? activeFor(String reciterId, {int? sura}) {
@@ -97,7 +113,7 @@ class DownloadManager extends ChangeNotifier {
     String suraName,
   ) async {
     final m = await AudioRepository.manifest(reciterId);
-    final items = [for (var a = 1; a <= ayaCount; a++) (sura, a)];
+    final items = [for (final a in m.units(ayaCount)) (sura, a)];
     return _start(
       DownloadJob(
         reciterId: reciterId,
@@ -115,7 +131,7 @@ class DownloadManager extends ChangeNotifier {
     final m = await AudioRepository.manifest(reciterId);
     final items = [
       for (var s = 1; s <= ayaCounts.length; s++)
-        for (var a = 1; a <= ayaCounts[s - 1]; a++) (s, a),
+        for (final a in m.units(ayaCounts[s - 1])) (s, a),
     ];
     return _start(
       DownloadJob(
@@ -230,7 +246,7 @@ class DownloadManager extends ChangeNotifier {
           await _downloadOne(job, m, s, a, info);
         }
         job.doneFiles++;
-        job.doneBytes += info.size;
+        job._finished(s, a, info.size);
         if (DateTime.now().difference(lastNotify).inMilliseconds > 250) {
           lastNotify = DateTime.now();
           _updateKeepAlive();
@@ -270,7 +286,20 @@ class DownloadManager extends ChangeNotifier {
 
     for (var attempt = 1; attempt <= 3; attempt++) {
       try {
-        await _dio.download(m.url(s, a), part.path, cancelToken: job.cancelToken);
+        await _dio.download(
+          m.url(s, a),
+          part.path,
+          cancelToken: job.cancelToken,
+          onReceiveProgress: (got, _) {
+            job._progressOf(s, a, got);
+            final now = DateTime.now();
+            if (now.difference(_lastPartial).inMilliseconds > 500) {
+              _lastPartial = now;
+              _updateKeepAlive();
+              notifyListeners();
+            }
+          },
+        );
         final hash = await AudioRepository.sha256Of(part);
         if (hash == info.sha256) {
           await part.rename(target.path);
@@ -278,6 +307,7 @@ class DownloadManager extends ChangeNotifier {
         }
         // البصمة مش مطابقة: الملف اتلف في الطريق، نحاول تاني.
         await part.delete();
+        job._progressOf(s, a, 0);
       } on DioException catch (e) {
         if (CancelToken.isCancel(e)) rethrow;
         if (attempt == 3) rethrow;
@@ -285,7 +315,9 @@ class DownloadManager extends ChangeNotifier {
       await Future<void>.delayed(Duration(seconds: attempt * 2));
     }
     throw DownloadException(
-      trf('ملف الآية {0} من السورة {1} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.', [a, s]),
+      m.perSurah
+          ? trf('ملف السورة {0} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.', [s])
+          : trf('ملف الآية {0} من السورة {1} مش مطابق للبصمة المسجّلة، فاتحذف للأمان.', [a, s]),
     );
   }
 }

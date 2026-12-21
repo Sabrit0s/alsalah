@@ -184,7 +184,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  tr('التلاوات من EveryAyah.com، ملف لكل آية. كل ملف بيتأكد من بصمته (SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.'),
+                  tr('التلاوات من EveryAyah.com (ملف لكل آية) ومن mp3quran.net (ملف لكل سورة). كل ملف بيتأكد من بصمته (SHA-256) قبل ما يتحفظ، فلو حصل أي تلف في التحميل بيتمسح ويتحمّل تاني.'),
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -221,7 +221,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               subtitle: FutureBuilder<int>(
                 future: _usedFor(r.id),
                 builder: (_, s) => Text(
-                  '${r.style} • ${r.kbps} kbps'
+                  '${r.style} • ${r.perSurah ? tr('ملف لكل سورة') : '${r.kbps} kbps'}'
                   '${s.hasData && s.data! > 0 ? trf(' • متحمّل: {0}', [formatMegabytes(s.data!)]) : ''}',
                 ),
               ),
