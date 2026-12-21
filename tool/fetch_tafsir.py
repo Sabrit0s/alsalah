@@ -62,6 +62,19 @@ def main():
                 break
             page = nxt
         print("sura", s, "ok", file=sys.stderr)
+    # الآيات اللي ما رجعتش مع السورة (التفسير بيشرحها مع آيات قبلها):
+    # بنسأل عنها لوحدها، ولو نصها هو نفس نص آية قبلها بنشاور عليها.
+    filled = 0
+    for s in range(1, 115):
+        for a in range(1, c[s - 1] + 1):
+            if (s, a) in rows:
+                continue
+            d = get(f"{API}/tafsirs/{tid}/by_ayah/{s}:{a}")
+            t = clean((d.get("tafsir") or {}).get("text") or "")
+            same = next((b for b in range(a - 1, 0, -1) if t and rows.get((s, b)) == t), None)
+            rows[(s, a)] = "" if same else t
+            filled += 1
+    print("filled", filled, file=sys.stderr)
     lines, empty, missing = [], 0, 0
     for s in range(1, 115):
         last = None

@@ -20,10 +20,7 @@ jobs:
         include:
           - { id: 91, slug: ar.saadi }
           - { id: 14, slug: ar.ibnkathir }
-          - { id: 94, slug: ar.baghawi }
-          - { id: 90, slug: ar.qurtubi }
           - { id: 15, slug: ar.tabari }
-          - { id: 93, slug: ar.waseet }
     steps:
       - uses: actions/checkout@v4
       - run: mkdir -p out && python3 tool/fetch_tafsir.py ${{ matrix.id }} ${{ matrix.slug }} out
