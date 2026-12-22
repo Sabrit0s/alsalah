@@ -27,6 +27,10 @@ GOV = {
     "North Sinai": "شمال سيناء", "Shamal Sina'": "شمال سيناء", "South Sinai": "جنوب سيناء", "Janub Sina'": "جنوب سيناء",
 }
 
+# تصحيح كتابة بعض الأسماء العربية في GeoNames.
+FIX = {"منصورة": "المنصورة", "سويس": "السويس", "طود": "الطود", "السنطه": "السنطة",
+       "سيدى برانى": "سيدي براني", "مدينة الإسماعيلية": "الإسماعيلية"}
+
 admin = {}
 for l in open(f"{d}/admin1CodesASCII.txt", encoding="utf-8"):
     code, name, ascii_name, _ = l.rstrip("\n").split("\t")
@@ -55,27 +59,33 @@ for l in open(f"{d}/EG.txt", encoding="utf-8"):
     gid, name, lat, lng, fclass, fcode, a1, pop = p[0], p[1], float(p[4]), float(p[5]), p[6], p[7], p[10], int(p[14] or 0)
     if fclass != "P":
         continue
-    if not (fcode in ("PPLC", "PPLA", "PPLA2") or pop >= 15000):
+    if not (fcode in ("PPLC", "PPLA", "PPLA2", "PPLA3") or pop >= 8000):
         continue
     gov = admin.get(a1)
     if not gov or gid not in ar:
         continue
-    places.setdefault(gov, []).append({"n": ar[gid], "en": name, "lat": round(lat, 4), "lng": round(lng, 4), "pop": pop})
+    n = FIX.get(ar[gid], ar[gid]).strip()
+    if not any("\u0621" <= ch <= "\u064a" for ch in n):
+        continue
+    cap = fcode in ("PPLC", "PPLA")
+    places.setdefault(gov, []).append({"n": n, "en": name, "lat": round(lat, 4), "lng": round(lng, 4), "pop": pop, "cap": cap})
 
 res = []
 for gov in sorted(places):
-    items = sorted(places[gov], key=lambda x: -x["pop"])
+    # العاصمة الأول، وبعدها الأكبر سكانًا، بحد أقصى 40 مكان للمحافظة.
+    items = sorted(places[gov], key=lambda x: (not x["cap"], -x["pop"]))
     seen, uniq = set(), []
     for x in items:
         if x["n"] in seen:
             continue
         seen.add(x["n"])
         uniq.append({k: x[k] for k in ("n", "en", "lat", "lng")})
+    uniq = uniq[:40]
     res.append({"gov": gov, "places": uniq})
 total = sum(len(g["places"]) for g in res)
 print("governorates", len(res), "places", total)
 for g in res:
     print(g["gov"], len(g["places"]), [x["n"] for x in g["places"][:6]])
-assert len(res) >= 27 and total > 200
+assert len(res) >= 27 and total > 250
 json.dump({"source": "GeoNames (CC BY 4.0) — geonames.org", "governorates": res},
           open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
