@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 import 'package:alsalah/core/location/location_auto_update.dart';
 import 'package:alsalah/core/notifications/adhan_player.dart';
 import 'package:alsalah/core/settings/settings_service.dart';
+import 'package:alsalah/features/onboarding/presentation/location_picker.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:alsalah/core/notifications/notification_service.dart';
 import 'package:alsalah/core/share/share_video.dart';
 import 'package:alsalah/features/audio/data/quran_player.dart';
@@ -258,21 +260,21 @@ void main() {
   });
 
   testWidgets('اختيار المدينة: المحافظة وبعدين المركز، والتحديث التلقائي ما بيوقعش', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'onboarded': true,
-      'location_lat': 30.0444,
-      'location_lng': 31.2357,
-      'location_city': 'القاهرة',
-    });
-    await app.main();
-    await wait(tester, 6);
+    // التطبيق اشتغل في أول اختبار، فبنعرض شاشة اختيار الموقع لوحدها.
+    final s = SettingsService.instance;
+    await s.setLocation(latitude: 30.0444, longitude: 31.2357, cityName: 'القاهرة');
     // من غير إذن موقع، التحديث التلقائي مبيعملش حاجة ومبيطلبش إذن.
     expect(await LocationAutoUpdate.check(), isNull);
 
-    await show(tester, 'الإعدادات');
-    await tester.tap(find.text('الإعدادات').first);
-    await wait(tester, 3);
-    await tester.tap(find.text('الموقع').first);
+    var saved = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: LocationPicker(onSaved: () => saved++),
+        ),
+      ),
+    ));
     await wait(tester, 3);
     expect(find.text('اختار المدينة أو المركز'), findsNothing, reason: onScreen(tester));
 
@@ -280,14 +282,16 @@ void main() {
     await wait(tester, 2);
     await tester.tap(find.text('الشرقية').last);
     await wait(tester, 2);
-    final s = SettingsService.instance;
     expect(s.cityName, 'الزقازيق');
+    // اختيار المحافظة بس مبيقفلش الاختيار، علشان يختار مدينته.
+    expect(saved, 0);
 
     await tester.tap(find.byKey(const ValueKey('city-الشرقية-الزقازيق')));
     await wait(tester, 2);
     await tester.tap(find.text('بلبيس').last);
     await wait(tester, 3);
     expect(s.cityName, 'بلبيس');
+    expect(saved, 1);
     expect(s.latitude, closeTo(30.42, 0.1));
     expect(tester.takeException(), isNull);
   });
