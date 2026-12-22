@@ -24,7 +24,11 @@ jobs:
           osmium tags-filter /tmp/egypt.osm.pbf n/place=city,town -o /tmp/places.osm.pbf --overwrite
           osmium export /tmp/places.osm.pbf -f geojsonseq -o /tmp/places.geojsonseq --overwrite 2>&1 | tail -3
           wc -l /tmp/adm.geojsonseq /tmp/places.geojsonseq
-      - run: mkdir -p content/places && python3 tool/build_places.py /tmp/adm.geojsonseq /tmp/places.geojsonseq content/places/egypt.json "$DATE" && ls -la content/places
+          mkdir -p /tmp/g/alt && cd /tmp/g
+          curl -fsSL -m 300 -o EG.zip https://download.geonames.org/export/dump/EG.zip && unzip -o -q EG.zip
+          curl -fsSL -m 300 -o alt.zip https://download.geonames.org/export/dump/alternatenames/EG.zip && unzip -o -q alt.zip -d alt
+          curl -fsSL -m 300 -o admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
+      - run: mkdir -p content/places && python3 tool/build_places.py /tmp/adm.geojsonseq /tmp/places.geojsonseq content/places/egypt.json "$DATE" /tmp/g && ls -la content/places
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
