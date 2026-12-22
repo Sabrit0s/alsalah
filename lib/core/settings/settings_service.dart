@@ -75,6 +75,7 @@ class SettingsService extends ChangeNotifier {
   static const _kLat = 'location_lat';
   static const _kLng = 'location_lng';
   static const _kCity = 'location_city';
+  static const _kAutoLocation = 'location_auto';
   static const _kPrayerCalc = 'prayer_calc';
   static const _kPrayerAlerts = 'notif_prayer';
   static const _kPreAdhanMinutes = 'notif_pre_adhan_minutes';
@@ -182,6 +183,10 @@ class SettingsService extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// تحديث الموقع لوحده لما المستخدم يفتح التطبيق في مكان بعيد (بإذن الموقع اللي اداه قبل كده).
+  bool get autoLocation => _prefs.getBool(_kAutoLocation) ?? true;
+  Future<void> setAutoLocation(bool v) => _setBool(_kAutoLocation, v);
 
   // ---------- الإشعارات ----------
   bool get prayerAlerts => _prefs.getBool(_kPrayerAlerts) ?? true;

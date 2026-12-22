@@ -106,6 +106,7 @@ flutter:
     - content/tafsir/downloads.json
     - content/quran/tajweed.json
     - content/mosques/
+    - content/places/
     - content/hadith/ara-nawawi.json
     - content/hadith/ara-qudsi.json
     - content/hadith/hadeethenc-ar.json

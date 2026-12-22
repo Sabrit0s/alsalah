@@ -164,6 +164,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(_s.cityName == null ? tr('غير محدد') : tr(_s.cityName!)),
             onTap: _editLocation,
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.travel_explore_outlined),
+            title: Text(tr('حدّث الموقع لوحده لما تسافر')),
+            subtitle: Text(tr('لما تفتح التطبيق في مكان بيبعد أكتر من 10 كيلو، المواقيت والأذان بيتظبطوا على مكانك الجديد.')),
+            value: _s.autoLocation,
+            onChanged: (v) => _apply(() => _s.setAutoLocation(v)),
+          ),
           ListTile(
             leading: const Icon(Icons.calculate_outlined),
             title: Text(tr('طريقة حساب المواقيت')),

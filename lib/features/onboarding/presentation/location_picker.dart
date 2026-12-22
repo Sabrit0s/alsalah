@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/settings/settings_service.dart';
 import '../../prayer_times/data/egypt_cities.dart';
+import '../../prayer_times/data/egypt_places.dart';
 import '../../../core/i18n/tr.dart';
 
 /// اختيار الموقع: GPS أو محافظة من القائمة.
@@ -25,6 +26,22 @@ class _LocationPickerState extends State<LocationPicker> {
   /// آخر مكان اتحدد بالـ GPS في الشاشة دي (علشان نوريه للمستخدم يتأكد منه).
   LocationFix? _fix;
 
+  List<Governorate> _govs = EgyptPlaces.governorates;
+  Governorate? _gov;
+
+  @override
+  void initState() {
+    super.initState();
+    _gov = EgyptPlaces.find(_s.cityName, _s.latitude, _s.longitude)?.$1;
+    EgyptPlaces.load().then((g) {
+      if (!mounted) return;
+      setState(() {
+        _govs = g;
+        _gov = EgyptPlaces.find(_s.cityName, _s.latitude, _s.longitude)?.$1;
+      });
+    });
+  }
+
   Future<void> _useGps() async {
     setState(() {
       _locating = true;
@@ -32,12 +49,19 @@ class _LocationPickerState extends State<LocationPicker> {
     });
     try {
       final fix = await LocationService.current();
+      await EgyptPlaces.load();
+      final near = EgyptPlaces.nearest(fix.latitude, fix.longitude);
       await _s.setLocation(
         latitude: fix.latitude,
         longitude: fix.longitude,
-        cityName: 'موقعي الحالي',
+        cityName: near?.name ?? 'موقعي الحالي',
       );
-      if (mounted) setState(() => _fix = fix);
+      if (mounted) {
+        setState(() {
+          _fix = fix;
+          _gov = EgyptPlaces.find(near?.name, near?.latitude, near?.longitude)?.$1 ?? _gov;
+        });
+      }
       widget.onSaved?.call();
     } on LocationFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -50,23 +74,32 @@ class _LocationPickerState extends State<LocationPicker> {
     }
   }
 
-  Future<void> _pickCity(City c) async {
+  /// [done]: المستخدم خلّص اختيار (الشاشة اللي فاتحة الاختيار تقدر تقفل).
+  /// اختيار المحافظة بس بيحفظ العاصمة ويسيب له فرصة يختار مدينته.
+  Future<void> _pickCity(City c, {bool done = true}) async {
     _fix = null;
     await _s.setLocation(
       latitude: c.latitude,
       longitude: c.longitude,
       cityName: c.name,
     );
-    if (mounted) setState(() => _error = null);
-    widget.onSaved?.call();
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _gov = EgyptPlaces.find(c.name, c.latitude, c.longitude)?.$1 ?? _gov;
+      });
+    }
+    if (done) widget.onSaved?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final selected = egyptCities
-        .where((c) => c.name == _s.cityName)
-        .firstOrNull;
+    final saved = EgyptPlaces.find(_s.cityName, _s.latitude, _s.longitude);
+    final gov = _gov == null ? null : _govs.where((g) => g.name == _gov!.name).firstOrNull;
+    final city = saved != null && gov != null && saved.$1.name == gov.name
+        ? gov.places.where((c) => c.name == saved.$2.name).firstOrNull
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,20 +116,76 @@ class _LocationPickerState extends State<LocationPicker> {
           label: Text(_locating ? tr('جاري تحديد الموقع...') : tr('حدد موقعي تلقائيًا')),
         ),
         const SizedBox(height: 16),
-        Text(tr('أو اختار محافظتك:'), style: theme.textTheme.bodyMedium),
+        Text(tr('أو اختار مدينتك:'), style: theme.textTheme.bodyMedium),
         const SizedBox(height: 8),
-        DropdownButtonFormField<City>(
-          initialValue: selected,
+        Autocomplete<(Governorate, City)>(
+          displayStringForOption: (o) => '${tr(o.$2.name)} - ${tr(o.$1.name)}',
+          optionsBuilder: (v) {
+            final q = normalizePlace(v.text);
+            if (q.isEmpty) return const Iterable.empty();
+            return [
+              for (final g in _govs)
+                for (final c in g.places)
+                  if (normalizePlace(c.name).contains(q) ||
+                      normalizePlace(tr(c.name)).contains(q))
+                    (g, c),
+            ].take(30);
+          },
+          onSelected: (o) => _pickCity(o.$2),
+          fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
+            controller: controller,
+            focusNode: focus,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: tr('ابحث باسم المدينة أو المركز'),
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          key: ValueKey('gov-${gov?.name}'),
+          initialValue: gov?.name,
           isExpanded: true,
           hint: Text(tr('اختار المحافظة')),
           items: [
-            for (final c in egyptCities)
-              DropdownMenuItem(value: c, child: Text(tr(c.name))),
+            for (final g in _govs)
+              DropdownMenuItem(value: g.name, child: Text(tr(g.name))),
           ],
-          onChanged: (c) {
-            if (c != null) _pickCity(c);
+          onChanged: (name) {
+            final g = _govs.where((g) => g.name == name).firstOrNull;
+            if (g == null) return;
+            setState(() => _gov = g);
+            // العاصمة أول اختيار، والمستخدم يقدر يغيّرها للمدينة بتاعته.
+            _pickCity(g.places.first, done: g.places.length == 1);
           },
         ),
+        if (gov != null && gov.places.length > 1) ...[
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: ValueKey('city-${gov.name}-${city?.name}'),
+            initialValue: city?.name,
+            isExpanded: true,
+            hint: Text(tr('اختار المدينة أو المركز')),
+            items: [
+              for (final c in gov.places)
+                DropdownMenuItem(value: c.name, child: Text(tr(c.name))),
+            ],
+            onChanged: (name) {
+              final c = gov.places.where((c) => c.name == name).firstOrNull;
+              if (c != null) _pickCity(c);
+            },
+          ),
+          if (widget.onSaved != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: widget.onSaved,
+                child: Text(tr('تمام')),
+              ),
+            ),
+        ],
         if (_error != null) ...[
           const SizedBox(height: 12),
           Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
@@ -142,3 +231,14 @@ class _LocationPickerState extends State<LocationPicker> {
     );
   }
 }
+
+/// لتسهيل البحث: بنشيل التشكيل ونوحّد الألف والتاء المربوطة والياء.
+String normalizePlace(String s) => s
+    .toLowerCase()
+    .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
+    .replaceAll(RegExp('[إأآ]'), 'ا')
+    .replaceAll('ة', 'ه')
+    .replaceAll('ى', 'ي')
+    .replaceAll(RegExp(r'^ال'), '')
+    .replaceAll(' ال', ' ')
+    .trim();

@@ -5,7 +5,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:alsalah/core/location/location_auto_update.dart';
 import 'package:alsalah/core/notifications/adhan_player.dart';
+import 'package:alsalah/core/settings/settings_service.dart';
 import 'package:alsalah/core/notifications/notification_service.dart';
 import 'package:alsalah/core/share/share_video.dart';
 import 'package:alsalah/features/audio/data/quran_player.dart';
@@ -253,6 +255,41 @@ void main() {
     }
     expect(stopped, isTrue, reason: 'زرار الإيقاف ما وقفش الأذان');
     await AdhanPlayer.scheduleAll(const []);
+  });
+
+  testWidgets('اختيار المدينة: المحافظة وبعدين المركز، والتحديث التلقائي ما بيوقعش', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarded': true,
+      'location_lat': 30.0444,
+      'location_lng': 31.2357,
+      'location_city': 'القاهرة',
+    });
+    await app.main();
+    await wait(tester, 6);
+    // من غير إذن موقع، التحديث التلقائي مبيعملش حاجة ومبيطلبش إذن.
+    expect(await LocationAutoUpdate.check(), isNull);
+
+    await show(tester, 'الإعدادات');
+    await tester.tap(find.text('الإعدادات').first);
+    await wait(tester, 3);
+    await tester.tap(find.text('الموقع').first);
+    await wait(tester, 3);
+    expect(find.text('اختار المدينة أو المركز'), findsNothing, reason: onScreen(tester));
+
+    await tester.tap(find.byKey(const ValueKey('gov-القاهرة')));
+    await wait(tester, 2);
+    await tester.tap(find.text('الشرقية').last);
+    await wait(tester, 2);
+    final s = SettingsService.instance;
+    expect(s.cityName, 'الزقازيق');
+
+    await tester.tap(find.byKey(const ValueKey('city-الشرقية-الزقازيق')));
+    await wait(tester, 2);
+    await tester.tap(find.text('بلبيس').last);
+    await wait(tester, 3);
+    expect(s.cityName, 'بلبيس');
+    expect(s.latitude, closeTo(30.42, 0.1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('إشعار التلاوة بيظهر في لوحة الإشعارات وعليه اسم السورة', (tester) async {

@@ -12,8 +12,11 @@ class AppLang {
   static bool get isEnglish => english.value;
 }
 
+/// ترجمات بتتحمّل وقت التشغيل (زي أسماء المدن من ملف الأماكن).
+final Map<String, String> kEnExtra = {};
+
 /// النص بلغة الواجهة. المفتاح هو النص العربي نفسه.
-String tr(String ar) => AppLang.isEnglish ? (kEn[ar] ?? ar) : ar;
+String tr(String ar) => AppLang.isEnglish ? (kEn[ar] ?? kEnExtra[ar] ?? ar) : ar;
 
 /// زي [tr] لنص فيه أماكن {0} و{1}... بتتملي بالقيم.
 String trf(String ar, List<Object?> args) {

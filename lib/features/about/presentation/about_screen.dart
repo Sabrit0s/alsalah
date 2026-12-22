@@ -128,6 +128,11 @@ class AboutScreen extends StatelessWidget {
                 subtitle: Text(tr('© OpenStreetMap contributors (بيانات ODbL)')),
               ),
               ListTile(
+                leading: Icon(Icons.location_city_outlined),
+                title: Text(tr('أسماء المدن والمراكز')),
+                subtitle: Text(tr('© OpenStreetMap contributors (ODbL) و GeoNames (CC BY 4.0)')),
+              ),
+              ListTile(
                 leading: Icon(Icons.calculate_outlined),
                 title: Text(tr('المواقيت')),
                 subtitle: Text(tr('محسوبة على الجهاز بطريقة الهيئة المصرية العامة للمساحة')),

@@ -40,6 +40,8 @@ import '../../../core/layout/responsive.dart';
 import '../../audio/presentation/player_launcher.dart';
 import '../../../core/widgets/developer_credit.dart';
 import 'home_widgets.dart';
+import '../../prayer_times/data/egypt_places.dart';
+import '../../../core/location/location_auto_update.dart';
 import '../../../core/i18n/tr.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -52,6 +54,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Timer? _ticker;
   DateTime _now = DateTime.now();
+  AppLifecycleListener? _lifecycle;
 
   SettingsService get _s => SettingsService.instance;
 
@@ -74,6 +77,21 @@ class _HomeScreenState extends State<HomeScreen> {
     // إشعار التلاوة أو ويدجت التلاوة بيفتحوا شاشة التلاوة.
     PlayerLauncher.requests.addListener(_onPlayerRequest);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onPlayerRequest());
+    // لو المستخدم سافر لمكان تاني، الموقع والمواقيت بيتحدّثوا لوحدهم.
+    EgyptPlaces.load();
+    _checkLocation();
+    _lifecycle = AppLifecycleListener(onResume: _checkLocation);
+  }
+
+  Future<void> _checkLocation() async {
+    final name = await LocationAutoUpdate.check();
+    if (name == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(trf('اتحدّث موقعك لـ {0}، والمواقيت والأذان اتظبطوا على مكانك الجديد.', [tr(name)])),
+        duration: const Duration(seconds: 6),
+      ),
+    );
   }
 
   void _onPlayerRequest() {
@@ -83,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _lifecycle?.dispose();
     _s.removeListener(_onSettings);
     NotificationService.instance.pendingTap.removeListener(_onNotificationTap);
     PlayerLauncher.requests.removeListener(_onPlayerRequest);
