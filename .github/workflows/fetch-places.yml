@@ -1,0 +1,32 @@
+# مدن ومراكز مصر من GeoNames (لاختيار الموقع من غير GPS).
+name: Fetch places
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/location-auto]
+    paths: [".github/workflows/fetch-places.yml", "tool/build_places.py"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download GeoNames
+        run: |
+          mkdir -p /tmp/g/alt
+          cd /tmp/g
+          curl -fsSL -m 300 -o EG.zip https://download.geonames.org/export/dump/EG.zip && unzip -o -q EG.zip
+          curl -fsSL -m 300 -o alt.zip https://download.geonames.org/export/dump/alternatenames/EG.zip && unzip -o -q alt.zip -d alt
+          curl -fsSL -m 300 -o admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
+          ls -la . alt
+      - run: mkdir -p content/places && python3 tool/build_places.py /tmp/g content/places/egypt.json && ls -la content/places
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/places
+          git diff --cached --quiet && exit 0
+          git commit -m "content: Egypt cities and districts from GeoNames"
+          git pull --rebase
+          git push
