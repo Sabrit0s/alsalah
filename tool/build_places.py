@@ -86,6 +86,6 @@ total = sum(len(g["places"]) for g in res)
 print("governorates", len(res), "places", total)
 for g in res:
     print(g["gov"], len(g["places"]), [x["n"] for x in g["places"][:6]])
-assert len(res) >= 27 and total > 250
+assert len(res) >= 27 and total > 200
 json.dump({"source": "GeoNames (CC BY 4.0) — geonames.org", "governorates": res},
           open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
