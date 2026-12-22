@@ -1,4 +1,4 @@
-# مدن ومراكز مصر من GeoNames (لاختيار الموقع من غير GPS).
+# مدن ومراكز مصر من OpenStreetMap (لاختيار الموقع من غير GPS).
 name: Fetch places
 on:
   workflow_dispatch:
@@ -12,21 +12,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download GeoNames
+      - name: Extract from OpenStreetMap
         run: |
-          mkdir -p /tmp/g/alt
-          cd /tmp/g
-          curl -fsSL -m 300 -o EG.zip https://download.geonames.org/export/dump/EG.zip && unzip -o -q EG.zip
-          curl -fsSL -m 300 -o alt.zip https://download.geonames.org/export/dump/alternatenames/EG.zip && unzip -o -q alt.zip -d alt
-          curl -fsSL -m 300 -o admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
-          ls -la . alt
-      - run: mkdir -p content/places && python3 tool/build_places.py /tmp/g content/places/egypt.json && ls -la content/places
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install -q shapely
+          curl -sSfL -o /tmp/egypt.osm.pbf https://download.geofabrik.de/africa/egypt-latest.osm.pbf
+          DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/egypt.osm.pbf | cut -c1-10 || true)
+          echo "DATE=$DATE" >> $GITHUB_ENV
+          osmium tags-filter /tmp/egypt.osm.pbf r/admin_level=4 -o /tmp/adm.osm.pbf --overwrite
+          osmium export /tmp/adm.osm.pbf -f geojsonseq -o /tmp/adm.geojsonseq --overwrite 2>&1 | tail -3
+          osmium tags-filter /tmp/egypt.osm.pbf n/place=city,town -o /tmp/places.osm.pbf --overwrite
+          osmium export /tmp/places.osm.pbf -f geojsonseq -o /tmp/places.geojsonseq --overwrite 2>&1 | tail -3
+          wc -l /tmp/adm.geojsonseq /tmp/places.geojsonseq
+      - run: mkdir -p content/places && python3 tool/build_places.py /tmp/adm.geojsonseq /tmp/places.geojsonseq content/places/egypt.json "$DATE" && ls -la content/places
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/places
           git diff --cached --quiet && exit 0
-          git commit -m "content: Egypt cities and districts from GeoNames"
+          git commit -m "content: Egypt cities and towns from OpenStreetMap"
           git pull --rebase
           git push
