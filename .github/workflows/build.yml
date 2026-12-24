@@ -1,6 +1,7 @@
 # يبني ملف APK للتجربة مع كل تعديل على الكود، ويرفعه كـ Artifact.
-# التنزيل: تبويب Actions ← آخر تشغيل لـ "Build APK" ← Artifacts ← alsalah-apk
-# فيه 3 نسخ حسب معالج الموبايل؛ أغلب الموبايلات الحديثة: app-arm64-v8a-release.apk
+# التنزيل: صفحة Releases (آخر نسخة على main)، أو تبويب Actions ← Artifacts ← alsalah-apk.
+# نسخة واحدة (universal) بتشتغل على كل المعالجات: الموبايلات والتابلتات الجديدة والقديمة
+# (arm64 و armv7 و x86_64)، من أندرويد 7 وطالع.
 name: Build APK
 
 on:
@@ -15,6 +16,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # علشان نعمل Release بالـ APK على main.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -86,13 +90,15 @@ jobs:
       # رقم البناء بيزيد مع كل تشغيلة، عشان كل نسخة تنزل فوق اللي قبلها.
       - name: Build APK
         if: steps.check.outputs.ready == 'true'
-        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+        # نسخة واحدة لكل المعالجات، بدل 3 نسخ (split-per-abi): تابلتات وموبايلات قديمة
+        # كتير معالجها 32 بت (armeabi-v7a)، والمستخدم كان بينزّل النسخة الغلط.
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.ready == 'true'
         with:
           name: alsalah-apk
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
       # بيتأكد إن الـ APK متوقّع بمفتاح التطبيق مش بالمفتاح التجريبي، وبيطبع بصمته
@@ -101,7 +107,7 @@ jobs:
         if: steps.check.outputs.ready == 'true' && steps.signing.outputs.signed == 'true'
         run: |
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
-          OUT=$("$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk)
+          OUT=$("$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
           echo "$OUT" | grep -E "certificate DN|SHA-256"
           if echo "$OUT" | grep -q "Android Debug"; then
             echo "::error::الـ APK متوقّع بالمفتاح التجريبي، مش بمفتاح التطبيق."
@@ -114,7 +120,7 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
-          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          APK=build/app/outputs/flutter-apk/app-release.apk
           "$AAPT2" dump resources "$APK" > /tmp/res.txt
           unzip -lv "$APK" > /tmp/zip.txt
           python3 - <<'PY'
@@ -164,6 +170,22 @@ jobs:
           name: alsalah-play-bundle
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 14
+
+      # الـ APK للكل: Release جديد على main بالنسخة الموقّعة، والرابط الثابت
+      # releases/latest/download/AlSalah.apk بيجيب آخر واحدة دايمًا.
+      - name: Publish release (main)
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main' && steps.signing.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          cp build/app/outputs/flutter-apk/app-release.apk AlSalah.apk
+          ls -la AlSalah.apk
+          gh release create "build-$N" AlSalah.apk \
+            --target "${{ github.sha }}" \
+            --title "الصلاح — نسخة $N" \
+            --notes "نسخة واحدة بتشتغل على كل الموبايلات والتابلتات (أندرويد 7 وطالع). نزّل AlSalah.apk وثبّته." \
+            --latest
 
       - name: Remove signing files
         if: always()
