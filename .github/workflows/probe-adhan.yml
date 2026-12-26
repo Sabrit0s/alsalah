@@ -23,11 +23,8 @@ jobs:
                       if e.code != 429: raise
                       time.sleep(20 * (i + 1))
           files = {
-            'fakhry': 'File:Call to prayer by Sabah Fakhry.mp3',
             'madinah': 'File:33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg',
             'azeez': 'File:The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3',
-            'madinah2': 'File:Oración Al-Azzan.ogg',
-            'istanbul': 'File:Adhan in Istanbul.webm',
             'malmo': 'File:Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm',
           }
           for k, t in files.items():
@@ -44,6 +41,14 @@ jobs:
             ffmpeg -hide_banner -i "$f" -vn -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
             ffmpeg -hide_banner -i "$f" -vn -af silencedetect=noise=-35dB:d=1.2 -f null - 2>&1 | grep -oE "silence_(start|end): [0-9.]+" | tr '\n' ' '; echo
             ffmpeg -hide_banner -i "$f" -vn -af astats=metadata=0:measure_overall=Noise_floor+RMS_level+Peak_level -f null - 2>&1 | grep -E "Overall|Noise floor|RMS level dB" | tail -4
+          done
+      - name: Transcribe (to check the adhan is complete and which prayer)
+        run: |
+          pip install -q openai-whisper
+          for f in /tmp/a/*; do
+            echo "===== $f"
+            ffmpeg -v error -y -i "$f" -vn -ac 1 -ar 16000 /tmp/x.wav
+            whisper /tmp/x.wav --model small --language ar --task transcribe --fp16 False --output_format txt --output_dir /tmp/w --verbose True 2>/dev/null | grep -E "^\[" | head -40
           done
       - uses: actions/upload-artifact@v4
         with:
