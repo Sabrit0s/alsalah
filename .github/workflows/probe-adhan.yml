@@ -10,39 +10,37 @@ jobs:
     steps:
       - run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.parse
-          UA = {'User-Agent': 'AlSalah-app-content-probe'}
+          import json, urllib.request, urllib.parse, time
+          UA = {'User-Agent': 'AlSalahApp/1.0 (https://github.com/Sabrit0s/alsalah) content-probe'}
           def get(url):
-              return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
-          seen = set()
-          def commons_files(titles):
-              for i in range(0, len(titles), 40):
-                  q = urllib.parse.urlencode({'action':'query','titles':'|'.join(titles[i:i+40]),'prop':'imageinfo',
-                      'iiprop':'url|extmetadata|size|mime','format':'json'})
-                  for p in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['pages'].values():
-                      ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
-                      dur = em.get('Duration', {}).get('value') if em else None
-                      print('C|', p.get('title'), '|', ii.get('mime'), '|', ii.get('size'), '|', em.get('LicenseShortName',{}).get('value'), '|',
-                            (em.get('Artist',{}).get('value') or '')[:80].replace('\n',' '), '|', (em.get('ImageDescription',{}).get('value') or '')[:120].replace('\n',' '))
-          titles = []
-          for cat in ['Category:Adhan', 'Category:Audio files of adhan', 'Category:Azan', 'Category:Adhan in Egypt', 'Category:Adhan in Turkey', 'Category:Ezan']:
-              q = urllib.parse.urlencode({'action':'query','list':'categorymembers','cmtitle':cat,'cmlimit':'500','format':'json'})
-              try:
-                  for m in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['categorymembers']:
-                      print('M|', cat, '|', m['title'])
-                      if m['title'].startswith('File:') and m['title'] not in seen:
-                          seen.add(m['title']); titles.append(m['title'])
-              except Exception as e: print('ERR', cat, e)
-          for term in ['adhan', 'azan', 'ezan', 'athan', 'أذان', 'muezzin call to prayer']:
-              q = urllib.parse.urlencode({'action':'query','list':'search','srsearch':term+' filetype:audio','srnamespace':'6','srlimit':'100','format':'json'})
-              try:
-                  for m in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['search']:
-                      if m['title'] not in seen:
-                          seen.add(m['title']); titles.append(m['title'])
-              except Exception as e: print('ERR', term, e)
-          commons_files(titles)
-          for term in ['adhan', 'azan', 'athan', 'أذان', 'muhammad rifaat adhan', 'refaat azan', 'ezan']:
-              q = urllib.parse.urlencode({'q': f'({term}) AND mediatype:audio', 'fl[]': ['identifier','title','licenseurl','creator','date','downloads'], 'rows': 60, 'output': 'json', 'sort[]': 'downloads desc'}, doseq=True)
+              for i in range(5):
+                  try:
+                      time.sleep(3)
+                      return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
+                  except urllib.error.HTTPError as e:
+                      if e.code != 429: raise
+                      time.sleep(20 * (i + 1))
+              raise RuntimeError('429')
+          titles = ['File:Call to prayer by Sabah Fakhry.mp3', 'File:Islamic call to worship.oga',
+                    'File:The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3', 'File:Adhan in Istanbul.webm',
+                    'File:Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm', 'File:Llamada a oración Mezquita Hassan II.wav',
+                    'File:Adhan in Shalqar mosque.webm', 'File:The sound of Syria (2007).webm', 'File:Hminsec150 Konya.webm']
+          q = urllib.parse.urlencode({'action':'query','list':'categorymembers','cmtitle':'Category:Muezzins','cmlimit':'200','format':'json'})
+          try:
+              for m in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['categorymembers']:
+                  print('M|', m['title'])
+                  if m['title'].startswith('File:') and m['title'].lower().endswith(('.mp3','.ogg','.oga','.opus','.wav','.flac','.webm')):
+                      titles.append(m['title'])
+          except Exception as e: print('ERR cat', e)
+          q = urllib.parse.urlencode({'action':'query','titles':'|'.join(titles),'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','format':'json'})
+          try:
+              for p in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['pages'].values():
+                  ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
+                  v = lambda k: (em.get(k, {}).get('value') or '').replace('\n', ' ')
+                  print('C|', p.get('title'), '|', ii.get('mime'), '|', ii.get('size'), '|', v('LicenseShortName'), '|', v('Artist')[:150], '|', v('ImageDescription')[:300], '|', v('DateTimeOriginal'))
+          except Exception as e: print('ERR files', e)
+          for term in ['adhan', 'azan', 'athan', 'muhammad rifaat', 'refaat', 'ezan', 'call to prayer']:
+              q = urllib.parse.urlencode({'q': f'({term}) AND mediatype:audio', 'fl[]': ['identifier','title','licenseurl','creator','date','downloads'], 'rows': 40, 'output': 'json', 'sort[]': 'downloads desc'}, doseq=True)
               try:
                   for d in get('https://archive.org/advancedsearch.php?'+q)['response']['docs']:
                       print('A|', term, '|', d.get('identifier'), '|', str(d.get('title'))[:90], '|', d.get('licenseurl'), '|', str(d.get('creator'))[:60], '|', d.get('date'), '|', d.get('downloads'))
