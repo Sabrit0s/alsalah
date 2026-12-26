@@ -1,0 +1,75 @@
+# بيحمّل أذان المسجد النبوي وأذان فجر بصوت بسيم عزمي من Wikimedia Commons،
+# وبياخد الصوت بس، ويظبط مستوى الصوت (-16 LUFS)، ويحفظ MP3 أحادي لأندرويد
+# وCAF (أول 30 ثانية) لـ iOS.
+# بيشتغل يدوي، أو لوحده لما الملف ده يتعدّل على فرع feature/more-adhan.
+name: Fetch more adhan (Wikimedia Commons)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/more-adhan]
+    paths: [.github/workflows/fetch-more-adhan.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download, check license, convert
+        run: |
+          set -e
+          mkdir -p /tmp/adhan
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, time
+          UA = {'User-Agent': 'AlSalahApp/1.0 (https://github.com/Sabrit0s/alsalah) content-fetch'}
+          def get(url):
+              for i in range(5):
+                  try:
+                      time.sleep(3)
+                      return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
+                  except urllib.error.HTTPError as e:
+                      if e.code != 429: raise
+                      time.sleep(20 * (i + 1))
+          files = {
+            'madinah': 'File:33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg',
+            'azemi_fajr': 'File:Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm',
+          }
+          want = {'madinah': 'CC BY 3.0', 'azemi_fajr': 'CC BY 3.0'}
+          meta = {}
+          for key, title in files.items():
+              q = urllib.parse.urlencode({'action': 'query', 'titles': title, 'prop': 'imageinfo',
+                  'iiprop': 'url|extmetadata|size|sha1', 'format': 'json'})
+              page = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
+              info = page['imageinfo'][0]
+              em = info['extmetadata']
+              m = {k: em.get(k, {}).get('value') for k in ['LicenseShortName', 'LicenseUrl', 'Artist', 'ImageDescription', 'DateTimeOriginal', 'Credit']}
+              m['url'] = info['url']; m['page'] = info['descriptionurl']; m['sha1'] = info['sha1']; m['size'] = info['size']
+              assert m['LicenseShortName'] == want[key], (key, m['LicenseShortName'])
+              meta[key] = m
+              print(key, json.dumps(m, ensure_ascii=False))
+              open(f'/tmp/adhan/{key}.src', 'wb').write(get(info['url']))
+          json.dump(meta, open('content/adhan/more_sources.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          for k in madinah azemi_fajr; do
+            ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/adhan/$k.src
+            ffmpeg -v error -y -i /tmp/adhan/$k.src -vn -ac 1 -ar 44100 \
+              -af "loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.3,areverse,silenceremove=start_periods=1:start_threshold=-50dB,afade=t=in:d=1.5,areverse" \
+              -b:a 64k android/app/src/main/res/raw/adhan_$k.mp3
+            ffmpeg -v error -y -i android/app/src/main/res/raw/adhan_$k.mp3 -t 29.5 -ar 22050 -ac 1 -c:a adpcm_ima_qt ios/Runner/Sounds/adhan_$k.caf
+            ffprobe -v error -show_entries format=duration -of csv=p=0 android/app/src/main/res/raw/adhan_$k.mp3
+            ffmpeg -hide_banner -i android/app/src/main/res/raw/adhan_$k.mp3 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || true
+          done
+          ls -la android/app/src/main/res/raw ios/Runner/Sounds
+      - name: Commit
+        run: |
+          git config user.name "Ahmed Sabry"
+          git config user.email "Sabrit0s@users.noreply.github.com"
+          git add content/adhan/more_sources.json android/app/src/main/res/raw/adhan_madinah.mp3 android/app/src/main/res/raw/adhan_azemi_fajr.mp3 ios/Runner/Sounds/adhan_madinah.caf ios/Runner/Sounds/adhan_azemi_fajr.caf
+          git commit -m "Add Prophet's Mosque adhan and Besim Azemi fajr adhan from Wikimedia Commons (CC BY 3.0)"
+          git pull --rebase
+          git push
