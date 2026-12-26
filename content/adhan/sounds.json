@@ -34,6 +34,17 @@
       "changes": "الصوت بس من الفيديو، من 1:52 لـ 4:56 (الأذان)، واتظبط مستوى الصوت، وMP3 أحادي، ونسخة iOS أول 30 ثانية. أذان الفجر بصوت أحمد خلف"
     },
     {
+      "id": "madinah",
+      "name": "أذان المسجد النبوي",
+      "kind": "recording",
+      "file": "adhan_madinah",
+      "fajr_file": "adhan_azemi_fajr",
+      "muezzin": "المسجد النبوي (تسجيل ejaz215 على Freesound)، وأذان الفجر بصوت بسيم عزمي (المركز الإسلامي في مالمو)",
+      "source": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "license": "CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/",
+      "changes": "اتظبط مستوى الصوت، وMP3 أحادي، ونسخة iOS أول 30 ثانية. أذان الفجر من فيديو المركز الإسلامي في مالمو (CC BY 3.0): https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm ، الصوت بس"
+    },
+    {
       "id": "khalaf_1",
       "name": "أذان أحمد خلف (1)",
       "kind": "recording",
