@@ -87,12 +87,18 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
           echo "Release signing key is set."
 
-      # رقم البناء بيزيد مع كل تشغيلة، عشان كل نسخة تنزل فوق اللي قبلها.
+      # رقم البناء (versionCode) بيزيد مع كل تشغيلة، عشان كل نسخة تنزل فوق اللي قبلها.
+      # بيبدأ من 10000: النسخ القديمة المقسّمة كانت بتاخد 1000 أو 2000 أو 4000 + رقم
+      # التشغيلة (زي 2156)، وأندرويد ما بيقبلش تحديث برقم أصغر من المتثبّت.
+      - name: Version code
+        id: ver
+        run: echo "code=$((10000 + ${{ github.run_number }}))" >> "$GITHUB_OUTPUT"
+
       - name: Build APK
         if: steps.check.outputs.ready == 'true'
         # نسخة واحدة لكل المعالجات، بدل 3 نسخ (split-per-abi): تابلتات وموبايلات قديمة
         # كتير معالجها 32 بت (armeabi-v7a)، والمستخدم كان بينزّل النسخة الغلط.
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: flutter build apk --release --build-number=${{ steps.ver.outputs.code }}
 
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.ready == 'true'
@@ -162,7 +168,7 @@ jobs:
         run: |
           (cd android && ./gradlew --stop) || true
           df -h /
-          flutter build appbundle --release --build-number=${{ github.run_number }}
+          flutter build appbundle --release --build-number=${{ steps.ver.outputs.code }}
 
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.ready == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.signed == 'true'

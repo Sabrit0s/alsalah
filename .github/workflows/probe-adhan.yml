@@ -1,4 +1,4 @@
-# مؤقت: بيدوّر على تسجيلات أذان برخصة مفتوحة (Wikimedia Commons وarchive.org).
+# مؤقت: بيدوّر على تسجيلات أذان برخصة مفتوحة (Wikimedia Commons).
 name: Probe adhan sources
 on:
   push:
@@ -8,41 +8,45 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: |
+          mkdir -p /tmp/a && cd /tmp/a
           python3 - <<'PY'
           import json, urllib.request, urllib.parse, time
           UA = {'User-Agent': 'AlSalahApp/1.0 (https://github.com/Sabrit0s/alsalah) content-probe'}
-          def get(url):
+          def req(url):
               for i in range(5):
                   try:
                       time.sleep(3)
-                      return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
+                      return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
                   except urllib.error.HTTPError as e:
                       if e.code != 429: raise
                       time.sleep(20 * (i + 1))
-              raise RuntimeError('429')
-          titles = ['File:Call to prayer by Sabah Fakhry.mp3', 'File:Islamic call to worship.oga',
-                    'File:The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3', 'File:Adhan in Istanbul.webm',
-                    'File:Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm', 'File:Llamada a oración Mezquita Hassan II.wav',
-                    'File:Adhan in Shalqar mosque.webm', 'File:The sound of Syria (2007).webm', 'File:Hminsec150 Konya.webm']
-          q = urllib.parse.urlencode({'action':'query','list':'categorymembers','cmtitle':'Category:Muezzins','cmlimit':'200','format':'json'})
-          try:
-              for m in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['categorymembers']:
-                  print('M|', m['title'])
-                  if m['title'].startswith('File:') and m['title'].lower().endswith(('.mp3','.ogg','.oga','.opus','.wav','.flac','.webm')):
-                      titles.append(m['title'])
-          except Exception as e: print('ERR cat', e)
-          q = urllib.parse.urlencode({'action':'query','titles':'|'.join(titles),'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','format':'json'})
-          try:
-              for p in get('https://commons.wikimedia.org/w/api.php?'+q)['query']['pages'].values():
-                  ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
-                  v = lambda k: (em.get(k, {}).get('value') or '').replace('\n', ' ')
-                  print('C|', p.get('title'), '|', ii.get('mime'), '|', ii.get('size'), '|', v('LicenseShortName'), '|', v('Artist')[:150], '|', v('ImageDescription')[:300], '|', v('DateTimeOriginal'))
-          except Exception as e: print('ERR files', e)
-          for term in ['adhan', 'azan', 'athan', 'muhammad rifaat', 'refaat', 'ezan', 'call to prayer']:
-              q = urllib.parse.urlencode({'q': f'({term}) AND mediatype:audio', 'fl[]': ['identifier','title','licenseurl','creator','date','downloads'], 'rows': 40, 'output': 'json', 'sort[]': 'downloads desc'}, doseq=True)
-              try:
-                  for d in get('https://archive.org/advancedsearch.php?'+q)['response']['docs']:
-                      print('A|', term, '|', d.get('identifier'), '|', str(d.get('title'))[:90], '|', d.get('licenseurl'), '|', str(d.get('creator'))[:60], '|', d.get('date'), '|', d.get('downloads'))
-              except Exception as e: print('ERR archive', term, e)
+          files = {
+            'fakhry': 'File:Call to prayer by Sabah Fakhry.mp3',
+            'madinah': 'File:33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg',
+            'azeez': 'File:The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3',
+            'madinah2': 'File:Oración Al-Azzan.ogg',
+            'istanbul': 'File:Adhan in Istanbul.webm',
+            'malmo': 'File:Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm',
+          }
+          for k, t in files.items():
+              q = urllib.parse.urlencode({'action':'query','titles':t,'prop':'imageinfo|revisions','iiprop':'url','rvprop':'content','rvslots':'main','format':'json'})
+              p = next(iter(json.loads(req('https://commons.wikimedia.org/w/api.php?'+q))['query']['pages'].values()))
+              wt = p['revisions'][0]['slots']['main']['*']
+              print('=====', k, t); print(wt[:1800])
+              url = p['imageinfo'][0]['url']
+              open(k + '.' + url.rsplit('.', 1)[-1], 'wb').write(req(url))
           PY
+          for f in /tmp/a/*; do
+            echo "----- $f"
+            ffprobe -v error -show_entries format=duration,bit_rate:stream=codec_name,sample_rate,channels -of compact "$f"
+            ffmpeg -hide_banner -i "$f" -vn -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
+            ffmpeg -hide_banner -i "$f" -vn -af silencedetect=noise=-35dB:d=1.2 -f null - 2>&1 | grep -oE "silence_(start|end): [0-9.]+" | tr '\n' ' '; echo
+            ffmpeg -hide_banner -i "$f" -vn -af astats=metadata=0:measure_overall=Noise_floor+RMS_level+Peak_level -f null - 2>&1 | grep -E "Overall|Noise floor|RMS level dB" | tail -4
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adhan-candidates
+          path: /tmp/a/
+          retention-days: 3
