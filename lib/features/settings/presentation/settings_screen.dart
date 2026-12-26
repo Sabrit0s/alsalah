@@ -10,6 +10,8 @@ import '../../about/presentation/about_screen.dart';
 import '../../audio/presentation/downloads_screen.dart';
 import '../../hijri/domain/hijri_date.dart';
 import '../../onboarding/presentation/location_picker.dart';
+import '../../prayer_times/data/custom_adhan.dart';
+import '../../../core/notifications/adhan_player.dart';
 import '../../prayer_times/data/adhan_sounds.dart';
 import '../../prayer_times/domain/prayer_calc_config.dart';
 import '../../prayer_times/presentation/prayer_calc_screen.dart';
@@ -489,42 +491,156 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// اختيار صوت تنبيه دخول وقت الصلاة + زرار تجربة.
-class _AdhanSoundTile extends StatelessWidget {
+/// اختيار صوت تنبيه دخول وقت الصلاة + زرار تجربة، أو ملف أذان من موبايل المستخدم.
+class _AdhanSoundTile extends StatefulWidget {
   const _AdhanSoundTile({required this.onChanged});
 
   final Future<void> Function(Future<void> Function() change) onChanged;
 
   @override
+  State<_AdhanSoundTile> createState() => _AdhanSoundTileState();
+}
+
+class _AdhanSoundTileState extends State<_AdhanSoundTile> {
+  SettingsService get _s => SettingsService.instance;
+
+  void _toast(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// بيختار ملف ويقول النتيجة. بيرجع true لو الملف اتحفظ.
+  Future<bool> _pick({bool fajr = false}) async {
+    final r = await CustomAdhan.pick(fajr: fajr);
+    if (!mounted) return r == CustomAdhanPick.saved;
+    switch (r) {
+      case CustomAdhanPick.saved:
+        final name = fajr ? _s.customFajrName : _s.customAdhanName;
+        _toast(trf('اتحفظ الملف: {0}', [name ?? '']));
+        await widget.onChanged(() async {});
+        if (mounted) setState(() {});
+        return true;
+      case CustomAdhanPick.cancelled:
+        return false;
+      case CustomAdhanPick.notAudio:
+        _toast(tr('الملف ده مش ملف صوت. اختار ملف زي MP3 أو M4A.'));
+        return false;
+      case CustomAdhanPick.tooBig:
+        _toast(tr('الملف أكبر من 30 ميجا. اختار ملف أصغر.'));
+        return false;
+      case CustomAdhanPick.failed:
+        _toast(tr('معرفناش نحفظ الملف. جرّب ملف تاني.'));
+        return false;
+    }
+  }
+
+  Future<void> _select(String id) async {
+    if (id == CustomAdhan.id && CustomAdhan.existing() == null) {
+      if (!await _pick()) return;
+    }
+    await widget.onChanged(() => _s.setAdhanSound(id));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _test(AdhanSound current) async {
+    if (current.kind == AdhanSoundKind.custom) {
+      final file = CustomAdhan.existing();
+      if (file == null) return;
+      final ok = await AdhanPlayer.playNow(
+        file: file,
+        title: tr('تجربة صوت الأذان'),
+        stopLabel: tr('إيقاف الأذان'),
+        hint: tr('دوسة على زرار الصوت توقف الأذان'),
+      );
+      if (!ok && mounted) _toast(tr('الملف ده مش بيشتغل. اختار ملف تاني.'));
+      return;
+    }
+    await NotificationService.instance.showAdhanTest(current);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final s = SettingsService.instance;
+    final theme = Theme.of(context);
     return FutureBuilder<List<AdhanSound>>(
       future: AdhanSoundsRepository.load(),
       builder: (context, snap) {
         final sounds = snap.data ?? [AdhanSound.fallback];
+        var currentId = _s.adhanSound;
+        // "ملف من موبايلك" وملفه اتمسح: التطبيق بيشغّل أذان الحرم.
+        if (currentId == CustomAdhan.id && CustomAdhan.existing() == null) {
+          currentId = 'haram_1';
+        }
         final current = sounds.firstWhere(
-          (x) => x.id == s.adhanSound,
+          (x) => x.id == currentId,
           orElse: () => sounds.first,
         );
-        return ListTile(
-          leading: const SizedBox(width: 24),
-          title: Text(tr('صوت الأذان')),
-          subtitle: DropdownButton<String>(
-            isExpanded: true,
-            value: current.id,
-            items: [
-              for (final x in sounds)
-                DropdownMenuItem(value: x.id, child: Text(x.name)),
-            ],
-            onChanged: (v) {
-              if (v != null) onChanged(() => s.setAdhanSound(v));
-            },
-          ),
-          trailing: IconButton(
-            tooltip: tr('جرّب الصوت'),
-            icon: const Icon(Icons.play_circle_outline),
-            onPressed: () => NotificationService.instance.showAdhanTest(current),
-          ),
+        final custom = current.kind == AdhanSoundKind.custom;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: const SizedBox(width: 24),
+              title: Text(tr('صوت الأذان')),
+              subtitle: DropdownButton<String>(
+                isExpanded: true,
+                value: current.id,
+                items: [
+                  for (final x in sounds)
+                    DropdownMenuItem(value: x.id, child: Text(x.name)),
+                ],
+                onChanged: (v) {
+                  if (v != null) _select(v);
+                },
+              ),
+              trailing: IconButton(
+                tooltip: tr('جرّب الصوت'),
+                icon: const Icon(Icons.play_circle_outline),
+                onPressed: () => _test(current),
+              ),
+            ),
+            if (custom)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      trf('الملف: {0}', [_s.customAdhanName ?? '']),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Text(
+                      CustomAdhan.existing(fajr: true) == null
+                          ? tr('الفجر: نفس الملف. تقدر تختار ملف فيه "الصلاة خير من النوم".')
+                          : trf('ملف الفجر: {0}', [_s.customFajrName ?? '']),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => _pick(),
+                          icon: const Icon(Icons.audio_file_outlined),
+                          label: Text(tr('غيّر الملف')),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _pick(fajr: true),
+                          icon: const Icon(Icons.wb_twilight_outlined),
+                          label: Text(tr('ملف للفجر')),
+                        ),
+                        if (CustomAdhan.existing(fajr: true) != null)
+                          TextButton(
+                            onPressed: () async {
+                              await CustomAdhan.remove(fajr: true);
+                              await widget.onChanged(() async {});
+                              if (mounted) setState(() {});
+                            },
+                            child: Text(tr('شيل ملف الفجر')),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+          ],
         );
       },
     );

@@ -95,8 +95,10 @@ object AdhanAlarms {
     /** لو أندرويد ما سمحش نشغّل الأذان كامل: إشعار عادي بصوت الأذان (زي الأول). */
     fun fallbackNotify(context: Context, id: Int, title: String, body: String, file: String) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = "adhan_fallback_$file"
-        val res = context.resources.getIdentifier(file, "raw", context.packageName)
+        // ملف من الموبايل مينفعش يبقى صوت إشعار، فبنستخدم صوت الإشعار العادي.
+        val custom = file.startsWith("/")
+        val channel = if (custom) "adhan_fallback_custom" else "adhan_fallback_$file"
+        val res = if (custom) 0 else context.resources.getIdentifier(file, "raw", context.packageName)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(channel) == null) {
             val c = NotificationChannel(channel, "الأذان", NotificationManager.IMPORTANCE_HIGH)
             if (res != 0) {

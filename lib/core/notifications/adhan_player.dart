@@ -32,6 +32,29 @@ class AdhanPlayer {
     }
   }
 
+  /// يشغّل الأذان دلوقتي بنفس طريقة الأذان في ميعاده (لتجربة الصوت).
+  /// [file] اسم في res/raw أو مسار ملف كامل.
+  static Future<bool> playNow({
+    required String file,
+    required String title,
+    required String stopLabel,
+    required String hint,
+  }) async {
+    if (!supported) return false;
+    try {
+      return await _ch.invokeMethod<bool>('playNow', {
+            'file': file,
+            'title': title,
+            'body': '',
+            'stop': stopLabel,
+            'hint': hint,
+          }) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> stop() async {
     if (!supported) return;
     try {
@@ -56,7 +79,7 @@ class AdhanAlarm {
   final String title;
   final String body;
 
-  /// ملف الأذان في res/raw من غير امتداد.
+  /// ملف الأذان في res/raw من غير امتداد، أو مسار كامل لملف اختاره المستخدم.
   final String file;
   final String stopLabel;
   final String hint;

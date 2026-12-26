@@ -194,7 +194,8 @@ class NotificationService {
       final fajrDetails = adhanNotificationDetails(adhanSound, fajr: true);
       // تسجيلات الأذان على أندرويد بتشتغل كاملة من خدمة أندرويد (مش صوت إشعار).
       final fullAdhan = AdhanPlayer.supported &&
-          adhanSound.kind == AdhanSoundKind.recording &&
+          (adhanSound.kind == AdhanSoundKind.recording ||
+              adhanSound.kind == AdhanSoundKind.custom) &&
           adhanSound.file != null;
       // الأذان الكامل بيتسجّل في أندرويد 30 يوم قدام، فبيفضل شغال حتى لو
       // التطبيق ما اتفتحش فترة طويلة.
@@ -598,6 +599,9 @@ class NotificationService {
   }) {
     switch (sound.kind) {
       case AdhanSoundKind.system:
+        return _prayerDetails;
+      // ملف من الموبايل مينفعش يبقى صوت إشعار؛ بيتشغّل من خدمة الأذان الكامل.
+      case AdhanSoundKind.custom:
         return _prayerDetails;
       case AdhanSoundKind.silent:
         return NotificationDetails(

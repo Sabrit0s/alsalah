@@ -22,6 +22,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/tone_files.dart';
@@ -257,6 +258,35 @@ void main() {
     }
     expect(stopped, isTrue, reason: 'زرار الإيقاف ما وقفش الأذان');
     await AdhanPlayer.scheduleAll(const []);
+  });
+
+  testWidgets('ملف أذان من الموبايل: بيشتغل من مساره بنفس خدمة الأذان', (tester) async {
+    await NotificationService.instance.init();
+    final dir = await getApplicationSupportDirectory();
+    final f = File('${dir.path}/adhan_test_custom.mp3');
+    // نغمة الاختبار متكررة، علشان الملف يطول شوية.
+    await f.writeAsBytes([for (var i = 0; i < 20; i++) ...base64Decode(kTone1)]);
+    final ok = await AdhanPlayer.playNow(
+      file: f.path,
+      title: 'تجربة',
+      stopLabel: 'إيقاف الأذان',
+      hint: 'hint',
+    );
+    expect(ok, isTrue, reason: 'الخدمة ما اشتغلتش');
+    var playing = false;
+    for (var i = 0; i < 20 && !playing; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      playing = await AdhanPlayer.isPlaying();
+    }
+    expect(playing, isTrue, reason: 'ملف الموبايل ما اشتغلش');
+    await AdhanPlayer.stop();
+    var stopped = false;
+    for (var i = 0; i < 20 && !stopped; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      stopped = !await AdhanPlayer.isPlaying();
+    }
+    expect(stopped, isTrue);
+    await f.delete();
   });
 
   testWidgets('اختيار المدينة: المحافظة وبعدين المركز، والتحديث التلقائي ما بيوقعش', (tester) async {

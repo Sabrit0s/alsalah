@@ -63,18 +63,25 @@ class AdhanService : Service() {
         startForegroundCompat(notification(title, body, stopLabel, hint))
         stopPlayer()
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val res = if (file == null) 0 else resources.getIdentifier(file, "raw", packageName)
-        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL || res == 0) {
+        // ملف من موبايل المستخدم (مسار كامل جوه ملفات التطبيق)، أو تسجيل جوه التطبيق (res/raw).
+        val path = if (file != null && file.startsWith("/") && java.io.File(file).canRead()) file else null
+        val res = if (file == null || file.startsWith("/")) 0 else resources.getIdentifier(file, "raw", packageName)
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL || (res == 0 && path == null)) {
             // صامت أو هزاز: الإشعار بيفضل، والخدمة تقفل.
             stopForegroundCompat(detach = true)
             stopSelf()
             return START_NOT_STICKY
         }
-        play(res, am)
+        try {
+            play(res, path, am)
+        } catch (_: Exception) {
+            // ملف تالف أو صيغة مش مدعومة: الإشعار بيفضل، والخدمة تقفل.
+            stopAdhan()
+        }
         return START_NOT_STICKY
     }
 
-    private fun play(res: Int, am: AudioManager) {
+    private fun play(res: Int, path: String?, am: AudioManager) {
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -89,11 +96,15 @@ class AdhanService : Service() {
             focus = f
             am.requestAudioFocus(f)
         }
-        val afd = resources.openRawResourceFd(res)
         val mp = MediaPlayer()
         mp.setAudioAttributes(attrs)
-        mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-        afd.close()
+        if (path != null) {
+            mp.setDataSource(path)
+        } else {
+            val afd = resources.openRawResourceFd(res)
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+        }
         mp.setOnCompletionListener { stopAdhan() }
         mp.setOnErrorListener { _, _, _ -> stopAdhan(); true }
         mp.prepare()

@@ -93,6 +93,10 @@ class SettingsService extends ChangeNotifier {
   static const _kAyahEveryHours = 'notif_ayah_every_hours'; // قديم، بالساعات
   static const _kAyahEveryMinutes = 'notif_ayah_every_minutes';
   static const _kAdhanSound = 'notif_adhan_sound';
+  static const _kCustomAdhanPath = 'custom_adhan_path';
+  static const _kCustomAdhanName = 'custom_adhan_name';
+  static const _kCustomFajrPath = 'custom_adhan_fajr_path';
+  static const _kCustomFajrName = 'custom_adhan_fajr_name';
   static const _kThemeMode = 'app_theme_mode';
   static const _kLanguage = 'app_language';
   static const _kHijriAdjust = 'hijri_adjust_days';
@@ -286,6 +290,25 @@ class SettingsService extends ChangeNotifier {
   String get adhanSound => _prefs.getString(_kAdhanSound) ?? 'haram_1';
   Future<void> setAdhanSound(String id) async {
     await _prefs.setString(_kAdhanSound, id);
+    notifyListeners();
+  }
+
+  /// ملف أذان اختاره المستخدم من موبايله (اتنسخ جوه ملفات التطبيق)، ونسخة الفجر لو اختارها.
+  String? get customAdhanPath => _prefs.getString(_kCustomAdhanPath);
+  String? get customAdhanName => _prefs.getString(_kCustomAdhanName);
+  String? get customFajrPath => _prefs.getString(_kCustomFajrPath);
+  String? get customFajrName => _prefs.getString(_kCustomFajrName);
+
+  Future<void> setCustomAdhan({required bool fajr, String? path, String? name}) async {
+    final kp = fajr ? _kCustomFajrPath : _kCustomAdhanPath;
+    final kn = fajr ? _kCustomFajrName : _kCustomAdhanName;
+    if (path == null) {
+      await _prefs.remove(kp);
+      await _prefs.remove(kn);
+    } else {
+      await _prefs.setString(kp, path);
+      await _prefs.setString(kn, name ?? '');
+    }
     notifyListeners();
   }
 

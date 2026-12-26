@@ -29,6 +29,23 @@ class MainActivity : AudioServiceActivity() {
                         result.success(null)
                     }
                     "isPlaying" -> result.success(AdhanService.playing)
+                    // تجربة الصوت المختار دلوقتي (نفس طريقة الأذان في ميعاده).
+                    "playNow" -> {
+                        val svc = Intent(this, AdhanService::class.java).apply {
+                            putExtra("id", 9)
+                            putExtra("title", call.argument<String>("title"))
+                            putExtra("body", call.argument<String>("body") ?: "")
+                            putExtra("file", call.argument<String>("file"))
+                            putExtra("stop", call.argument<String>("stop"))
+                            putExtra("hint", call.argument<String>("hint"))
+                        }
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(svc) else startService(svc)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
